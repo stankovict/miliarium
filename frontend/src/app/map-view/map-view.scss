@@ -1,0 +1,77 @@
+// Raspored ekrana: mapa preko celog ekrana, a kartuša, ključ karte i karton položeni na nju
+// kao listovi na stolu. Zajedničke boje i fontovi su u src/styles.scss.
+
+:host {
+  display: block;
+}
+
+.stage {
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+  // Mapa dobija svoj sloj, da zrno papira može da se položi preko cele mape
+  isolation: isolate;
+  z-index: 0;
+}
+
+// Zrno papira: ne prima klikove, samo blago zatamni svetle delove kao papir
+.grain {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image: var(--texture-grain);
+  background-size: 220px 220px;
+  mix-blend-mode: multiply;
+  opacity: 0.8;
+}
+
+// Poruka o lokaciji: mali list papira dole na sredini mape
+.map-notice-slot {
+  position: absolute;
+  left: 50%;
+  bottom: 2.75rem;
+  z-index: 3;
+  transform: translateX(-50%);
+  width: min(26rem, calc(100% - 2rem));
+}
+
+.map-notice {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.75rem 0.875rem 0.75rem 1.125rem;
+  color: var(--color-ink);
+  background: linear-gradient(160deg, #fffaf0, var(--color-paper));
+  border: 1.2px solid var(--color-ink);
+  border-radius: 18px 14px 20px 16px;
+  box-shadow: 0 6px 18px var(--shadow-warm);
+
+  p {
+    flex: 1;
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+}
+
+.map-notice__close {
+  flex: none;
+  padding: 0.25rem 0.75rem;
+  font: italic 0.875rem var(--font-text);
+  color: var(--color-ink);
+  background: transparent;
+  border: 1.2px solid var(--color-ink);
+  border-radius: 999px;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-paper);
+    background: var(--color-ink);
+  }
+}

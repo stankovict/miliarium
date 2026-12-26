@@ -1,0 +1,38 @@
+[
+  {
+    "id": "carska-palata",
+    "name": { "sr": "Carska palata", "en": "Imperial Palace" },
+    "categoryId": "istorija",
+    "lat": 44.9686,
+    "lng": 19.6118,
+    "shortDescription": {
+      "sr": "Ostaci carske palate antičkog Sirmijuma, jedne od prestonica Rimskog carstva.",
+      "en": "Remains of the imperial palace of ancient Sirmium, one of the capitals of the Roman Empire."
+    }
+  },
+  {
+    "id": "muzej-srema",
+    "name": { "sr": "Muzej Srema", "en": "Museum of Srem" },
+    "categoryId": "kultura",
+    "lat": 44.9705,
+    "lng": 19.6128,
+    "shortDescription": {
+      "sr": "Muzej sa arheološkim, istorijskim i etnološkim zbirkama iz Srema.",
+      "en": "Museum with archaeological, historical and ethnological collections from Srem."
+    }
+  },
+  {
+    "id": "zasavica",
+    "name": {
+      "sr": "Specijalni rezervat prirode Zasavica",
+      "en": "Zasavica Special Nature Reserve"
+    },
+    "categoryId": "priroda",
+    "lat": 44.9558,
+    "lng": 19.5061,
+    "shortDescription": {
+      "sr": "Zaštićeno močvarno područje uz reku Zasavicu, sa bogatim biljnim i životinjskim svetom.",
+      "en": "Protected wetland along the Zasavica river, rich in plant and animal life."
+    }
+  }
+]

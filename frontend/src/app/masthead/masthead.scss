@@ -1,0 +1,195 @@
+// Zaglavlje kao kartuša sa starog atlasa: ručno ucrtan okvir, list ispod,
+// naslov SIRMIVM sa potezom četkom i logo Probus preko ugla. Boje i fontovi su u src/styles.scss.
+
+:host {
+  position: absolute;
+  top: 0.875rem;
+  left: 0.875rem;
+  z-index: 2;
+  display: block;
+  width: min(25rem, calc(100% - 5.5rem));
+}
+
+.masthead {
+  position: relative;
+  padding: 1.5rem 1.75rem 1.5rem 1.625rem;
+}
+
+// Okvir je SVG iza sadržaja; list ispod je blago zakošen, a oba bacaju toplu senku
+.masthead__frame {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 1px 1px rgb(40 25 10 / 35%)) drop-shadow(4px 12px 14px rgb(40 25 10 / 24%));
+}
+
+.masthead__sheet {
+  fill: url(#ochre-fill);
+  stroke: var(--color-ink);
+  stroke-width: 1.1;
+  transform: translate(7px, 8px) rotate(1.2deg);
+  transform-origin: center;
+}
+
+.masthead__paper {
+  fill: url(#paper-fill);
+  filter: url(#paper-grain);
+  stroke: var(--color-ink);
+  stroke-width: 1.6;
+}
+
+.masthead__rule {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 0.7;
+}
+
+.masthead__top {
+  display: flex;
+  align-items: baseline;
+  // Mesto za logo preko gornjeg desnog ugla
+  padding-right: 3rem;
+}
+
+.masthead__lang {
+  display: flex;
+  gap: 0.25rem;
+  margin-left: auto;
+  font-family: var(--font-label);
+  font-size: 0.875rem;
+  color: var(--color-charcoal);
+
+  button {
+    padding: 0 0.125rem;
+    font: inherit;
+    letter-spacing: 0.08em;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  [aria-pressed='true'] {
+    font-weight: 700;
+    color: var(--color-ink);
+  }
+}
+
+.masthead__kicker {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  font-variant-caps: all-small-caps;
+  color: var(--color-terracotta);
+}
+
+.masthead__title {
+  margin: 0.375rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 7vw, 4.5rem);
+  font-weight: 800;
+  font-variation-settings:
+    'opsz' 144,
+    'SOFT' 0,
+    'WONK' 1;
+  line-height: 0.88;
+  letter-spacing: 0.005em;
+  color: var(--color-ink);
+  // Utisnuto mastilo, kao u knjigoveznici: svetla ivica ispod, tamna iznad
+  text-shadow:
+    0 1px 0 rgb(255 255 255 / 70%),
+    0 -1px 0 rgb(40 25 10 / 18%);
+}
+
+.masthead__brush {
+  display: block;
+  width: 78%;
+  height: 0.5rem;
+  margin-top: 0.25rem;
+  // Tamnija terakota, kao tamna strana novčića na karti, da potez ne upada u oči
+  fill: color-mix(in srgb, var(--color-terracotta) 70%, #2a1a10);
+}
+
+// Koordinate centra prikaza: sitan kurziv, knjiški brojevi iste širine (da ne poskakuju)
+.masthead__coords {
+  margin: 0.5rem 0 0;
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-style: italic;
+  font-variant-numeric: oldstyle-nums tabular-nums;
+  color: var(--color-charcoal);
+}
+
+// Dugme „Ture”: zaobljena pločica kao dugmad na mapi; dok je list otvoren, tamna
+.masthead__tours {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.375rem 1rem 0.375rem 0.75rem;
+  margin-top: 0.75rem;
+  font: 500 1rem var(--font-text);
+  color: var(--color-ink);
+  background: linear-gradient(160deg, #fffaf0, #eadcc0);
+  border: 1.2px solid var(--color-ink);
+  border-radius: 999px;
+  box-shadow: 0 2px 5px var(--shadow-warm);
+  cursor: pointer;
+
+  svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+
+  &:hover,
+  &.is-open {
+    color: var(--color-paper);
+    background: var(--color-ink);
+  }
+}
+
+// Logo (novčić sa P) utisnut preko gornjeg desnog ugla kartuše, kao žig
+.masthead__seal {
+  position: absolute;
+  top: -0.875rem;
+  right: -0.875rem;
+  width: 4.25rem;
+  height: 4.25rem;
+  transform: rotate(-10deg);
+  filter: drop-shadow(1px 3px 2px rgb(58 42 24 / 40%));
+  pointer-events: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// Uski ekrani: manja kartuša, bez loga u uglu (nema mesta)
+@media (max-width: 719px) {
+  :host {
+    top: 0.5rem;
+    left: 0.5rem;
+    width: calc(100% - 4.5rem);
+  }
+
+  .masthead {
+    padding: 1rem 1.125rem 1rem 1.125rem;
+  }
+
+  .masthead__seal {
+    display: none;
+  }
+}

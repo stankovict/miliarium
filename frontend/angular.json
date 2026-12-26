@@ -21,6 +21,7 @@
           "builder": "@angular/build:application",
           "options": {
             "browser": "src/main.ts",
+            "allowedCommonJsDependencies": ["leaflet"],
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
@@ -30,7 +31,11 @@
               }
             ],
             "styles": [
+              "node_modules/leaflet/dist/leaflet.css",
+              "node_modules/@fontsource-variable/fraunces/full.css",
+              "node_modules/@fontsource-variable/fraunces/full-italic.css",
               "src/styles.scss"
+            
             ]
           },
           "configurations": {
@@ -70,6 +75,7 @@
           "defaultConfiguration": "development"
         },
         "test": {
+          "options": { "setupFiles": ["src/test-setup.ts"] },
           "builder": "@angular/build:unit-test"
         }
       }

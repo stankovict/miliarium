@@ -1,0 +1,65 @@
+<header class="masthead">
+  <!-- Kartuša: drugi list ispod i ručno ucrtan okvir; samo izgled -->
+  <svg class="masthead__frame" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
+    <path class="masthead__sheet" [attr.d]="cartouche.back" vector-effect="non-scaling-stroke" />
+    <path class="masthead__paper" [attr.d]="cartouche.front" vector-effect="non-scaling-stroke" />
+    <path class="masthead__rule" [attr.d]="cartouche.inner" vector-effect="non-scaling-stroke" />
+  </svg>
+
+  <div class="masthead__top">
+    <p class="masthead__kicker">Probus</p>
+    <!-- Izbor jezika; aktivni jezik je podebljan -->
+    <div class="masthead__lang" role="group" [attr.aria-label]="i18n.t('languageLabel')">
+      <button
+        type="button"
+        lang="sr"
+        [attr.aria-pressed]="i18n.lang() === 'sr'"
+        (click)="i18n.setLang('sr')"
+      >
+        SR
+      </button>
+      <span aria-hidden="true">·</span>
+      <button
+        type="button"
+        lang="en"
+        [attr.aria-pressed]="i18n.lang() === 'en'"
+        (click)="i18n.setLang('en')"
+      >
+        EN
+      </button>
+    </div>
+  </div>
+  <h1 class="masthead__title">
+    <span aria-hidden="true">SIRMIVM</span>
+    <span class="visually-hidden">{{ i18n.t('cityHidden') }}</span>
+  </h1>
+  <!-- Potez četkom ispod naslova -->
+  <svg class="masthead__brush" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M2 6C75 1 165 9 298 4L296 8C165 13 75 6 4 10Z" />
+  </svg>
+  <!-- Koordinate centra prikaza; menjaju se dok se mapa pomera -->
+  <p class="masthead__coords">{{ coords() }}</p>
+
+  <app-place-search [pois]="pois()" (picked)="picked.emit($event)" />
+
+  @if (toursAvailable()) {
+    <!-- Otvara i zatvara list sa turama (FZ-07) -->
+    <button
+      type="button"
+      class="masthead__tours"
+      [class.is-open]="toursOpen()"
+      [attr.aria-expanded]="toursOpen()"
+      (click)="toursToggle.emit()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 17.5c3-1 4-5.5 7-5.5s5 3 7 2" />
+        <circle cx="5" cy="17.5" r="1.8" />
+        <circle cx="19" cy="14" r="1.8" />
+      </svg>
+      {{ i18n.t('tours') }}
+    </button>
+  }
+
+  <!-- Logo Probus (isti novčić kao ikonica aplikacije), utisnut preko ugla kao žig -->
+  <img class="masthead__seal" src="favicon.svg" alt="" width="68" height="68" />
+</header>

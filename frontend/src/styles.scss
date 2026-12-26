@@ -1,1 +1,383 @@
-/* You can add global styles to this file, and also import other style files */
+/*
+ * Probus · vizuelni identitet „Atlas Sirmijuma”.
+ * Savremena mapa je hladna i prigušena; preko nje leže topli listovi papira
+ * (kartuša, ključ, karton), novčići sa crtežima mesta i antički nazivi.
+ * Boje kategorija i akcenti su rimski pigmenti: terakota, egipatsko plavo, patina, oker.
+ */
+
+:root {
+  /* Papir: kartuša, karton i ključ; topliji i svetliji od mape */
+  --color-paper: #f6efe1;
+  --color-limestone: #eee7d7;
+  --color-parchment: #e2d6bd;
+  --color-parchment-dark: #cdbd9c;
+
+  /* Mastilo: plavičasto crno za tekst, ugalj za sporedan tekst */
+  --color-ink: #4a2e1f; /* sepija: tekst, okviri i linije, kao mastilo u staroj knjizi */
+  --color-charcoal: #7a5a45; /* svetlija sepija: sporedni tekst */
+
+  /* Akcenti (rimski pigmenti) */
+  --color-terracotta: #b4492b; /* antički nazivi, istorija */
+  --color-blue: #2f5d8a; /* egipatsko plavo: Sava, ručne beleške */
+  --color-verdigris: #3f7f6f; /* patina: priroda */
+  --color-ochre: #d39a2c; /* oker: list ispod kartuše */
+  --color-bronze: #8c6a35; /* samo tanke linije, ne tekst */
+
+  /* Ručno povučena tanka linija za razdvajanje, umesto ravne isprekidane */
+  --rule-hand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 4' preserveAspectRatio='none'%3E%3Cpath d='M1 2.2C40 0.9 80 3.3 120 1.9S200 2.7 239 1.6' fill='none' stroke='%23b4a07c' stroke-width='1.1' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+
+  /* Topla senka za listove i novčiće */
+  --shadow-warm: rgb(58 42 24 / 28%);
+
+  /*
+   * Fontovi: sve je serif, kao u udžbeniku istorije. Fraunces sam prilagođava oblik slova
+   * veličini (naslovi izražajni, tekst miran i čitljiv); oznake su mala verzalna slova.
+   */
+  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --font-text: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --font-label: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+
+  /* Zrno papira, nacrtano SVG šumom, bez slike sa servera */
+  --texture-grain: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='220'%20height='220'%3E%3Cfilter%20id='g'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.85'%20numOctaves='3'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20values='0%200%200%200%200.93%20%200%200%200%200%200.89%20%200%200%200%200%200.81%20%200%200%200%20-1.1%201.08'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23g%29'/%3E%3C/svg%3E");
+
+  color-scheme: light;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-text);
+  /* Knjiški brojevi: spuštaju se ispod linije, kao u starim knjigama */
+  font-variant-numeric: oldstyle-nums proportional-nums;
+  color: var(--color-ink);
+  background: var(--color-limestone);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-terracotta);
+  outline-offset: 2px;
+}
+
+/* ---------- Mapa (Leaflet crta svoje elemente van komponente, pa su stilovi ovde) ---------- */
+
+.leaflet-container {
+  font-family: var(--font-text);
+  background: #e9ece4;
+}
+
+/*
+ * OSM podloge: prigušene i blago hladne, da topli listovi papira iskoče iznad njih.
+ * Boje ostaju naslućene: Sava plavkasta, parkovi zelenkasti.
+ */
+.leaflet-tile-pane {
+  filter: saturate(0.45) sepia(0.18) hue-rotate(25deg) brightness(1.02) contrast(0.95);
+}
+
+/* Dugmad za zum: zaobljena, mastilom na papiru, sa toplom senkom */
+.leaflet-bar {
+  border: 1.4px solid var(--color-ink) !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+  box-shadow:
+    0 1px 1px rgb(40 25 10 / 35%),
+    3px 8px 12px rgb(40 25 10 / 22%) !important;
+}
+
+/* `.leaflet-touch` je Leafletovo jače pravilo za uređaje sa dodirom; bez njega dugme menja veličinu na prelaz miša */
+.leaflet-bar a,
+.leaflet-touch .leaflet-bar a {
+  width: 38px;
+  height: 38px;
+  line-height: 36px;
+  font-family: var(--font-label);
+  font-weight: 400;
+  color: var(--color-ink);
+  background: linear-gradient(160deg, #fffaf0, #eadcc0);
+  box-shadow: inset 1px 1px 0 rgb(255 255 255 / 80%);
+  border-radius: 0 !important;
+}
+
+.leaflet-bar a:hover {
+  background: linear-gradient(160deg, #f3ead8, #dccba8);
+}
+
+.leaflet-bar a + a {
+  border-top: 1px solid var(--color-ink);
+}
+
+.leaflet-control-scale-line {
+  font-family: var(--font-label);
+  font-size: 0.875rem;
+  color: var(--color-ink);
+  background: rgb(246 239 225 / 88%);
+  border: 1.2px solid var(--color-ink);
+  border-radius: 999px;
+  padding: 0 0.625rem;
+  line-height: 1.5;
+  box-shadow: 0 2px 6px var(--shadow-warm);
+}
+
+.leaflet-control-attribution {
+  font-family: var(--font-label);
+  font-size: 0.8125rem;
+  background: rgb(246 239 225 / 88%) !important;
+  border-radius: 8px 0 0 0;
+}
+
+.leaflet-control-attribution a {
+  color: var(--color-charcoal);
+}
+
+/* ---------- Antički nazivi: terakota kurzivom, razmaknuta slova ---------- */
+
+.historical-marker {
+  background: none;
+  border: 0;
+}
+
+.historical-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%) rotate(var(--angle, 0deg));
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-variation-settings:
+    'opsz' 24,
+    'SOFT' 100,
+    'WONK' 1;
+  letter-spacing: 0.4em;
+  white-space: nowrap;
+  color: var(--color-terracotta);
+  text-shadow:
+    0 0 3px var(--color-paper),
+    0 0 3px var(--color-paper);
+  user-select: none;
+}
+
+.historical-label--small {
+  font-size: 1.25rem;
+}
+
+.historical-label--large {
+  font-size: 1.875rem;
+  letter-spacing: 0.55em;
+  opacity: 0.6;
+}
+
+/* ---------- Markeri: novčići sa utisnutim crtežom ---------- */
+
+.poi-marker {
+  background: none;
+  border: 0;
+}
+
+.poi-marker .coin,
+.poi-marker .coin svg {
+  display: block;
+}
+
+.poi-marker .coin {
+  filter: drop-shadow(0.8px 2.2px 1.6px rgb(58 42 24 / 45%));
+  transition: transform 160ms ease-out;
+  animation: coin-drop 650ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 90ms + 250ms);
+}
+
+.poi-marker:hover .coin,
+.poi-marker:focus-visible .coin {
+  transform: translateY(-2px) rotate(-4deg);
+}
+
+.poi-marker:focus-visible {
+  outline: none;
+}
+
+.poi-marker:focus-visible .coin {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+  border-radius: 50%;
+}
+
+/* Natpis pored novčića: mala serifna verzalna slova sa oreolom boje papira */
+.poi-label {
+  position: absolute;
+  top: 50%;
+  left: 46px;
+  transform: translateY(-50%);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 650;
+  font-variant: small-caps;
+  font-variation-settings:
+    'opsz' 18,
+    'SOFT' 50;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  color: var(--color-ink);
+  text-shadow:
+    0 0 2px var(--color-paper),
+    0 0 2px var(--color-paper),
+    0 0 5px var(--color-paper);
+  animation: label-fade 500ms ease-out backwards;
+  animation-delay: calc(var(--i, 0) * 90ms + 650ms);
+}
+
+/* Izabrano mesto: novčić veći, sa prstenom od mastila */
+.poi-marker.is-selected .coin {
+  transform: scale(1.18);
+}
+
+.poi-marker.is-selected .coin svg {
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px var(--color-paper),
+    0 0 0 3.5px var(--color-ink);
+}
+
+/* Natpisi: kriju se ispod zuma 14 i kada bi se preklopili */
+.labels-hidden .poi-label,
+.poi-marker.label-collides .poi-label {
+  display: none;
+}
+
+/* Posle uvodne animacije natpis se pojavljuje odmah kada se zumira */
+.labels-settled .poi-label,
+.labels-settled .coin {
+  animation: none;
+}
+
+@keyframes coin-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.7) rotate(-25deg);
+  }
+}
+
+@keyframes label-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Ko je u sistemu isključio animacije, dobija sve odmah, bez pokreta */
+@media (prefers-reduced-motion: reduce) {
+  .poi-marker .coin,
+  .poi-label,
+  app-poi-detail {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Dok je karton otvoren na širokom ekranu, kontrole sa desne strane se pomeraju levo od njega */
+@media (min-width: 720px) {
+  .leaflet-right {
+    transition: right 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .detail-open .leaflet-right {
+    right: calc(26rem + 1.75rem);
+  }
+}
+
+/* ---------- Izabrana tura (FZ-08) ---------- */
+
+/* Mesta van ture izblede, da se tura jasno vidi */
+.tour-active .poi-marker:not(.in-tour) {
+  opacity: 0.35;
+  filter: grayscale(0.7);
+}
+
+/* Trenutna stanica obilaska: novčić veći, kao izabrano mesto (FZ-09) */
+.poi-marker.is-current .coin {
+  transform: scale(1.18);
+}
+
+/* Zlatna značka sa rednim brojem stanice, na ivici novčića */
+.in-tour .coin {
+  position: relative;
+}
+
+.stop-badge {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  font: 700 0.8125rem / 1 var(--font-display);
+  color: var(--color-ink);
+  background: radial-gradient(circle at 35% 30%, #f0c46a, #c48a26 75%);
+  border: 1.5px solid var(--color-ink);
+  border-radius: 50%;
+}
+
+/* ---------- Lokacija korisnika (FZ-06) ---------- */
+
+/* Dugme „Moja lokacija": isti izgled kao zum, a kad je uključeno, ikonica je plava */
+.locate__button {
+  display: grid !important;
+  place-items: center;
+  color: var(--color-ink) !important;
+}
+
+.locate__button .locate__dot {
+  opacity: 0;
+}
+
+.locate__button.is-active {
+  color: var(--color-blue) !important;
+}
+
+.locate__button.is-active .locate__dot {
+  opacity: 1;
+}
+
+/* Tačka „ovde si": egipatsko plava sa svetlim obodom i talasom */
+.user-location {
+  position: relative;
+}
+
+.user-location__dot,
+.user-location__pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.user-location__dot {
+  inset: 3px;
+  background: var(--color-blue);
+  border: 3px solid #fffaf0;
+  box-shadow: 0 1px 4px rgb(40 25 10 / 45%);
+}
+
+.user-location__pulse {
+  background: rgb(47 93 138 / 35%);
+  animation: user-pulse 2.4s ease-out infinite;
+}
+
+@keyframes user-pulse {
+  from {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  to {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .user-location__pulse {
+    animation: none;
+  }
+}

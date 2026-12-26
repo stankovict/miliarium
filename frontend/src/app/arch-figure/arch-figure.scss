@@ -1,0 +1,81 @@
+// Luk sa fotografijom ili skicom, ručno ucrtan obris preko. Boje i fontovi su u src/styles.scss.
+
+:host {
+  display: block;
+  margin-top: 1.125rem;
+}
+
+// Luk: polukrug gore (4 : 3), fotografija ili skica, ručno ucrtan obris preko
+.arch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 0 0.25rem;
+  aspect-ratio: 340 / 255;
+  // Niša: tamnije gore, gde ulazi senka luka, svetlije dole
+  background: linear-gradient(#ddd3bf, #efe8d8 55%, #f5efe2);
+  box-shadow:
+    inset 0 10px 18px rgb(40 25 10 / 28%),
+    inset 0 -2px 4px rgb(255 255 255 / 60%);
+  border-radius: 50% 50% 4px 4px / 66.7% 66.7% 4px 4px;
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+  }
+}
+
+.arch__line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 1.3;
+}
+
+// Skica kategorije plavim mastilom, dok mesto nema fotografiju
+.arch__sketch {
+  width: 62%;
+  margin-top: 12%;
+  fill: none;
+  stroke: var(--color-blue);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  // Linija iste debljine kao pero, bez obzira na veličinu skice
+  path {
+    stroke-width: 1.6;
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.arch__tag {
+  position: absolute;
+  top: 16%;
+  left: 50%;
+  z-index: 1;
+  translate: -50% 0;
+  padding: 0.1875rem 0.625rem;
+  font-family: var(--font-label);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  font-variant-caps: all-small-caps;
+  white-space: nowrap;
+  color: var(--color-paper);
+  background: var(--color-ink);
+  border-radius: 999px;
+}
+
+.arch__credit {
+  margin: 0.375rem 0 0 0.5rem;
+  font-family: var(--font-label);
+  font-size: 0.875rem;
+  color: var(--color-charcoal);
+}

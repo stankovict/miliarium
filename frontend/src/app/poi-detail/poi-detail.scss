@@ -1,0 +1,262 @@
+// Karton: ručno ucrtan list sa okerom ispod, luk sa fotografijom ili skicom,
+// naslov sa potezom četkom i beleške plavim mastilom. Boje i fontovi su u src/styles.scss.
+
+:host {
+  position: absolute;
+  top: 0.875rem;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 3;
+  display: block;
+  width: min(26rem, calc(100% - 2rem));
+  overflow-y: auto;
+  transform: rotate(-0.5deg);
+  animation: card-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.card {
+  position: relative;
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: 1.5rem 1.875rem 2rem;
+}
+
+.card__frame {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: calc(100% - 0.5rem);
+  height: calc(100% - 0.5rem);
+  overflow: visible;
+  filter: drop-shadow(0 1px 1px rgb(40 25 10 / 35%)) drop-shadow(-6px 14px 18px rgb(40 25 10 / 26%));
+}
+
+.card__back {
+  fill: url(#ochre-fill);
+  stroke: var(--color-ink);
+  transform: translate(7px, 8px);
+}
+
+.card__sheet {
+  fill: url(#paper-fill);
+  filter: url(#paper-grain);
+  stroke: var(--color-ink);
+  stroke-width: 1.6;
+}
+
+.card__rule {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 0.7;
+}
+
+.card__head {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.card__kicker {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 650;
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  color: var(--c);
+}
+
+.card__close {
+  margin-left: auto;
+  padding: 0.25rem 0.875rem 0.3125rem;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-style: italic;
+  color: var(--color-ink);
+  background: #fff8ea;
+  border: 1.3px solid var(--color-ink);
+  border-radius: 999px 980px 999px 970px;
+  transform: rotate(1.5deg);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-paper);
+    background: var(--color-ink);
+  }
+}
+
+// Rekonstrukcija ili ilustracija: poseban list, blago zakošen, isprekidan plavi okvir
+.card__drawing {
+  position: relative;
+  margin: 1rem 0 0;
+  padding: 2.25rem 0.75rem 0.625rem;
+  background: #eef0ea;
+  border: 1.3px solid var(--color-blue);
+  border-radius: 18px 22px 16px 20px;
+  transform: rotate(-0.8deg);
+
+  // Oznaka crteža: plavo isprekidano, kao skica u luku
+  .card__tag {
+    position: absolute;
+    top: 0.625rem;
+    left: 0.75rem;
+    padding: 0.1875rem 0.625rem;
+    font-family: var(--font-label);
+    font-size: 0.8125rem;
+    letter-spacing: 0.08em;
+    font-variant-caps: all-small-caps;
+    color: var(--color-blue);
+    background: #fbf6ea;
+    border: 1.2px solid var(--color-blue);
+    border-radius: 999px;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    border-radius: 8px;
+  }
+
+  figcaption {
+    margin-top: 0.375rem;
+    font-family: var(--font-label);
+    font-size: 0.875rem;
+    color: var(--color-charcoal);
+  }
+}
+
+.card__title {
+  margin: 1.25rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 7vw, 3rem);
+  font-weight: 760;
+  font-variation-settings:
+    'opsz' 96,
+    'SOFT' 30,
+    'WONK' 1;
+  line-height: 0.95;
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-terracotta);
+    outline-offset: 4px;
+  }
+}
+
+// Potez četkom ispod naslova
+.card__brush {
+  display: block;
+  width: 58%;
+  height: 0.5rem;
+  margin-top: 0.25rem;
+  // Tamnija boja kategorije, kao tamna strana novčića na karti
+  fill: color-mix(in srgb, var(--c) 70%, #2a1a10);
+}
+
+.card__lede {
+  margin: 1rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-variation-settings: 'opsz' 18;
+  line-height: 1.45;
+
+  &::first-letter {
+    float: left;
+    margin: 0.3rem 0.5rem 0 0;
+    font-size: 3.1em;
+    font-weight: 760;
+    line-height: 0.8;
+    color: var(--c);
+  }
+}
+
+.card__body {
+  margin: 0.75rem 0 0;
+  line-height: 1.6;
+}
+
+// Niz tačkica, kao obod rimskog novčića
+.card__beads {
+  height: 6px;
+  margin: 1.25rem 0.5rem 0;
+  background: radial-gradient(circle, var(--color-terracotta) 1.4px, transparent 1.7px) 0 50% / 14px
+    6px repeat-x;
+}
+
+// Praktični podaci kao ručno ucrtane etikete, blago nakrivljene
+.card__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin: 1rem 0 0;
+}
+
+.card__fact {
+  padding: 0.375rem 0.75rem;
+  background: linear-gradient(160deg, #fffaf0, #efe3cb);
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 80%),
+    0 1px 1px rgb(40 25 10 / 30%),
+    1px 4px 6px rgb(40 25 10 / 16%);
+  border: 1.2px solid var(--color-ink);
+  border-radius: 14px 18px 12px 16px;
+
+  &:nth-child(2) {
+    transform: rotate(-1.2deg);
+  }
+
+  &:nth-child(3) {
+    transform: rotate(0.9deg);
+  }
+
+  dt {
+    font-family: var(--font-label);
+    font-size: 0.8125rem;
+    letter-spacing: 0.08em;
+    font-variant-caps: all-small-caps;
+    color: var(--color-charcoal);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.card__link {
+  display: inline-block;
+  margin-top: 1.125rem;
+  padding: 0.375rem 1rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  text-decoration: none;
+  color: var(--color-paper);
+  background: var(--color-blue);
+  border-radius: 999px 980px 999px 970px;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+// Telefon: list izlazi odozdo, preko cele širine, bez nagiba
+@media (max-width: 719px) {
+  :host {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    max-height: 68dvh;
+    transform: none;
+  }
+
+  .card {
+    padding: 1.25rem 1.25rem 1.5rem;
+  }
+}

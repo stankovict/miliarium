@@ -1,0 +1,78 @@
+<article class="card" [style.--c]="category()?.color ?? '#6f675b'">
+  <!-- Ručno ucrtan list i oker list ispod; samo izgled -->
+  <svg class="card__frame" viewBox="0 0 400 600" preserveAspectRatio="none" aria-hidden="true">
+    <path class="card__back" [attr.d]="outlines.back" vector-effect="non-scaling-stroke" />
+    <path class="card__sheet" [attr.d]="outlines.sheet" vector-effect="non-scaling-stroke" />
+    <path class="card__rule" [attr.d]="outlines.rule" vector-effect="non-scaling-stroke" />
+  </svg>
+
+  <header class="card__head">
+    <app-coin-mark [category]="category()" [size]="44" />
+    <p class="card__kicker">{{ category() ? i18n.text(category()?.name) : i18n.t('place') }}</p>
+    <button type="button" class="card__close" (click)="closed.emit()">
+      {{ closeLabel() ?? i18n.t('close') }}
+    </button>
+  </header>
+
+  <!-- Luk: stvarna fotografija, ili skica kategorije dok fotografije nema -->
+  <app-arch-figure [photo]="photo()" [sketch]="sketch()" />
+
+  <!-- Rekonstrukcije i ilustracije: odvojene od fotografija i jasno označene -->
+  @for (drawing of drawings(); track drawing.img.src) {
+    <figure class="card__drawing">
+      <span class="card__tag card__tag--sketch">{{ i18n.t(drawing.label) }}</span>
+      <img [src]="drawing.img.src" [alt]="i18n.text(drawing.img.alt)" loading="lazy" />
+      <figcaption>
+        {{ drawing.img.author }} · {{ drawing.img.license }}
+        @if (drawing.img.year) {
+          · {{ drawing.img.year }}.
+        }
+      </figcaption>
+    </figure>
+  }
+
+  <h2 #title id="poi-detail-title" class="card__title" tabindex="-1">
+    {{ i18n.text(poi().name) }}
+  </h2>
+  <!-- Potez četkom u boji kategorije, kao ispod naslova u kartuši -->
+  <svg class="card__brush" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M2 6C75 1 165 9 298 4L296 8C165 13 75 6 4 10Z" />
+  </svg>
+
+  <p class="card__lede">{{ i18n.text(poi().shortDescription) }}</p>
+
+  @if (poi().description; as description) {
+    <p class="card__body">{{ i18n.text(description) }}</p>
+  }
+
+  @if (hasFacts()) {
+    <!-- Niz tačkica, kao obod rimskog novčića -->
+    <div class="card__beads" aria-hidden="true"></div>
+    <dl class="card__facts">
+      @if (poi().address; as address) {
+        <div class="card__fact">
+          <dt>{{ i18n.t('address') }}</dt>
+          <dd>{{ address }}</dd>
+        </div>
+      }
+      @if (poi().openingHours; as hours) {
+        <div class="card__fact">
+          <dt>{{ i18n.t('hours') }}</dt>
+          <dd>{{ i18n.text(hours) }}</dd>
+        </div>
+      }
+      @if (poi().ticket; as ticket) {
+        <div class="card__fact">
+          <dt>{{ i18n.t('ticket') }}</dt>
+          <dd>{{ i18n.text(ticket) }}</dd>
+        </div>
+      }
+    </dl>
+  }
+
+  @if (poi().website; as website) {
+    <a class="card__link" [href]="website" target="_blank" rel="noopener">{{
+      i18n.t('website')
+    }}</a>
+  }
+</article>

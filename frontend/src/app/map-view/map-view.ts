@@ -1,0 +1,773 @@
+import {
+  AfterViewInit,
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  OnDestroy,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import * as L from 'leaflet';
+import { catchError, forkJoin, of } from 'rxjs';
+import { LanguageService } from '../i18n/language.service';
+import { MessageKey } from '../i18n/messages';
+import { MapKey } from '../map-key/map-key';
+import { MaterialDefs } from '../material-defs/material-defs';
+import { Masthead } from '../masthead/masthead';
+import { Category, Poi, Tour } from '../models/content';
+import { PoiDetail } from '../poi-detail/poi-detail';
+import { ContentService } from '../services/content.service';
+import { TourPanel } from '../tour-panel/tour-panel';
+import { formatLatLng } from './coords';
+import { HISTORICAL_LABELS, createHistoricalLabel } from './historical-labels';
+import { createPoiIcon } from './poi-icon';
+import { createRouteLayer, routePoints, setStopBadge } from './tour-route';
+import { Box, pickVisibleLabels } from './label-layout';
+import {
+  ROK_ZA_LOKACIJU,
+  createAccuracyCircle,
+  createLocateControl,
+  createUserMarker,
+  locationErrorMessage,
+  setLocateActive,
+  setLocateLabels,
+} from './user-location';
+
+/** Centar Sremske Mitrovice (WGS84: geografska širina, dužina). */
+const CENTAR_GRADA: L.LatLngTuple = [44.9764, 19.6123];
+
+/** Zum na kome se vidi ceo centar grada. */
+const POCETNI_ZUM = 14;
+
+/** Najmanji zum na koji mapa prelazi kada se mesto izabere iz pretrage. */
+const ZUM_ZA_MESTO = 16;
+
+/** Ispod ovog zuma svi natpisi pored markera se kriju, da mapa ne bude pretrpana. */
+const ZUM_ZA_NATPISE = 14;
+
+/** Posle koliko milisekundi poruka o lokaciji sama nestaje. */
+const TRAJANJE_PORUKE = 8000;
+
+/** Od ove širine ekrana (px) ključ karte je podrazumevano otvoren. */
+const SIROKI_EKRAN = 720;
+
+/** Izabrano mesto, njegova kategorija i marker na mapi. */
+interface Selection {
+  poi: Poi;
+  category: Category | undefined;
+  marker: L.Marker;
+}
+
+/** Deo visine ekrana koji na telefonu pokriva list sa turom (isto kao 50dvh u stilu lista). */
+const VISINA_LISTA_TURE = 0.5;
+
+/** Deo visine ekrana koji na telefonu pokriva karton (isto kao 68dvh u stilu kartona). */
+const VISINA_KARTONA = 0.68;
+
+/** Red ključa karte: kategorija i broj mesta u njoj. */
+export interface LegendItem {
+  category: Category;
+  count: number;
+}
+
+/**
+ * Prikazuje interaktivnu mapu centriranu na Sremsku Mitrovicu (FZ-01)
+ * i mesta kao novčiće u boji svoje kategorije (FZ-02), uz ključ karte
+ * i živo očitavanje koordinata centra prikaza.
+ * Klik na marker otvara panel sa detaljima mesta (FZ-03).
+ * Klik na kategoriju u ključu karte sakriva ili prikazuje njena mesta (FZ-04).
+ * Pretraga u zaglavlju pronalazi mesto po nazivu i otvara ga (FZ-05).
+ * Dugme „Moja lokacija" prikazuje gde je korisnik, uz njegovu dozvolu (FZ-06).
+ * Dugme „Ture" otvara listu tura (FZ-07); izabrana tura se crta kao linija sa
+ * numerisanim stanicama, a ostala mesta izblede (FZ-08).
+ * U obilasku ture mapa prati trenutnu stanicu (FZ-09).
+ * Svi natpisi, i oni koje crta Leaflet, prate izabrani jezik (FZ-10).
+ */
+@Component({
+  imports: [MapKey, Masthead, MaterialDefs, PoiDetail, TourPanel],
+  selector: 'app-map-view',
+  styleUrl: './map-view.scss',
+  templateUrl: './map-view.html',
+})
+export class MapView implements AfterViewInit, OnDestroy {
+  private readonly content = inject(ContentService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
+  /** Jezik interfejsa (FZ-10). */
+  protected readonly i18n = inject(LanguageService);
+
+  /** Div iz šablona u koji Leaflet crta mapu. */
+  private readonly mapContainer = viewChild.required<ElementRef<HTMLDivElement>>('mapContainer');
+
+  /** Panel sa detaljima; postoji samo dok je neko mesto izabrano. */
+  private readonly detail = viewChild(PoiDetail);
+
+  /** List sa turama; postoji samo dok je otvoren. */
+  private readonly tourPanel = viewChild(TourPanel);
+
+  /** Leaflet mapa; postoji tek kada se šablon prikaže. */
+  private map?: L.Map;
+
+  /** Sloj sa markerima svih mesta. */
+  private readonly markerLayer = L.layerGroup();
+
+  /** Markeri redom iz `pois.json`; redosled je i prioritet natpisa. */
+  private markers: L.Marker[] = [];
+
+  /** Kategorija svakog markera, za filter. */
+  private readonly markerCategory = new Map<L.Marker, string>();
+
+  /** Marker i kategorija za svako mesto, po oznaci mesta (za pretragu). */
+  private readonly entryByPoiId = new Map<string, Omit<Selection, 'poi'>>();
+
+  /** Sva učitana mesta, za pretragu. */
+  protected readonly pois = signal<readonly Poi[]>([]);
+
+  /** Centar trenutnog prikaza mape. */
+  private readonly center = signal<L.LatLngTuple>(CENTAR_GRADA);
+
+  /** Centar prikaza zapisan u stepenima, minutima i sekundama. */
+  protected readonly centerLabel = computed(() => {
+    const [lat, lng] = this.center();
+    return formatLatLng(lat, lng, this.i18n.lang());
+  });
+
+  /** Kategorije koje imaju bar jedno mesto, redom iz `categories.json`. */
+  protected readonly legend = signal<LegendItem[]>([]);
+
+  /** Da li je ključ karte otvoren; na uskim ekranima je podrazumevano zatvoren. */
+  protected readonly legendOpen = signal(isWideScreen());
+
+  /** Oznake kategorija koje je korisnik isključio u ključu karte (FZ-04). */
+  protected readonly hiddenCategories = signal<ReadonlySet<string>>(new Set());
+
+  /** Trenutno izabrano mesto; `undefined` kada je panel zatvoren. */
+  protected readonly selected = signal<Selection | undefined>(undefined);
+
+  /** Sve ture iz `tours.json`. */
+  protected readonly tours = signal<readonly Tour[]>([]);
+
+  /** Da li je list sa turama otvoren. */
+  protected readonly toursOpen = signal(false);
+
+  /** Tura prikazana na mapi; `undefined` kada nijedna nije izabrana. */
+  protected readonly activeTour = signal<Tour | undefined>(undefined);
+
+  /**
+   * Natpis dugmeta na kartonu: dok je list sa turama otvoren, karton se zatvara povratkom
+   * na turu (ili listu tura), pa to i piše na dugmetu.
+   */
+  protected readonly detailCloseLabel = computed(() => {
+    if (!this.toursOpen()) {
+      return this.i18n.t('close');
+    }
+    return this.i18n.t(this.activeTour() ? 'backToTour' : 'backToTours');
+  });
+
+  /** Redni broj (od 0) trenutne stanice u obilasku; `undefined` van obilaska. */
+  protected readonly tourStop = signal<number | undefined>(undefined);
+
+  /** Linija izabrane ture na mapi. */
+  private routeLayer?: L.LayerGroup;
+
+  /** Poruka kada lokacija nije dostupna (NFZ-06); `undefined` kada nema poruke. */
+  protected readonly locationMessage = signal<MessageKey | undefined>(undefined);
+
+  /** Atribucija podloge koja je trenutno na mapi (menja se sa jezikom). */
+  private attribution = osmAttribution('saradnici');
+
+  /** Dugme „Moja lokacija" na mapi. */
+  private locateControl?: ReturnType<typeof createLocateControl>;
+
+  /** Broj praćenja lokacije iz `watchPosition`; `undefined` kada je praćenje isključeno. */
+  private watchId?: number;
+
+  /** Tačka „ovde si" i krug preciznosti; postoje dok je praćenje uključeno. */
+  private userMarker?: L.Marker;
+  private accuracyCircle?: L.Circle;
+
+  /** Tajmer koji sklanja poruku o lokaciji. */
+  private messageTimer?: ReturnType<typeof setTimeout>;
+
+  constructor() {
+    // Dok je otvoren karton ili list sa turama, kontrole na desnoj strani se pomeraju levo od njega
+    effect(() => {
+      const panelOpen = this.selected() !== undefined || this.toursOpen();
+      this.mapContainer().nativeElement.classList.toggle('detail-open', panelOpen);
+    });
+    // Kada se promeni jezik, prevode se i natpisi koje je nacrtao Leaflet
+    effect(() => {
+      this.i18n.lang();
+      untracked(() => this.applyLanguage());
+    });
+  }
+
+  /**
+   * Prevodi natpise koje Angular ne vidi, jer ih crta Leaflet:
+   * dugmad za zum i lokaciju, atribuciju podloge i nazive pored novčića.
+   */
+  private applyLanguage(): void {
+    if (!this.map) {
+      return;
+    }
+    const container = this.mapContainer().nativeElement;
+    for (const [selector, key] of [
+      ['.leaflet-control-zoom-in', 'zoomIn'],
+      ['.leaflet-control-zoom-out', 'zoomOut'],
+    ] as const) {
+      const button = container.querySelector(selector);
+      button?.setAttribute('title', this.i18n.t(key));
+      button?.setAttribute('aria-label', this.i18n.t(key));
+    }
+    setLocateLabels(
+      this.locateControl?.button,
+      this.i18n.t('locateTitle'),
+      this.i18n.t('locateLabel'),
+    );
+
+    const attribution = osmAttribution(this.i18n.t('attribution'));
+    if (attribution !== this.attribution) {
+      this.map.attributionControl.removeAttribution(this.attribution).addAttribution(attribution);
+      this.attribution = attribution;
+    }
+
+    // Natpis pored novčića: nova ikonica za buduće crtanje i odmah novi tekst na mapi
+    const byId = new Map(this.pois().map((p) => [p.id, p]));
+    for (const [poiId, entry] of this.entryByPoiId) {
+      const poi = byId.get(poiId);
+      if (!poi) {
+        continue;
+      }
+      const name = this.i18n.text(poi.name);
+      const index = this.markers.indexOf(entry.marker);
+      entry.marker.options.icon = createPoiIcon(entry.category, { label: name, index });
+      entry.marker.options.title = name;
+      const element = entry.marker.getElement();
+      const label = element?.querySelector('.poi-label');
+      if (label) {
+        label.textContent = name;
+      }
+      element?.setAttribute('title', name);
+    }
+    this.updateLabels();
+  }
+
+  /** Pravi mapu kada je div iz šablona spreman, pa učitava mesta. */
+  ngAfterViewInit(): void {
+    this.map = L.map(this.mapContainer().nativeElement, {
+      minZoom: 11,
+      maxZoom: 19,
+      zoomControl: false,
+    }).setView(CENTAR_GRADA, POCETNI_ZUM);
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: this.attribution,
+    }).addTo(this.map);
+
+    L.control.zoom({ position: 'topright' }).addTo(this.map);
+    this.locateControl = createLocateControl(() => this.toggleLocation());
+    this.locateControl.addTo(this.map);
+    this.applyLanguage();
+    L.control.scale({ position: 'bottomleft', imperial: false, maxWidth: 140 }).addTo(this.map);
+
+    this.drawHistoricalLabels();
+    this.markerLayer.addTo(this.map);
+
+    this.map.on('move', () => this.updateCenter());
+    // Natpisi se raspoređuju kada se mapa zaustavi (posle zuma ili pomeranja)
+    this.map.on('moveend', () => this.updateLabels());
+    // Klik na praznu mapu zatvara panel
+    this.map.on('click', () => this.clearSelection(false));
+    this.updateCenter();
+
+    this.loadMarkers();
+  }
+
+  /** Uklanja mapu kada se komponenta uništi, da ne ostane u memoriji. */
+  ngOnDestroy(): void {
+    this.stopLocation();
+    clearTimeout(this.messageTimer);
+    this.map?.remove();
+  }
+
+  /**
+   * Uključuje ili isključuje prikaz lokacije korisnika (FZ-06).
+   * Pregledač pita za dozvolu tek na prvi klik, nikad sam od sebe.
+   * Lokacija se ne šalje nigde i ne čuva se: koristi se samo za tačku na mapi.
+   */
+  protected toggleLocation(): void {
+    if (this.watchId !== undefined) {
+      this.stopLocation();
+      return;
+    }
+    const geolocation = typeof navigator === 'undefined' ? undefined : navigator.geolocation;
+    if (!geolocation) {
+      this.showLocationMessage(locationErrorMessage(undefined));
+      return;
+    }
+
+    this.locationMessage.set(undefined);
+    setLocateActive(this.locateControl?.button, true);
+    let firstFix = true;
+    this.watchId = geolocation.watchPosition(
+      (position) => {
+        this.showUserPosition(position, firstFix);
+        firstFix = false;
+      },
+      (error) => {
+        this.stopLocation();
+        this.showLocationMessage(locationErrorMessage(error.code));
+      },
+      { enableHighAccuracy: true, timeout: ROK_ZA_LOKACIJU, maximumAge: 10000 },
+    );
+  }
+
+  /** Otvara ili zatvara list sa turama (FZ-07); zatvaranje sklanja i turu sa mape. */
+  protected toggleTours(): void {
+    if (this.toursOpen()) {
+      this.closeTours();
+      return;
+    }
+    this.clearSelection(false);
+    this.toursOpen.set(true);
+    this.focusTourPanel();
+  }
+
+  /** Zatvara list sa turama i sklanja izabranu turu sa mape. */
+  protected closeTours(): void {
+    this.clearTour();
+    this.toursOpen.set(false);
+  }
+
+  /**
+   * Prikazuje turu na mapi (FZ-08): linija između stanica, redni brojevi na novčićima,
+   * ostala mesta izblede, a mapa se pomeri tako da se vidi cela tura.
+   */
+  protected selectTour(tour: Tour): void {
+    if (!this.map) {
+      return;
+    }
+    this.clearTour();
+    this.activeTour.set(tour);
+
+    // Stanice moraju da se vide, i kada je njihova kategorija bila isključena
+    const hidden = new Set(this.hiddenCategories());
+    const stopCategories = this.pois()
+      .filter((p) => tour.poiIds.includes(p.id))
+      .map((p) => p.categoryId);
+    if (stopCategories.some((id) => hidden.delete(id))) {
+      this.hiddenCategories.set(hidden);
+      this.applyFilter();
+    }
+
+    const points = routePoints(tour, this.pois());
+    this.routeLayer = createRouteLayer(points).addTo(this.map);
+    this.mapContainer().nativeElement.classList.add('tour-active');
+    this.markTourStops();
+
+    if (points.length > 0) {
+      const size = this.map.getSize();
+      const narrow = isNarrowScreen();
+      // Na telefonu je gore kartuša, a dole list sa turom: tura se smešta između njih
+      const mastheadBottom = this.mastheadBottom();
+      this.map.fitBounds(L.latLngBounds(points), {
+        maxZoom: 17,
+        paddingTopLeft: [40, narrow ? mastheadBottom + 24 : 40],
+        // Na širokom ekranu je list desno, pa se tura smešta levo od njega
+        paddingBottomRight: narrow ? [40, size.y * VISINA_LISTA_TURE + 24] : [470, 40],
+      });
+    }
+    this.focusTourPanel();
+  }
+
+  /**
+   * Prelazi na stanicu obilaska (FZ-09) i pomera mapu do nje, u deo mape koji list ne pokriva.
+   * `undefined` završava obilazak i vraća pregled ture.
+   */
+  protected goToStop(index: number | undefined): void {
+    const tour = this.activeTour();
+    if (!tour || !this.map) {
+      return;
+    }
+    const poiId = index === undefined ? undefined : tour.poiIds[index];
+    const poi = this.pois().find((p) => p.id === poiId);
+    this.tourStop.set(poi ? index : undefined);
+    this.markTourStops();
+    if (!poi) {
+      this.focusTourPanel();
+      return;
+    }
+
+    const zoom = Math.max(this.map.getZoom(), ZUM_ZA_MESTO);
+    const size = this.map.getSize();
+    let offset: L.PointTuple = [235, 0];
+    if (isNarrowScreen()) {
+      // Stanica ide na sredinu pojasa između kartuše i lista sa turom
+      const visibleTop = this.mastheadBottom();
+      const visibleBottom = size.y * (1 - VISINA_LISTA_TURE);
+      offset = [0, size.y / 2 - (visibleTop + visibleBottom) / 2];
+    }
+    const center = this.map.project([poi.lat, poi.lng], zoom).add(offset);
+    this.map.setView(this.map.unproject(center, zoom), zoom);
+  }
+
+  /** Donja ivica kartuše na ekranu (px), za smeštanje sadržaja ispod nje na telefonu. */
+  private mastheadBottom(): number {
+    return (
+      this.mapContainer()
+        .nativeElement.parentElement?.querySelector('app-masthead')
+        ?.getBoundingClientRect().bottom ?? 0
+    );
+  }
+
+  /** Vraća listu svih tura i sklanja izabranu turu sa mape. */
+  protected backToTours(): void {
+    this.clearTour();
+    this.focusTourPanel();
+  }
+
+  /** Sklanja liniju ture, redne brojeve i bleđenje ostalih mesta. */
+  private clearTour(): void {
+    this.routeLayer?.remove();
+    this.routeLayer = undefined;
+    this.activeTour.set(undefined);
+    this.tourStop.set(undefined);
+    this.mapContainer().nativeElement.classList.remove('tour-active');
+    this.markTourStops();
+  }
+
+  /**
+   * Stanicama izabrane ture daje značku sa rednim brojem, ostalim markerima je sklanja.
+   * Poziva se i posle filtera, jer Leaflet ponovo pravi element markera kada se vrati na mapu.
+   */
+  private markTourStops(): void {
+    const order = this.activeTour()?.poiIds ?? [];
+    const current = this.tourStop();
+    for (const [poiId, entry] of this.entryByPoiId) {
+      const index = order.indexOf(poiId);
+      const element = entry.marker.getElement();
+      setStopBadge(element, index >= 0 ? index + 1 : undefined);
+      // Trenutna stanica obilaska je istaknuta
+      element?.classList.toggle('is-current', current !== undefined && index === current);
+    }
+  }
+
+  /** Posle prikaza stavlja fokus na naslov lista sa turama. */
+  private focusTourPanel(): void {
+    afterNextRender(() => this.tourPanel()?.focusTitle(), { injector: this.injector });
+  }
+
+  /** Zatvara poruku o lokaciji. */
+  protected dismissLocationMessage(): void {
+    clearTimeout(this.messageTimer);
+    this.locationMessage.set(undefined);
+  }
+
+  /**
+   * Crta ili pomera tačku „ovde si" i krug preciznosti.
+   * Na prvo očitavanje mapa se pomera do korisnika; posle toga ne, da ne ometa razgledanje.
+   */
+  private showUserPosition(position: GeolocationPosition, centerOnUser: boolean): void {
+    if (!this.map) {
+      return;
+    }
+    const latlng: L.LatLngTuple = [position.coords.latitude, position.coords.longitude];
+    if (this.userMarker && this.accuracyCircle) {
+      this.userMarker.setLatLng(latlng);
+      this.accuracyCircle.setLatLng(latlng).setRadius(position.coords.accuracy);
+    } else {
+      this.accuracyCircle = createAccuracyCircle(latlng, position.coords.accuracy).addTo(this.map);
+      this.userMarker = createUserMarker(latlng).addTo(this.map);
+    }
+    if (centerOnUser) {
+      this.map.setView(latlng, Math.max(this.map.getZoom(), ZUM_ZA_MESTO));
+    }
+  }
+
+  /** Prekida praćenje lokacije i sklanja tačku sa mape. */
+  private stopLocation(): void {
+    if (this.watchId !== undefined) {
+      navigator.geolocation?.clearWatch(this.watchId);
+      this.watchId = undefined;
+    }
+    this.userMarker?.remove();
+    this.accuracyCircle?.remove();
+    this.userMarker = undefined;
+    this.accuracyCircle = undefined;
+    setLocateActive(this.locateControl?.button, false);
+  }
+
+  /** Prikazuje poruku o lokaciji, koja sama nestaje posle nekoliko sekundi. */
+  private showLocationMessage(message: MessageKey): void {
+    clearTimeout(this.messageTimer);
+    this.locationMessage.set(message);
+    this.messageTimer = setTimeout(() => this.locationMessage.set(undefined), TRAJANJE_PORUKE);
+  }
+
+  /**
+   * Na telefonu karton pokriva donji deo ekrana, pa mapu pomera tako da izabrano mesto
+   * bude u vidljivom delu iznad kartona. Na širokom ekranu ne radi ništa.
+   */
+  private keepVisibleAboveSheet(poi: Poi): void {
+    if (!this.map || !isNarrowScreen()) {
+      return;
+    }
+    const height = this.map.getSize().y;
+    const visibleCenterY = (height * (1 - VISINA_KARTONA)) / 2;
+    const point = this.map.latLngToContainerPoint([poi.lat, poi.lng]);
+    this.map.panBy([0, point.y - visibleCenterY]);
+  }
+
+  /** Zatvara panel i vraća fokus na marker mesta, da korisnik tastature ne izgubi mesto. */
+  protected closeDetail(): void {
+    this.clearSelection(true);
+  }
+
+  /** Uključuje ili isključuje prikaz mesta jedne kategorije (FZ-04). */
+  protected toggleCategory(categoryId: string): void {
+    const hidden = new Set(this.hiddenCategories());
+    if (hidden.has(categoryId)) {
+      hidden.delete(categoryId);
+    } else {
+      hidden.add(categoryId);
+    }
+    this.hiddenCategories.set(hidden);
+    this.applyFilter();
+  }
+
+  /**
+   * Prikazuje mesto izabrano u pretrazi: uključuje njegovu kategoriju ako je bila isključena,
+   * pomera mapu do njega i otvara njegov panel (FZ-05).
+   */
+  protected goToPoi(poi: Poi): void {
+    const entry = this.entryByPoiId.get(poi.id);
+    if (!entry || !this.map) {
+      return;
+    }
+
+    if (this.hiddenCategories().has(poi.categoryId)) {
+      const hidden = new Set(this.hiddenCategories());
+      hidden.delete(poi.categoryId);
+      this.hiddenCategories.set(hidden);
+      this.applyFilter();
+    }
+
+    this.map.setView([poi.lat, poi.lng], Math.max(this.map.getZoom(), ZUM_ZA_MESTO));
+    this.select({ poi, ...entry });
+  }
+
+  /** Ponovo prikazuje mesta svih kategorija. */
+  protected showAllCategories(): void {
+    this.hiddenCategories.set(new Set());
+    this.applyFilter();
+  }
+
+  /**
+   * Učitava kategorije i mesta, pa za svako mesto dodaje marker.
+   * Greška pri učitavanju se ispisuje u konzolu; mapa i dalje radi, samo bez markera.
+   */
+  private loadMarkers(): void {
+    forkJoin({
+      categories: this.content.getCategories(),
+      pois: this.content.getPois(),
+      // Bez tura mapa i dalje radi, samo se dugme „Ture" ne prikazuje
+      tours: this.content.getTours().pipe(catchError(() => of([] as Tour[]))),
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ categories, pois, tours }) => {
+          this.pois.set(pois);
+          this.tours.set(tours);
+          this.showMarkers(categories, pois);
+          this.legend.set(buildLegend(categories, pois));
+          this.applyLanguage();
+          // Posle uvodne animacije natpisi se pri zumu pojavljuju odmah, bez kašnjenja
+          setTimeout(() => this.mapContainer().nativeElement.classList.add('labels-settled'), 2000);
+        },
+        error: (err) => console.error('Mesta nisu učitana:', err),
+      });
+  }
+
+  /** Briše stare markere i crta po jedan za svako mesto, u boji njegove kategorije. */
+  private showMarkers(categories: Category[], pois: Poi[]): void {
+    const categoryById = new Map(categories.map((c) => [c.id, c]));
+
+    this.markerLayer.clearLayers();
+    this.markers = [];
+    this.markerCategory.clear();
+    this.entryByPoiId.clear();
+    pois.forEach((poi, index) => {
+      const category = categoryById.get(poi.categoryId);
+      const marker = L.marker([poi.lat, poi.lng], {
+        icon: createPoiIcon(category, { label: this.i18n.text(poi.name), index }),
+        title: this.i18n.text(poi.name),
+        alt: this.i18n.text(poi.name),
+        keyboard: true,
+      });
+      marker.on('click', () => this.select({ poi, category, marker }));
+      this.markers.push(marker);
+      this.markerCategory.set(marker, poi.categoryId);
+      this.entryByPoiId.set(poi.id, { marker, category });
+    });
+    this.applyFilter();
+  }
+
+  /**
+   * Na mapi ostavlja samo markere kategorija koje nisu isključene.
+   * Ako je izabrano mesto sakriveno, zatvara se i njegov panel.
+   */
+  private applyFilter(): void {
+    const hidden = this.hiddenCategories();
+    for (const marker of this.markers) {
+      const visible = !hidden.has(this.markerCategory.get(marker) ?? '');
+      if (visible && !this.markerLayer.hasLayer(marker)) {
+        this.markerLayer.addLayer(marker);
+      } else if (!visible && this.markerLayer.hasLayer(marker)) {
+        this.markerLayer.removeLayer(marker);
+      }
+    }
+
+    const current = this.selected();
+    if (current && !this.markerLayer.hasLayer(current.marker)) {
+      this.clearSelection(false);
+    }
+    this.markTourStops();
+    this.updateLabels();
+  }
+
+  /** Otvara panel za izabrano mesto, ističe njegov marker i stavlja fokus na naslov panela. */
+  private select(selection: Selection): void {
+    this.selected()?.marker.getElement()?.classList.remove('is-selected');
+    selection.marker.getElement()?.classList.add('is-selected');
+    this.selected.set(selection);
+    this.keepVisibleAboveSheet(selection.poi);
+    this.updateLabels();
+    afterNextRender(() => this.detail()?.focusTitle(), { injector: this.injector });
+  }
+
+  /** Zatvara panel; ako je `returnFocus` tačno, fokus se vraća na marker izabranog mesta. */
+  private clearSelection(returnFocus: boolean): void {
+    const current = this.selected();
+    if (!current) {
+      return;
+    }
+    const element = current.marker.getElement();
+    element?.classList.remove('is-selected');
+    this.selected.set(undefined);
+    this.updateLabels();
+    if (returnFocus) {
+      element?.focus();
+    }
+  }
+
+  /**
+   * Ispisuje antičke nazive (SAVVS, SIRMIVM) u posebnom sloju između podloga i oznaka,
+   * da se odmah vidi šta je istorija, a šta današnji grad. Natpisi ne primaju klikove.
+   */
+  private drawHistoricalLabels(): void {
+    if (!this.map) {
+      return;
+    }
+    const pane = this.map.createPane('historical');
+    pane.style.zIndex = '450';
+    pane.style.pointerEvents = 'none';
+    for (const label of HISTORICAL_LABELS) {
+      createHistoricalLabel(label).addTo(this.map);
+    }
+  }
+
+  /** Upisuje trenutni centar mape, za očitavanje koordinata. */
+  private updateCenter(): void {
+    const c = this.map?.getCenter();
+    if (c) {
+      this.center.set([c.lat, c.lng]);
+    }
+  }
+
+  /**
+   * Raspoređuje natpise pored markera:
+   * ispod zuma 14 krije sve, a iznad prikazuje one koji se ne preklapaju
+   * sa drugim natpisima i tuđim teserama. Prednost ima izabrano mesto,
+   * pa ostala redom iz `pois.json`.
+   */
+  private updateLabels(): void {
+    const container = this.mapContainer().nativeElement;
+    const zoomedOut = (this.map?.getZoom() ?? POCETNI_ZUM) < ZUM_ZA_NATPISE;
+    container.classList.toggle('labels-hidden', zoomedOut);
+    if (zoomedOut) {
+      return;
+    }
+
+    const selectedMarker = this.selected()?.marker;
+    const ordered = selectedMarker
+      ? [selectedMarker, ...this.markers.filter((m) => m !== selectedMarker)]
+      : this.markers;
+
+    const elements = ordered
+      .map((m) => m.getElement())
+      // Sakriveni markeri (filter) nemaju element na mapi
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    // Prvo vrati sve natpise, da bi mogli da se izmere
+    elements.forEach((el) => el.classList.remove('label-collides'));
+
+    const items = elements.map((el) => ({
+      label: measure(el.querySelector('.poi-label')),
+      // Novčić je krug: uglovi njegovog pravougaonika su prazni, pa ga malo smanjimo
+      marker: measure(el.querySelector('.coin'), 5),
+    }));
+    const visible = pickVisibleLabels(items, selectedMarker !== undefined);
+
+    elements.forEach((el, i) => el.classList.toggle('label-collides', !visible[i]));
+  }
+}
+
+/** Atribucija OpenStreetMap podloge; `contributors` je reč „saradnici” na jeziku interfejsa. */
+function osmAttribution(contributors: string): string {
+  return `&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> ${contributors}`;
+}
+
+/** Pravi redove ključa karte: samo kategorije koje imaju bar jedno mesto. */
+export function buildLegend(categories: Category[], pois: Poi[]): LegendItem[] {
+  return categories
+    .map((category) => ({
+      category,
+      count: pois.filter((p) => p.categoryId === category.id).length,
+    }))
+    .filter((item) => item.count > 0);
+}
+
+/**
+ * Meri element na ekranu, umanjen za `inset` piksela sa svake strane.
+ * Ako element ne postoji, vraća prazan pravougaonik.
+ */
+function measure(el: Element | null, inset = 0): Box {
+  const r = el?.getBoundingClientRect();
+  return r
+    ? { left: r.left + inset, top: r.top + inset, right: r.right - inset, bottom: r.bottom - inset }
+    : { left: 0, top: 0, right: 0, bottom: 0 };
+}
+
+/** Da li je ekran uzak (telefon); u testovima (bez `matchMedia`) smatra da nije. */
+function isNarrowScreen(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false;
+  }
+  return !window.matchMedia(`(min-width: ${SIROKI_EKRAN}px)`).matches;
+}
+
+/** Proverava širinu ekrana; u testovima (bez `matchMedia`) smatra da je ekran širok. */
+function isWideScreen(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return true;
+  }
+  return window.matchMedia(`(min-width: ${SIROKI_EKRAN}px)`).matches;
+}
