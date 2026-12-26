@@ -14,6 +14,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import * as L from 'leaflet';
 import { forkJoin } from 'rxjs';
+import { MapKey } from '../map-key/map-key';
 import { Masthead } from '../masthead/masthead';
 import { Category, Poi } from '../models/content';
 import { PoiDetail } from '../poi-detail/poi-detail';
@@ -35,7 +36,7 @@ const ZUM_ZA_MESTO = 16;
 /** Ispod ovog zuma svi natpisi pored markera se kriju, da mapa ne bude pretrpana. */
 const ZUM_ZA_NATPISE = 14;
 
-/** Od ove širine ekrana (px) legenda je podrazumevano otvorena. */
+/** Od ove širine ekrana (px) ključ karte je podrazumevano otvoren. */
 const SIROKI_EKRAN = 720;
 
 /** Izabrano mesto, njegova kategorija i marker na mapi. */
@@ -45,7 +46,7 @@ interface Selection {
   marker: L.Marker;
 }
 
-/** Red legende: kategorija i broj mesta u njoj. */
+/** Red ključa karte: kategorija i broj mesta u njoj. */
 export interface LegendItem {
   category: Category;
   count: number;
@@ -53,14 +54,14 @@ export interface LegendItem {
 
 /**
  * Prikazuje interaktivnu mapu centriranu na Sremsku Mitrovicu (FZ-01)
- * i mesta kao tesere u boji svoje kategorije (FZ-02), uz legendu kategorija
+ * i mesta kao novčiće u boji svoje kategorije (FZ-02), uz ključ karte
  * i živo očitavanje koordinata centra prikaza.
  * Klik na marker otvara panel sa detaljima mesta (FZ-03).
- * Klik na sloj u legendi sakriva ili prikazuje mesta te kategorije (FZ-04).
+ * Klik na kategoriju u ključu karte sakriva ili prikazuje njena mesta (FZ-04).
  * Pretraga u zaglavlju pronalazi mesto po nazivu i otvara ga (FZ-05).
  */
 @Component({
-  imports: [Masthead, PoiDetail],
+  imports: [MapKey, Masthead, PoiDetail],
   selector: 'app-map-view',
   styleUrl: './map-view.scss',
   templateUrl: './map-view.html',
@@ -106,10 +107,10 @@ export class MapView implements AfterViewInit, OnDestroy {
   /** Kategorije koje imaju bar jedno mesto, redom iz `categories.json`. */
   protected readonly legend = signal<LegendItem[]>([]);
 
-  /** Da li je legenda otvorena; na uskim ekranima je podrazumevano zatvorena. */
+  /** Da li je ključ karte otvoren; na uskim ekranima je podrazumevano zatvoren. */
   protected readonly legendOpen = signal(isWideScreen());
 
-  /** Oznake kategorija koje je korisnik isključio u legendi (FZ-04). */
+  /** Oznake kategorija koje je korisnik isključio u ključu karte (FZ-04). */
   protected readonly hiddenCategories = signal<ReadonlySet<string>>(new Set());
 
   /** Trenutno izabrano mesto; `undefined` kada je panel zatvoren. */
@@ -194,11 +195,6 @@ export class MapView implements AfterViewInit, OnDestroy {
   protected showAllCategories(): void {
     this.hiddenCategories.set(new Set());
     this.applyFilter();
-  }
-
-  /** Pamti da li je korisnik otvorio ili zatvorio legendu. */
-  protected onLegendToggle(event: Event): void {
-    this.legendOpen.set((event.target as HTMLDetailsElement).open);
   }
 
   /**
@@ -356,7 +352,7 @@ export class MapView implements AfterViewInit, OnDestroy {
   }
 }
 
-/** Pravi redove legende: samo kategorije koje imaju bar jedno mesto. */
+/** Pravi redove ključa karte: samo kategorije koje imaju bar jedno mesto. */
 export function buildLegend(categories: Category[], pois: Poi[]): LegendItem[] {
   return categories
     .map((category) => ({
