@@ -3,15 +3,13 @@
 
   <!-- Zrno papira preko mape; samo izgled, ne prima klikove -->
   <div class="grain" aria-hidden="true"></div>
-
-  <app-place-search [pois]="pois()" (picked)="goToPoi($event)" />
   <header class="masthead">
     <p class="masthead__kicker">Sremska Mitrovica</p>
     <h1 class="masthead__title">SIRMIUM</h1>
     <p class="masthead__lede">Carski grad na Savi</p>
     <p class="masthead__coords" aria-live="off">
       <span class="masthead__coords-label">Centar prikaza</span>
-      <span class="masthead__coords-value">{{ centerLabel() }}</span>
+            <span class="masthead__coords-value">{{ centerLabel() }}</span>
     </p>
     <app-place-search [pois]="pois()" (picked)="goToPoi($event)" />
   </header>
