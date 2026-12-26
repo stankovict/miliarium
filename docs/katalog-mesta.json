@@ -29,8 +29,8 @@
     "zastita": "Deo arheološkog nalazišta Sirmijum, kulturno dobro od izuzetnog značaja",
     "fotografija": {
       "url": "images/carska-palata.jpg",
-      "stranica": "https://commons.wikimedia.org/wiki/File:Carska_palata,_Sr._Mitovica_002.jpg",
-      "autor": "Ванилица (Vanilica)",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Сирмиум_04.jpg",
+      "autor": "Dekanski (Wikimedia Commons)",
       "licenca": "CC BY-SA 4.0"
     },
     "stara_fotografija": null,
@@ -41,7 +41,7 @@
       "https://www.serbia.travel/es/sirmium",
       "https://commons.wikimedia.org/wiki/File:Carska_palata,_Sr._Mitovica_002.jpg"
     ],
-    "napomene": "Spojeno sa stavkom „Arheološki lokalitet 1a“. Telefon prema serbia.travel: +381 22 618 817. Radno vreme i cena nisu nađeni (stranica carskapalata.rs/ulaznice je prazna). Palata je bila sedište više careva; za polje povezani_car izabran je Maksimijan Herkulije (pominje ga Zavod), proveriti da li ti odgovara. Krajem 2025. ICOMOS je kritikovao održavanje manifestacije na mozaicima (vreme.com, n1info.rs). Stavka „Horeum, terme i južni bedem“ je izbačena: horeum je ekonomski deo palate (Danas: „carska palata – privatni i ekonomski deo“), a provera na OSM-u ga je smestila oko 16 m od tačke palate. Tačka potvrđena na OSM-u (26. 12. 2026). U aplikaciji (pois.json) ovo mesto ima stari id „carska-palata“."
+    "napomene": "Spojeno sa stavkom „Arheološki lokalitet 1a“. Telefon prema serbia.travel: +381 22 618 817. Radno vreme i cena nisu nađeni (stranica carskapalata.rs/ulaznice je prazna). Palata je bila sedište više careva; za polje povezani_car izabran je Maksimijan Herkulije (pominje ga Zavod), proveriti da li ti odgovara. Krajem 2025. ICOMOS je kritikovao održavanje manifestacije na mozaicima (vreme.com, n1info.rs). Stavka „Horeum, terme i južni bedem“ je izbačena: horeum je ekonomski deo palate (Danas: „carska palata – privatni i ekonomski deo“), a provera na OSM-u ga je smestila oko 16 m od tačke palate. Tačka potvrđena na OSM-u (26. 12. 2026). U aplikaciji (pois.json) ovo mesto ima stari id „carska-palata“. Fotografija je 26. 12. 2026. zamenjena: ranije je bila „Carska palata, Sr. Mitovica 002“ (Vanilica, CC BY-SA 4.0, 2018)."
   },
   {
     "id": "bazilika-svetog-dimitrija",
@@ -71,7 +71,13 @@
     "ulaznica": null,
     "sajt": null,
     "zastita": null,
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/bazilika-svetog-dimitrija.jpg",
+      "stranica": null,
+      "autor": "Nataša Perić",
+      "licenca": "uz dozvolu autorke",
+      "godina": 2023
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://luxaurelius.zavodsm.rs/POI/Details/13",
@@ -108,7 +114,12 @@
     "ulaznica": null,
     "sajt": null,
     "zastita": "Moguće: prostorna kulturno-istorijska celina od velikog značaja (1979), proveriti",
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/zitni-trg.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:A_quarter_in_Sremska_Mitrovica2.jpg",
+      "autor": "Sadko, Wikipedia",
+      "licenca": "CC BY-SA 4.0"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://luxaurelius.zavodsm.rs/POI/Details/7",
@@ -158,32 +169,37 @@
   {
     "id": "muzej-srema",
     "naziv": {
-      "sr": "Muzej Srema sa lapidarijumom",
-      "en": "Museum of Srem with Lapidarium"
+      "sr": "Muzej Srema (glavna zgrada i lapidarijum)",
+      "en": "Museum of Srem (main building and lapidarium)"
     },
     "kategorija": "muzej",
     "kratak_opis": {
-      "sr": "Gradski muzej sa antičkom zbirkom Sirmijuma i lapidarijumom u dvorištu.",
-      "en": "City museum with Sirmium's Roman collection and a lapidarium in the courtyard."
+      "sr": "Glavna zgrada muzeja sa antičkom zbirkom Sirmijuma i lapidarijumom u dvorištu.",
+      "en": "The museum's main building, with Sirmium's Roman collection and a lapidarium in the courtyard."
     },
     "opis": {
-      "sr": "Muzej je osnovan 1946. da čuva nalaze iz Sirmijuma i nalazi se u dve zgrade iz 18. veka, među njima i u kući porodice Bajić. Stalna postavka obuhvata mozaike, sarkofage, žrtvenike i skulpture, među njima torzo Minerve iz carske palate. U dvorišnom lapidarijumu su kameni spomenici i ostaci luksuzne gradske vile. Postavka „Srem kroz vekove“ prati region od srednjeg veka do 20. veka. Jedna od zgrada je nekadašnji štab vojnokrajiške brigade iz 18. veka, sa kipovima Minerve i Justicije na pročelju.",
-      "en": "Founded in 1946 to preserve finds from Sirmium, the museum occupies two 18th-century buildings, including the Bajić family house. The permanent display includes mosaics, sarcophagi, altars and sculptures, among them a torso of Minerva from the imperial palace. The courtyard lapidarium holds stone monuments and the remains of a luxurious town villa. The exhibition 'Srem through the Centuries' covers the region from the Middle Ages to the 20th century. One of its buildings is the former Military Frontier brigade headquarters from the 18th century, with statues of Minerva and Justitia on the façade."
+      "sr": "Muzej je osnovan 1946. da čuva nalaze iz Sirmijuma. Glavna zgrada iz 18. veka, kuća porodice Bajić, čuva stalnu postavku: mozaike, sarkofage, žrtvenike i skulpture, među njima torzo Minerve iz carske palate. U dvorišnom lapidarijumu su kameni spomenici i ostaci luksuzne gradske vile. Postavka „Srem kroz vekove“ prati region od srednjeg veka do 20. veka. Muzej ima i drugu zgradu, nekadašnji štab brigade kod Gradskog parka.",
+      "en": "Founded in 1946 to preserve finds from Sirmium, the museum keeps its permanent display in its main 18th-century building, the Bajić family house: mosaics, sarcophagi, altars and sculptures, among them a torso of Minerva from the imperial palace. The courtyard lapidarium holds stone monuments and the remains of a luxurious town villa. The exhibition 'Srem through the Centuries' covers the region from the Middle Ages to the 20th century. The museum also has a second building, the former brigade headquarters by the City Park."
     },
     "period": "osnovan 1946.",
     "povezani_car": null,
     "adresa": "Trg Svetog Stefana 15, Sremska Mitrovica",
     "koordinate": {
-      "lat": 44.96747,
-      "lng": 19.60618
+      "lat": 44.967447,
+      "lng": 19.605836
     },
-    "koordinate_izvor": "https://luxaurelius.zavodsm.rs/POI/Details/4",
+    "koordinate_izvor": "Ručna provera na OSM-u (Teodora, 26. 12. 2026)",
     "koordinate_sigurne": true,
     "radno_vreme": "Pon–pet 08–15, vikend 09–17",
     "ulaznica": null,
     "sajt": "https://www.muzejsrema.com/",
     "zastita": null,
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/muzej-srema.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Lapidarijum,_Sremska_Mitrovica_01.jpg",
+      "autor": "Nikolina Šepić (Wikimedia Commons)",
+      "licenca": "CC BY-SA 4.0"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://luxaurelius.zavodsm.rs/POI/Details/4",
@@ -191,7 +207,49 @@
       "https://www.danas.rs/zivot/sirmijum-grad-u-kome-je-rodjeno-sest-rimskih-careva/",
       "https://vojvodina.travel/en/military-frontier-brigade-headquarters-sremska-mitrovica/"
     ],
-    "napomene": "Spojene stavke „Muzej Srema“, „Lapidarijum“ i „Galerijski prostor“. Dve adrese su objašnjene: muzej ima dve zgrade. Trg Svetog Stefana 15 je glavna adresa (Zavod), a Vuka Karadžića 3 je nekadašnji štab brigade, predat muzeju posle izgradnje novog suda početkom 1980-ih (vojvodina.travel). Na mapi ostaje jedna tačka, na glavnoj adresi. Koordinate sa Zavodove stranice POI/Details/4 su precizne; druga Zavodova stranica (POI/Details/3) ima grube koordinate (44.976, 19.612), koje su odbačene. Radno vreme je sa Zavodove festivalske stranice (2025), proveriti na sajtu muzeja. Turistička organizacija navodi i jedinice muzeja van ove zgrade: Muzej crkvene umetnosti u „Maloj crkvi“ i postavku u Spomen-parku. PAŽNJA: Zavodove koordinate muzeja su samo 6 m od pravoslavne crkve Sv. Dimitrija (isti trg); verovatno pokazuju na trg, a ne na zgradu. Obavezno proveriti na OSM-u. Tačka potvrđena na OSM-u (26. 12. 2026)."
+    "napomene": "Spojene stavke „Muzej Srema“, „Lapidarijum“ i „Galerijski prostor“. Dve adrese su objašnjene: muzej ima dve zgrade. Trg Svetog Stefana 15 je glavna adresa (Zavod), a Vuka Karadžića 3 je nekadašnji štab brigade, predat muzeju posle izgradnje novog suda početkom 1980-ih (vojvodina.travel). Na mapi ostaje jedna tačka, na glavnoj adresi. Koordinate sa Zavodove stranice POI/Details/4 su precizne; druga Zavodova stranica (POI/Details/3) ima grube koordinate (44.976, 19.612), koje su odbačene. Radno vreme je sa Zavodove festivalske stranice (2025), proveriti na sajtu muzeja. Turistička organizacija navodi i jedinice muzeja van ove zgrade: Muzej crkvene umetnosti u „Maloj crkvi“ i postavku u Spomen-parku. PAŽNJA: Zavodove koordinate muzeja su samo 6 m od pravoslavne crkve Sv. Dimitrija (isti trg); verovatno pokazuju na trg, a ne na zgradu. Obavezno proveriti na OSM-u. Tačka potvrđena na OSM-u (26. 12. 2026). Stavka „Trg narodnih heroja“ je izbačena: to je prostor muzeja sa lapidarijumom, pa nije posebno mesto (odluka autorke, 26. 12. 2026). Ispravka 26. 12. 2026: muzej ima dve zgrade na dve lokacije. Ova stavka je glavna zgrada sa lapidarijumom (Trg Svetog Stefana 15); zgrada štaba brigade kod parka je posebna stavka „muzej-srema-stab-brigade“, i na nju se odnosi fotografija Patrika Kuneca. Id „muzej-srema“ je zadržan jer je stanica tura sa novčićima. Fotografija glavne zgrade: „Lapidarijum, Sremska Mitrovica 01“ (Nikolina Šepić)."
+  },
+  {
+    "id": "muzej-srema-stab-brigade",
+    "naziv": {
+      "sr": "Muzej Srema – zgrada štaba brigade",
+      "en": "Museum of Srem – Brigade Headquarters"
+    },
+    "kategorija": "muzej",
+    "kratak_opis": {
+      "sr": "Zgrada vojnokrajiškog štaba iz 18. veka, danas deo Muzeja Srema.",
+      "en": "An 18th-century Military Frontier headquarters, now part of the Museum of Srem."
+    },
+    "opis": {
+      "sr": "Zgrada je podignuta u 18. veku kao štab brigade Vojne krajine. Na pročelju su kipovi Minerve i Justicije. Muzeju Srema predata je početkom 1980-ih, kad je sud dobio novu zgradu, i danas je jedna od dve muzejske zgrade. Stoji uz Gradski park.",
+      "en": "The building was raised in the 18th century as the headquarters of a Military Frontier brigade. Statues of Minerva and Justitia stand on its façade. It was handed over to the Museum of Srem in the early 1980s, when the court moved to a new building, and is now one of the museum's two buildings. It stands by the City Park."
+    },
+    "period": "18. vek; muzejska zgrada od početka 1980-ih",
+    "povezani_car": null,
+    "adresa": "Vuka Karadžića 3, Sremska Mitrovica",
+    "koordinate": {
+      "lat": 44.967253,
+      "lng": 19.609001
+    },
+    "koordinate_izvor": "Ručna provera na OSM-u (Teodora, 26. 12. 2026)",
+    "koordinate_sigurne": true,
+    "radno_vreme": null,
+    "ulaznica": null,
+    "sajt": "https://www.muzejsrema.com/",
+    "zastita": null,
+    "fotografija": {
+      "url": "images/muzej-srema-stab-brigade.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Sremska_Mitrovica_-_Museum_of_Srem_-_2022.jpg",
+      "autor": "Patrik Kunec (Wikimedia Commons)",
+      "licenca": "CC BY-SA 4.0",
+      "godina": 2022
+    },
+    "stara_fotografija": null,
+    "izvori": [
+      "https://vojvodina.travel/en/military-frontier-brigade-headquarters-sremska-mitrovica/",
+      "https://www.muzejsrema.com/"
+    ],
+    "napomene": "Nova stavka (26. 12. 2026), izdvojena iz „Muzej Srema“: druga muzejska zgrada, kod Gradskog parka. Adresa Vuka Karadžića 3 je iz napomene stavke „Muzej Srema“ (vojvodina.travel); proveriti da li odgovara tački kod parka. Radno vreme nije poznato."
   },
   {
     "id": "crkva-svetog-stefana",
@@ -221,7 +279,12 @@
     "ulaznica": null,
     "sajt": null,
     "zastita": "Spomenik kulture od izuzetnog značaja (1993, SK 1047)",
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/crkva-svetog-stefana.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Crkva_Sv._Stefana,_Sremska_Mitrovica_025.jpg",
+      "autor": "Vanilica (Wikimedia Commons)",
+      "licenca": "CC BY-SA 4.0"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://en.wikipedia.org/wiki/Church_of_St._Archdeacon_Stephen,_Sremska_Mitrovica",
@@ -258,7 +321,12 @@
     "ulaznica": null,
     "sajt": null,
     "zastita": "Spomenik kulture od velikog značaja (1997, SK 1540)",
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/crkva-svetog-dimitrija-pravoslavna.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Sremska_Mitrovica,_brána_do_pravoslavného_kostela.jpg",
+      "autor": "Aktron / Wikimedia Commons",
+      "licenca": "CC BY 3.0"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://en.wikipedia.org/wiki/Church_of_St._Demetrius,_Sremska_Mitrovica",
@@ -296,7 +364,12 @@
     "ulaznica": null,
     "sajt": null,
     "zastita": "Spomenik kulture od velikog značaja (prema španskoj Wikipediji, proveriti)",
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/katedrala-svetog-dimitrija.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Rimokatolička_crkva,_Sremska_Mitrovica_016.jpg",
+      "autor": "Vanilica (Wikimedia Commons)",
+      "licenca": "CC BY-SA 4.0"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://en.wikipedia.org/wiki/Cathedral_Basilica_of_St._Demetrius,_Sremska_Mitrovica",
@@ -332,7 +405,12 @@
     "ulaznica": null,
     "sajt": null,
     "zastita": null,
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/crkva-vaznesenja-gospodnjeg.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Grkokatolička_crkva,_Sremska_Mitrovica_007.jpg",
+      "autor": "Vanilica (Wikimedia Commons)",
+      "licenca": "CC BY-SA 4.0"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://vojvodina.travel/en/experiences/the-church-of-ascension-of-our-lord-sremska-mitrovica/",
@@ -368,7 +446,12 @@
     "ulaznica": null,
     "sajt": null,
     "zastita": "Zaštićeno kulturno dobro (kategorija nije nađena)",
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/srpski-dom.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Srpski_dom,_Sremska_Mitrovica_03.jpg",
+      "autor": "Vanilica (Wikimedia Commons)",
+      "licenca": "CC BY-SA 4.0"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://vojvodina.travel/en/experiences/srpski-dom-sremska-mitrovica-2/",
@@ -405,7 +488,12 @@
     "ulaznica": null,
     "sajt": "https://lazarvozarevic.com",
     "zastita": null,
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/galerija-lazar-vozarevic.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Galerija_Lazar_Vozarević_02.jpg",
+      "autor": "Nikolina Šepić (Wikimedia Commons)",
+      "licenca": "CC BY-SA 4.0"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://luxaurelius.zavodsm.rs/POI/Details/9",
@@ -442,7 +530,12 @@
     "ulaznica": "Besplatno",
     "sajt": null,
     "zastita": null,
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/fontana-kameni-cvet.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Kameni_cvet_Sremska_Mitrovica.jpg",
+      "autor": "Momcilo Stokanovic (Wikimedia Commons)",
+      "licenca": "CC BY-SA 3.0"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://luxaurelius.zavodsm.rs/POI/Details/2",
@@ -479,7 +572,12 @@
     "ulaznica": null,
     "sajt": "https://gimnazijasm.edu.rs",
     "zastita": null,
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/mitrovacka-gimnazija.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Mitrovačka_gimnazija_1.jpg",
+      "autor": "Djordje Stakić (Wikimedia Commons)",
+      "licenca": "CC BY-SA 3.0"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://en.wikipedia.org/wiki/Sremska_Mitrovica_Gymnasium",
@@ -516,7 +614,12 @@
     "ulaznica": null,
     "sajt": null,
     "zastita": null,
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/spomen-groblje.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Spomen-groblje_u_Sremskoj_Mitrovici_06.jpg",
+      "autor": "Nikolina Šepić (Wikimedia Commons)",
+      "licenca": "CC BY-SA 4.0"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://www.kurir.rs/vesti/srbija/9769877/83-godisnjica-stradanja-naroda-srema-tokom-ustaskih-racija",
@@ -555,13 +658,18 @@
     "ulaznica": null,
     "sajt": null,
     "zastita": null,
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/spomen-obelezje-legetske-bitke.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Легет.jpg",
+      "autor": "Pedja Jazak (Wikimedia Commons)",
+      "licenca": "CC BY-SA 4.0"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://www.planplus.rs/sremska-mitrovica/spomenici",
       "https://mzv.gov.cz/belgrade/sr/informacije/vojna_groblja_u_republici_srbiji/sremska_mitrovica.html"
     ],
-    "napomene": "Nova stavka, slabo potkrepljena (samo imenik PlanPlus). Češka ambasada pominje Bitku na Legetu u jesen 1914. Opis nije napisan dok se ne nađe pravi izvor."
+    "napomene": "Nova stavka, slabo potkrepljena (samo imenik PlanPlus). Češka ambasada pominje Bitku na Legetu u jesen 1914. Opis nije napisan dok se ne nađe pravi izvor. Stavka „Grobnica austrougarskih vojnika“ (katoličko groblje) je izbačena: teško se nalazi i nema slobodnu fotografiju (odluka autorke, 26. 12. 2026). Izvor za nju je bila stranica češke ambasade (SRB-42633); spomenik je u zadnjem delu katoličkog groblja."
   },
   {
     "id": "most-svetog-irineja",
@@ -591,7 +699,12 @@
     "ulaznica": "Besplatno",
     "sajt": null,
     "zastita": null,
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/most-svetog-irineja.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:The_Bridge_of_St_Ireney_above_the_Sava_river.jpg",
+      "autor": "Ant83 (sr.wikipedia)",
+      "licenca": "javno dobro"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://en.wikipedia.org/wiki/List_of_bridges_in_Serbia",
@@ -628,45 +741,15 @@
     "ulaznica": "Besplatno (prema Wikivoyage)",
     "sajt": null,
     "zastita": null,
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/savski-kej-i-plaza.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Sremska_Mitrovica,_nábřeží_Sávy_II.jpg",
+      "autor": "Aktron / Wikimedia Commons",
+      "licenca": "CC BY 3.0"
+    },
     "stara_fotografija": null,
     "izvori": ["https://en.wikivoyage.org/wiki/Sremska_Mitrovica"],
     "napomene": "Spojene stavke „Gradski kej na Savi“, „Plaža na Savi“ i „Sava – gradsko priobalje“. Za mapu treba izabrati jednu tačku (npr. kod mosta). Aktuelno stanje kupališta proveriti."
-  },
-  {
-    "id": "trg-narodnih-heroja",
-    "naziv": {
-      "sr": "Trg narodnih heroja",
-      "en": "National Heroes Square"
-    },
-    "kategorija": "trg",
-    "kratak_opis": {
-      "sr": "Zaštićena prostorna kulturno-istorijska celina u centru grada.",
-      "en": "A protected cultural-historical area in the town centre."
-    },
-    "opis": {
-      "sr": null,
-      "en": null
-    },
-    "period": null,
-    "povezani_car": null,
-    "adresa": null,
-    "koordinate": {
-      "lat": 44.967981,
-      "lng": 19.604296
-    },
-    "koordinate_izvor": "Ručna provera na OSM-u (Teodora, 26. 12. 2026)",
-    "koordinate_sigurne": true,
-    "radno_vreme": "Otvoren prostor",
-    "ulaznica": null,
-    "sajt": null,
-    "zastita": "Prostorna kulturno-istorijska celina od velikog značaja (1991)",
-    "fotografija": null,
-    "stara_fotografija": null,
-    "izvori": [
-      "https://en.wikipedia.org/wiki/Spatial_Cultural-Historical_Units_of_Great_Importance_(Serbia)"
-    ],
-    "napomene": "Zamenjuje generičku stavku „Gradski trg“. Jedini izvor je lista zaštićenih celina na Wikipediji; nije potvrđeno da je ovo današnje ime trga ni gde se tačno nalazi. Wikivoyage pominje i „barokni trg“ na Trgu Ćire Milekića; možda je reč o istom prostoru, proveriti."
   },
   {
     "id": "glac-palata-maksimijana",
@@ -729,7 +812,12 @@
     "ulaznica": null,
     "sajt": null,
     "zastita": null,
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/martinci-budalia.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Martinci_005.jpg",
+      "autor": "Vanilica (Wikimedia Commons)",
+      "licenca": "CC BY-SA 4.0"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://en.wikipedia.org/wiki/Martinci",
@@ -803,7 +891,12 @@
     "ulaznica": null,
     "sajt": "https://www.zasavica.org.rs/",
     "zastita": "Specijalni rezervat prirode; Ramsarsko područje (2008, br. 1783)",
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/zasavica.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Zasavica_prirodno_dobro.jpg",
+      "autor": "Malivoja (sr.wikipedia)",
+      "licenca": "CC BY-SA 3.0 RS"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://www.zasavica.org.rs/en/vizitorski-centar/",
@@ -841,12 +934,17 @@
     "ulaznica": null,
     "sajt": null,
     "zastita": "Spomenik kulture od velikog značaja",
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/zitni-magacin-na-savi.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Sremska_Mitrovica_-_Old_Barracks.JPG",
+      "autor": "Ant83 (sr.wikipedia)",
+      "licenca": "javno dobro"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://www.021.rs/info/vojvodina/446246/naprednjacki-baner-na-zasticenom-spomeniku-kulture-u-sremskoj-mitrovici"
     ],
-    "napomene": "Nova stavka. Jedini izvor je novinski tekst; proveriti u registru (nasledje.gov.rs) zvaničan naziv, adresu i istorijat. Privatno vlasništvo: verovatno se gleda samo spolja. Koordinate nisu nađene."
+    "napomene": "Nova stavka. Jedini izvor je novinski tekst; proveriti u registru (nasledje.gov.rs) zvaničan naziv, adresu i istorijat. Privatno vlasništvo: verovatno se gleda samo spolja. Koordinate nisu nađene. Fotografija na Commons-u nosi naziv „Old Barracks“, a i OSM zgradu na ovoj tački zove „vojarna“: proveriti na nasledje.gov.rs da li je ovo zapravo Stara vojarna, pa po potrebi ispraviti naziv i opis."
   },
   {
     "id": "glavna-straza",
@@ -884,41 +982,6 @@
     "napomene": "Nova stavka, za „istorijske zgrade“. Status zaštite i današnja namena nisu nađeni. Nema koordinata. Možda je to zgrada koju je tvoja lista zvala „Magistrat“; zgradu pod imenom Magistrat u Sremskoj Mitrovici nisam našla. Nije pronađeno na OSM-u (provera 26. 12. 2026), pa nije u aplikaciji."
   },
   {
-    "id": "grobnica-austrougarskih-vojnika",
-    "naziv": {
-      "sr": "Spomenik sa zajedničkom grobnicom austrougarskih vojnika (1914)",
-      "en": "Memorial and common grave of Austro-Hungarian soldiers (1914)"
-    },
-    "kategorija": "spomenik",
-    "kratak_opis": {
-      "sr": "Vojna grobnica iz Prvog svetskog rata na katoličkom groblju.",
-      "en": "A First World War military grave in the Catholic cemetery."
-    },
-    "opis": {
-      "sr": "Na katoličkom groblju nalazi se spomenik sa zajedničkom grobnicom austrougarskih vojnika koji su umrli od rana u mitrovačkoj vojnoj bolnici. U ovom kraju se u jesen 1914. vodila bitka na Drini, poznata i kao bitka na Legetu.",
-      "en": "The Catholic cemetery holds a memorial and common grave of Austro-Hungarian soldiers who died of their wounds in the local military hospital. The Battle of the Drina, also known as the Battle of Leget, was fought in this area in autumn 1914."
-    },
-    "period": "1914.",
-    "povezani_car": null,
-    "adresa": "Kralja Petra Karađorđevića 1, Sremska Mitrovica (katoličko groblje)",
-    "koordinate": {
-      "lat": 44.976528,
-      "lng": 19.623861
-    },
-    "koordinate_izvor": "https://mzv.gov.cz/belgrade/sr/informacije/vojna_groblja_u_republici_srbiji/sremska_mitrovica.html",
-    "koordinate_sigurne": true,
-    "radno_vreme": null,
-    "ulaznica": null,
-    "sajt": null,
-    "zastita": null,
-    "fotografija": null,
-    "stara_fotografija": null,
-    "izvori": [
-      "https://mzv.gov.cz/belgrade/sr/informacije/vojna_groblja_u_republici_srbiji/sremska_mitrovica.html"
-    ],
-    "napomene": "Nova stavka, za „Prvi svetski rat“. Izvor je češka ambasada (evidencija vojnih grobalja SRB-42633); koordinate su pretvorene iz 44°58'35.5\" N, 19°37'25.9\" E. Godina podizanja spomenika nije navedena. Tačka potvrđena na OSM-u (26. 12. 2026)."
-  },
-  {
     "id": "zeleznicka-stanica",
     "naziv": {
       "sr": "Železnička stanica",
@@ -946,7 +1009,12 @@
     "ulaznica": null,
     "sajt": null,
     "zastita": null,
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/zeleznicka-stanica.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Sremska_Mitrovica_Railway_Station.jpg",
+      "autor": "Fred Cherrygarden (Wikimedia Commons)",
+      "licenca": "CC BY-SA 4.0"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://tosmomi.rs/en/turizam/",
@@ -973,8 +1041,8 @@
     "povezani_car": null,
     "adresa": "Masarikova 2A, Sremska Mitrovica",
     "koordinate": {
-      "lat": 44.967688,
-      "lng": 19.604695
+      "lat": 44.968161,
+      "lng": 19.608354
     },
     "koordinate_izvor": "https://luxaurelius.zavodsm.rs/POI/Details/10",
     "koordinate_sigurne": true,
@@ -982,7 +1050,12 @@
     "ulaznica": null,
     "sajt": "https://tosmomi.rs/",
     "zastita": null,
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/turisticki-info-centar.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Turistička_organizacija_Grada_Sremska_Mitrovica_06.jpg",
+      "autor": "Nikolina Šepić (Wikimedia Commons)",
+      "licenca": "CC BY-SA 4.0"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://luxaurelius.zavodsm.rs/POI/Details/10",

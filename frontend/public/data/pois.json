@@ -19,12 +19,11 @@
       {
         "src": "images/carska-palata.jpg",
         "alt": {
-          "sr": "Ostaci zidova carske palate pod zaštitnim krovom",
-          "en": "Remains of the imperial palace walls under the protective roof"
+          "sr": "Ostaci carske palate sa podnim grejanjem, pod zaštitnim krovom",
+          "en": "Remains of the imperial palace with its underfloor heating, under the protective roof"
         },
-        "author": "Vanilica (Wikimedia Commons)",
-        "license": "CC BY-SA 4.0",
-        "year": 2018
+        "author": "Dekanski (Wikimedia Commons)",
+        "license": "CC BY-SA 4.0"
       }
     ]
   },
@@ -32,18 +31,61 @@
     "id": "muzej-srema",
     "name": { "sr": "Muzej Srema", "en": "Museum of Srem" },
     "categoryId": "kultura",
-    "lat": 44.96747,
-    "lng": 19.60618,
+    "lat": 44.967447,
+    "lng": 19.605836,
     "shortDescription": {
-      "sr": "Gradski muzej sa antičkom zbirkom Sirmijuma i lapidarijumom u dvorištu.",
-      "en": "City museum with Sirmium's Roman collection and a lapidarium in the courtyard."
+      "sr": "Glavna zgrada muzeja sa antičkom zbirkom Sirmijuma i lapidarijumom u dvorištu.",
+      "en": "The museum's main building, with Sirmium's Roman collection and a lapidarium in the courtyard."
     },
     "description": {
-      "sr": "Muzej je osnovan 1946. da čuva nalaze iz Sirmijuma i nalazi se u dve zgrade iz 18. veka, među njima i u kući porodice Bajić. Stalna postavka obuhvata mozaike, sarkofage, žrtvenike i skulpture, među njima torzo Minerve iz carske palate. U dvorišnom lapidarijumu su kameni spomenici i ostaci luksuzne gradske vile. Postavka „Srem kroz vekove“ prati region od srednjeg veka do 20. veka. Jedna od zgrada je nekadašnji štab vojnokrajiške brigade iz 18. veka, sa kipovima Minerve i Justicije na pročelju.",
-      "en": "Founded in 1946 to preserve finds from Sirmium, the museum occupies two 18th-century buildings, including the Bajić family house. The permanent display includes mosaics, sarcophagi, altars and sculptures, among them a torso of Minerva from the imperial palace. The courtyard lapidarium holds stone monuments and the remains of a luxurious town villa. The exhibition 'Srem through the Centuries' covers the region from the Middle Ages to the 20th century. One of its buildings is the former Military Frontier brigade headquarters from the 18th century, with statues of Minerva and Justitia on the façade."
+      "sr": "Muzej je osnovan 1946. da čuva nalaze iz Sirmijuma. Glavna zgrada iz 18. veka, kuća porodice Bajić, čuva stalnu postavku: mozaike, sarkofage, žrtvenike i skulpture, među njima torzo Minerve iz carske palate. U dvorišnom lapidarijumu su kameni spomenici i ostaci luksuzne gradske vile. Postavka „Srem kroz vekove“ prati region od srednjeg veka do 20. veka. Muzej ima i drugu zgradu, nekadašnji štab brigade kod Gradskog parka.",
+      "en": "Founded in 1946 to preserve finds from Sirmium, the museum keeps its permanent display in its main 18th-century building, the Bajić family house: mosaics, sarcophagi, altars and sculptures, among them a torso of Minerva from the imperial palace. The courtyard lapidarium holds stone monuments and the remains of a luxurious town villa. The exhibition 'Srem through the Centuries' covers the region from the Middle Ages to the 20th century. The museum also has a second building, the former brigade headquarters by the City Park."
     },
     "address": "Trg Svetog Stefana 15, Sremska Mitrovica",
-    "website": "https://www.muzejsrema.com/"
+    "website": "https://www.muzejsrema.com/",
+    "images": [
+      {
+        "src": "images/muzej-srema.jpg",
+        "alt": {
+          "sr": "Pročelje glavne zgrade muzeja sa lučnom kapijom",
+          "en": "Facade of the museum's main building with its arched gateway"
+        },
+        "author": "Nikolina Šepić (Wikimedia Commons)",
+        "license": "CC BY-SA 4.0"
+      }
+    ]
+  },
+  {
+    "id": "muzej-srema-stab-brigade",
+    "name": {
+      "sr": "Muzej Srema – zgrada štaba brigade",
+      "en": "Museum of Srem – Brigade Headquarters"
+    },
+    "categoryId": "kultura",
+    "lat": 44.967253,
+    "lng": 19.609001,
+    "shortDescription": {
+      "sr": "Zgrada vojnokrajiškog štaba iz 18. veka, danas deo Muzeja Srema.",
+      "en": "An 18th-century Military Frontier headquarters, now part of the Museum of Srem."
+    },
+    "description": {
+      "sr": "Zgrada je podignuta u 18. veku kao štab brigade Vojne krajine. Na pročelju su kipovi Minerve i Justicije. Muzeju Srema predata je početkom 1980-ih, kad je sud dobio novu zgradu, i danas je jedna od dve muzejske zgrade. Stoji uz Gradski park.",
+      "en": "The building was raised in the 18th century as the headquarters of a Military Frontier brigade. Statues of Minerva and Justitia stand on its façade. It was handed over to the Museum of Srem in the early 1980s, when the court moved to a new building, and is now one of the museum's two buildings. It stands by the City Park."
+    },
+    "address": "Vuka Karadžića 3, Sremska Mitrovica",
+    "website": "https://www.muzejsrema.com/",
+    "images": [
+      {
+        "src": "images/muzej-srema-stab-brigade.jpg",
+        "alt": {
+          "sr": "Zgrada Muzeja Srema",
+          "en": "The Museum of Srem building"
+        },
+        "author": "Patrik Kunec (Wikimedia Commons)",
+        "license": "CC BY-SA 4.0",
+        "year": 2022
+      }
+    ]
   },
   {
     "id": "bazilika-svetog-dimitrija",
@@ -59,7 +101,19 @@
       "sr": "Trobrodna bazilika podignuta je između 426. i 441. godine i posvećena Svetom Dimitriju, zaštitniku grada. Oko nje i u njoj pronađeno je 25 grobova i delovi mozaičkih podova sa geometrijskim i biljnim motivima. Ostaci su prezentovani u podzemnom prostoru stambene zgrade.",
       "en": "The three-aisled basilica was built between 426 and 441 and dedicated to St. Demetrius, the city's patron saint. Twenty-five graves and fragments of geometric and floral mosaic floors were found in and around it. The remains are displayed in an underground space beneath a residential building."
     },
-    "address": "Trg vojvođanskih brigada, Sremska Mitrovica"
+    "address": "Trg vojvođanskih brigada, Sremska Mitrovica",
+    "images": [
+      {
+        "src": "images/bazilika-svetog-dimitrija.jpg",
+        "alt": {
+          "sr": "Temelji bazilike, sa ikonama uz zid",
+          "en": "Foundations of the basilica, with icons along the wall"
+        },
+        "author": "Nataša Perić",
+        "license": "uz dozvolu autorke",
+        "year": 2023
+      }
+    ]
   },
   {
     "id": "zitni-trg",
@@ -74,7 +128,18 @@
     "description": {
       "sr": "Na prostoru trga otkriveni su ostaci radionica, među njima i peći za staklo, zatim prodavnice, magacini, trem sa stubovima i kanalizacija. Ulica je povezivala forum sa zapadnom kapijom grada. Lokalitet je prezentovan na otvorenom i na njemu se održavaju gradske manifestacije.",
       "en": "Excavations here revealed workshops, including glass furnaces, as well as shops, storerooms, colonnaded walkways and a sewer. The street linked the forum with the city's western gate. The site is presented in the open air and hosts city events."
-    }
+    },
+    "images": [
+      {
+        "src": "images/zitni-trg.jpg",
+        "alt": {
+          "sr": "Ruševine na Žitnom trgu, a iza njih stare kuće",
+          "en": "Ruins on Žitni Square, with old houses behind them"
+        },
+        "author": "Sadko, Wikipedia",
+        "license": "CC BY-SA 4.0"
+      }
+    ]
   },
   {
     "id": "crkva-svetog-stefana",
@@ -89,7 +154,18 @@
     "description": {
       "sr": "Crkva je podignuta krajem 16. ili početkom 17. veka, a apsida i zvonik dodati su posle odlaska Turaka. To je jedina sačuvana gradska građevina iz osmanskog perioda u Sremu. Ikonostas iz druge polovine 18. veka ima bogatu biljnu i životinjsku rezbariju. Ispod oltara je pronađen krst od crvenog mermera iz rimskog doba, a u blizini i ostaci rimskih termi.",
       "en": "The church was built in the late 16th or early 17th century; the apse and bell tower were added after the Ottomans left. It is the only surviving urban building from the Ottoman period in Syrmia. Its late 18th-century iconostasis is richly carved with plant and animal motifs. A Roman-era red marble cross was found under the altar, along with remains of Roman baths nearby."
-    }
+    },
+    "images": [
+      {
+        "src": "images/crkva-svetog-stefana.jpg",
+        "alt": {
+          "sr": "Bela crkva sa tornjem",
+          "en": "The white church with its tower"
+        },
+        "author": "Vanilica (Wikimedia Commons)",
+        "license": "CC BY-SA 4.0"
+      }
+    ]
   },
   {
     "id": "crkva-svetog-dimitrija-pravoslavna",
@@ -105,7 +181,18 @@
       "sr": "Crkva, koju meštani zovu i Nova ili Velika crkva, osveštana je 1794. godine. Jednobrodna je, sa polukružnom apsidom i visokim zvonikom iznad zapadnog pročelja. Posvećena je Svetom Dimitriju, đakonu sirmijumskog episkopa Irineja, po kome je grad dobio ime.",
       "en": "Known locally as the New or Great Church, it was consecrated in 1794. It has a single nave, a semicircular apse and a tall bell tower above the west front. It is dedicated to St. Demetrius, deacon of Bishop Irenaeus of Sirmium, after whom the city is named."
     },
-    "address": "Trg Ćire Milekića 16, Sremska Mitrovica"
+    "address": "Trg Ćire Milekića 16, Sremska Mitrovica",
+    "images": [
+      {
+        "src": "images/crkva-svetog-dimitrija-pravoslavna.jpg",
+        "alt": {
+          "sr": "Zvonik crkve i kapija porte",
+          "en": "The church bell tower and the churchyard gate"
+        },
+        "author": "Aktron / Wikimedia Commons",
+        "license": "CC BY 3.0"
+      }
+    ]
   },
   {
     "id": "katedrala-svetog-dimitrija",
@@ -120,7 +207,18 @@
     "description": {
       "sr": "Današnja crkva sagrađena je 1810. i posvećena 30. juna te godine Svetom Dimitriju, zaštitniku grada. Status manje bazilike dobila je 1991, a katedrala Sremske biskupije postala je 2008. godine.",
       "en": "The present church was built in 1810 and dedicated on 30 June that year to St. Demetrius, the city's patron. It became a minor basilica in 1991 and the cathedral of the Diocese of Syrmia in 2008."
-    }
+    },
+    "images": [
+      {
+        "src": "images/katedrala-svetog-dimitrija.jpg",
+        "alt": {
+          "sr": "Katedrala sa tornjem, iza golih grana",
+          "en": "The cathedral and its tower, behind bare branches"
+        },
+        "author": "Vanilica (Wikimedia Commons)",
+        "license": "CC BY-SA 4.0"
+      }
+    ]
   },
   {
     "id": "srpski-dom",
@@ -136,7 +234,18 @@
       "sr": "Zgradu je 1895. podigla srpska pravoslavna crkvena opština, po projektu arhitekte Vladimira Nikolića, u spoju neorenesanse i neobaroka. U njoj su bili čitaonica, pevačko društvo, kafana i hotel. U Prvom svetskom ratu požar je uništio veći deo zgrade i kupolu, a posle rata je obnovljena. Danas je u njoj Pozorište „Dobrica Milutinović“.",
       "en": "The building was erected in 1895 by the Serbian Orthodox parish, designed by architect Vladimir Nikolić in a mix of Neo-Renaissance and Neo-Baroque. It housed a reading room, a choral society, a café and a hotel. A fire in World War I destroyed much of it, including the dome, and it was restored after the war. Today it houses the Dobrica Milutinović Theatre."
     },
-    "address": "Trg Ćire Milekića 2, Sremska Mitrovica"
+    "address": "Trg Ćire Milekića 2, Sremska Mitrovica",
+    "images": [
+      {
+        "src": "images/srpski-dom.jpg",
+        "alt": {
+          "sr": "Zgrada Srpskog doma sa kupolom",
+          "en": "The Serbian House building with its dome"
+        },
+        "author": "Vanilica (Wikimedia Commons)",
+        "license": "CC BY-SA 4.0"
+      }
+    ]
   },
   {
     "id": "galerija-lazar-vozarevic",
@@ -153,7 +262,18 @@
       "en": "The gallery was founded in 1973 in honour of Lazar Vozarević, one of the most important Serbian post-war painters, who was born in Sremska Mitrovica. It is housed in a restored 19th-century building. The memorial section holds more than 60 of his original works, and the other section hosts contemporary exhibitions."
     },
     "address": "Gradski park 4, Sremska Mitrovica",
-    "website": "https://lazarvozarevic.com"
+    "website": "https://lazarvozarevic.com",
+    "images": [
+      {
+        "src": "images/galerija-lazar-vozarevic.jpg",
+        "alt": {
+          "sr": "Pročelje galerije sa natpisom",
+          "en": "The gallery facade with its sign"
+        },
+        "author": "Nikolina Šepić (Wikimedia Commons)",
+        "license": "CC BY-SA 4.0"
+      }
+    ]
   },
   {
     "id": "fontana-kameni-cvet",
@@ -169,7 +289,18 @@
       "sr": "Fontana stoji na mestu nekadašnje „carske lipe“, zasađene 1879. u čast cara Franje Josifa i carice Elizabete. Ima oblik cveta sa zakrivljenim laticama iz kojih neprestano teče voda. Napravila ju je arhitektkinja Irina Nepokojčicka, rođena u Rusiji, koja je u Sremskoj Mitrovici živela od 1937. Danas je omiljeno mesto okupljanja.",
       "en": "The fountain stands where an 'imperial linden' was planted in 1879 in honour of Emperor Franz Joseph and Empress Elisabeth. It is shaped like a flower with curved petals from which water flows constantly. It was made by architect Irina Nepokojčicka, born in Russia, who lived in Sremska Mitrovica from 1937. Today it is a popular meeting place."
     },
-    "address": "Gradski park, Sremska Mitrovica"
+    "address": "Gradski park, Sremska Mitrovica",
+    "images": [
+      {
+        "src": "images/fontana-kameni-cvet.jpg",
+        "alt": {
+          "sr": "Kamena fontana u obliku cveta, u parku",
+          "en": "The flower-shaped stone fountain in the park"
+        },
+        "author": "Momcilo Stokanovic (Wikimedia Commons)",
+        "license": "CC BY-SA 3.0"
+      }
+    ]
   },
   {
     "id": "most-svetog-irineja",
@@ -184,7 +315,18 @@
     "description": {
       "sr": "Most je završen 1993. po projektu inženjera Nikole Hajdina i nosi ime po prvom sirmijumskom episkopu, Svetom Irineju. Dugo je važio za najduži viseći pešački most na Balkanu. Prema lokalnim izvorima, stoji blizu mesta gde je bio antički most Sirmijuma.",
       "en": "The bridge was completed in 1993 to a design by engineer Nikola Hajdin and is named after the first bishop of Sirmium, St. Irenaeus. It was long considered the longest suspension footbridge in the Balkans. Local sources say it stands near the site of Sirmium's ancient bridge."
-    }
+    },
+    "images": [
+      {
+        "src": "images/most-svetog-irineja.jpg",
+        "alt": {
+          "sr": "Pešački most preko Save",
+          "en": "The pedestrian bridge over the Sava"
+        },
+        "author": "Ant83 (sr.wikipedia)",
+        "license": "javno dobro"
+      }
+    ]
   },
   {
     "id": "spomen-groblje",
@@ -200,7 +342,18 @@
       "sr": "Kompleks je uređen po projektu arhitekte Bogdana Bogdanovića i otvoren 4. jula 1960. godine. Podignut je u sećanje na hiljade stanovnika Srema streljanih ovde u leto 1942. Prostire se na više od deset hektara, sa veštačkim humkama (tumulima) i spomen-sobom. Ovde su sahranjeni i borci NOVJ i narodni heroji, među njima Boško Palkovljević Pinki.",
       "en": "The complex was designed by architect Bogdan Bogdanović and opened on 4 July 1960. It commemorates the thousands of people from Srem executed here in the summer of 1942. It covers more than ten hectares, with artificial mounds (tumuli) and a memorial room. Partisan fighters and People's Heroes are also buried here, among them Boško Palkovljević Pinki."
     },
-    "address": "Žrtava fašizma bb, Sremska Mitrovica"
+    "address": "Žrtava fašizma bb, Sremska Mitrovica",
+    "images": [
+      {
+        "src": "images/spomen-groblje.jpg",
+        "alt": {
+          "sr": "Bronzani spomenik u obliku cveta na brežuljku",
+          "en": "The flower-shaped bronze monument on a mound"
+        },
+        "author": "Nikolina Šepić (Wikimedia Commons)",
+        "license": "CC BY-SA 4.0"
+      }
+    ]
   },
   {
     "id": "zasavica",
@@ -219,7 +372,18 @@
       "sr": "Rezervat je osnovan 1997. i od 2008. je Ramsarsko područje, močvara od međunarodnog značaja. Jedino je stanište u Srbiji biljke aldrovande i ribe crnke. Posetilački centar ima drvenu kulu visoku 18 m, pristan za turistički brod „Umbra“ i etnografsku sobu.",
       "en": "The reserve was established in 1997 and has been a Ramsar wetland of international importance since 2008. It is the only habitat in Serbia of the waterwheel plant and the European mudminnow. The visitor centre has an 18 m wooden tower, a pier for the tourist boat 'Umbra' and an ethnographic room."
     },
-    "website": "https://www.zasavica.org.rs/"
+    "website": "https://www.zasavica.org.rs/",
+    "images": [
+      {
+        "src": "images/zasavica.jpg",
+        "alt": {
+          "sr": "Reka u sumrak, sa osmatračnicom u daljini",
+          "en": "The river at dusk, with an observation tower in the distance"
+        },
+        "author": "Malivoja (sr.wikipedia)",
+        "license": "CC BY-SA 3.0 RS"
+      }
+    ]
   },
   {
     "id": "zitni-magacin-na-savi",
@@ -234,18 +398,18 @@
     "description": {
       "sr": "Magacin je podignut 1774. godine uz Savu i zaštićen je kao spomenik kulture od velikog značaja. Danas je u privatnom vlasništvu.",
       "en": "The warehouse was built in 1774 beside the Sava and is protected as a cultural monument of great importance. It is privately owned today."
-    }
-  },
-  {
-    "id": "trg-narodnih-heroja",
-    "name": { "sr": "Trg narodnih heroja", "en": "National Heroes Square" },
-    "categoryId": "istorija",
-    "lat": 44.967981,
-    "lng": 19.604296,
-    "shortDescription": {
-      "sr": "Zaštićena prostorna kulturno-istorijska celina u centru grada.",
-      "en": "A protected cultural-historical area in the town centre."
-    }
+    },
+    "images": [
+      {
+        "src": "images/zitni-magacin-na-savi.jpg",
+        "alt": {
+          "sr": "Dugačka zgrada sa crvenim krovom i malim krovnim prozorima",
+          "en": "A long building with a red roof and small dormer windows"
+        },
+        "author": "Ant83 (sr.wikipedia)",
+        "license": "javno dobro"
+      }
+    ]
   },
   {
     "id": "savski-kej-i-plaza",
@@ -257,7 +421,18 @@
       "sr": "Šetalište uz Savu i letnja gradska plaža.",
       "en": "Riverside promenade along the Sava and the summer city beach."
     },
-    "address": "Kej, Sremska Mitrovica"
+    "address": "Kej, Sremska Mitrovica",
+    "images": [
+      {
+        "src": "images/savski-kej-i-plaza.jpg",
+        "alt": {
+          "sr": "Kej uz Savu i stare kuće na obali",
+          "en": "The quay along the Sava and old houses on the bank"
+        },
+        "author": "Aktron / Wikimedia Commons",
+        "license": "CC BY 3.0"
+      }
+    ]
   },
   {
     "id": "mitrovacka-gimnazija",
@@ -273,7 +448,18 @@
       "sr": "Gimnazija u Sremskoj Mitrovici osnovana je 1838. i jedna je od starijih škola u Vojvodini. Među poznatim učenicima je Mileva Marić, fizičarka i prva supruga Alberta Ajnštajna.",
       "en": "The gymnasium was founded in 1838 and is one of the older schools in Vojvodina. Its notable pupils include Mileva Marić, physicist and Albert Einstein's first wife."
     },
-    "website": "https://gimnazijasm.edu.rs"
+    "website": "https://gimnazijasm.edu.rs",
+    "images": [
+      {
+        "src": "images/mitrovacka-gimnazija.jpg",
+        "alt": {
+          "sr": "Dugačko pročelje gimnazije sa lučnim prozorima",
+          "en": "The long school facade with arched windows"
+        },
+        "author": "Djordje Stakić (Wikimedia Commons)",
+        "license": "CC BY-SA 3.0"
+      }
+    ]
   },
   {
     "id": "crkva-vaznesenja-gospodnjeg",
@@ -288,23 +474,18 @@
     "description": {
       "sr": "Grkokatolička parohija u Sremskoj Mitrovici osnovana je 1886. godine. Crkva pripada Eparhiji Svetog Nikole sa sedištem u Ruskom Krsturu.",
       "en": "The Greek Catholic parish in Sremska Mitrovica was founded in 1886. The church belongs to the Eparchy of St. Nicholas based in Ruski Krstur."
-    }
-  },
-  {
-    "id": "grobnica-austrougarskih-vojnika",
-    "name": { "sr": "Grobnica austrougarskih vojnika", "en": "Austro-Hungarian soldiers' grave" },
-    "categoryId": "istorija",
-    "lat": 44.976528,
-    "lng": 19.623861,
-    "shortDescription": {
-      "sr": "Vojna grobnica iz Prvog svetskog rata na katoličkom groblju.",
-      "en": "A First World War military grave in the Catholic cemetery."
     },
-    "description": {
-      "sr": "Na katoličkom groblju nalazi se spomenik sa zajedničkom grobnicom austrougarskih vojnika koji su umrli od rana u mitrovačkoj vojnoj bolnici. U ovom kraju se u jesen 1914. vodila bitka na Drini, poznata i kao bitka na Legetu.",
-      "en": "The Catholic cemetery holds a memorial and common grave of Austro-Hungarian soldiers who died of their wounds in the local military hospital. The Battle of the Drina, also known as the Battle of Leget, was fought in this area in autumn 1914."
-    },
-    "address": "Kralja Petra Karađorđevića 1, Sremska Mitrovica (katoličko groblje)"
+    "images": [
+      {
+        "src": "images/crkva-vaznesenja-gospodnjeg.jpg",
+        "alt": {
+          "sr": "Crkva sa visokim šiljatim tornjem",
+          "en": "The church with its tall pointed tower"
+        },
+        "author": "Vanilica (Wikimedia Commons)",
+        "license": "CC BY-SA 4.0"
+      }
+    ]
   },
   {
     "id": "spomen-obelezje-legetske-bitke",
@@ -316,7 +497,18 @@
       "sr": "Spomen-obeležje bici kod Legeta iz 1914.",
       "en": "Memorial to the 1914 Battle of Leget."
     },
-    "address": "Jarački put bb, Sremska Mitrovica"
+    "address": "Jarački put bb, Sremska Mitrovica",
+    "images": [
+      {
+        "src": "images/spomen-obelezje-legetske-bitke.jpg",
+        "alt": {
+          "sr": "Beli obelisk i staza koja vodi do njega",
+          "en": "The white obelisk and the path leading to it"
+        },
+        "author": "Pedja Jazak (Wikimedia Commons)",
+        "license": "CC BY-SA 4.0"
+      }
+    ]
   },
   {
     "id": "martinci-budalia",
@@ -331,14 +523,25 @@
     "description": {
       "sr": "Car Decije Trajan (249–251) rođen je u Budaliji, naselju blizu Sirmijuma. Budalija se najčešće poistovećuje sa današnjim selom Martinci, zapadno od Sremske Mitrovice. Decije je bio jedan od prvih careva poreklom sa Dunava.",
       "en": "Emperor Trajan Decius (249–251) was born in Budalia, a settlement near Sirmium. Budalia is most often identified with today's village of Martinci, west of Sremska Mitrovica. Decius was one of the first emperors to come from the Danube region."
-    }
+    },
+    "images": [
+      {
+        "src": "images/martinci-budalia.jpg",
+        "alt": {
+          "sr": "Spomenik sa reljefom u centru sela",
+          "en": "A monument with a relief in the village centre"
+        },
+        "author": "Vanilica (Wikimedia Commons)",
+        "license": "CC BY-SA 4.0"
+      }
+    ]
   },
   {
     "id": "turisticki-info-centar",
     "name": { "sr": "Turistički info-centar", "en": "Tourist Information Centre" },
     "categoryId": "korisno",
-    "lat": 44.967688,
-    "lng": 19.604695,
+    "lat": 44.968161,
+    "lng": 19.608354,
     "shortDescription": {
       "sr": "Info-centar Turističke organizacije grada, sa mapama, suvenirima i javnim toaletom.",
       "en": "The city tourist organisation's information centre, with maps, souvenirs and a public toilet."
@@ -352,7 +555,18 @@
       "sr": "Pon–pet 07–17, sub 09–15",
       "en": "Mon–Fri 07:00–17:00, Sat 09:00–15:00"
     },
-    "website": "https://tosmomi.rs/"
+    "website": "https://tosmomi.rs/",
+    "images": [
+      {
+        "src": "images/turisticki-info-centar.jpg",
+        "alt": {
+          "sr": "Ulaz u info-centar u parku",
+          "en": "The entrance to the information centre in the park"
+        },
+        "author": "Nikolina Šepić (Wikimedia Commons)",
+        "license": "CC BY-SA 4.0"
+      }
+    ]
   },
   {
     "id": "zeleznicka-stanica",
@@ -368,7 +582,18 @@
       "sr": "Prema Turističkoj organizaciji grada, stanica je bila prva građevina obnovljena u drugoj Jugoslaviji, početkom 1945. Obnovili su je zarobljeni Nemci, koji su je nekoliko meseci ranije srušili do temelja. Stanica je na pruzi Beograd–Šid.",
       "en": "According to the city tourist organisation, the station was the first building restored in post-war Yugoslavia, in early 1945. It was rebuilt by German prisoners of war, who had razed it a few months earlier. The station is on the Belgrade–Šid line."
     },
-    "address": "Železnička bb, Sremska Mitrovica"
+    "address": "Železnička bb, Sremska Mitrovica",
+    "images": [
+      {
+        "src": "images/zeleznicka-stanica.jpg",
+        "alt": {
+          "sr": "Zgrada stanice viđena sa perona",
+          "en": "The station building seen from the platform"
+        },
+        "author": "Fred Cherrygarden (Wikimedia Commons)",
+        "license": "CC BY-SA 4.0"
+      }
+    ]
   },
   {
     "id": "autobuska-stanica",
