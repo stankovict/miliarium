@@ -73,6 +73,28 @@ describe('MapView', () => {
     );
     expect(names).toEqual(['Istorija']);
   });
+  it('otvara panel sa detaljima kada se klikne marker', async () => {
+    const marker = fixture.nativeElement.querySelector('.poi-marker') as HTMLElement;
+    marker.click();
+    await fixture.whenStable();
+
+    const title = fixture.nativeElement.querySelector('app-poi-detail h2') as HTMLElement;
+    expect(title.textContent).toContain('Prvo mesto');
+    expect(marker.classList).toContain('is-selected');
+  });
+
+  it('zatvara panel i vraća fokus na marker', async () => {
+    const marker = fixture.nativeElement.querySelector('.poi-marker') as HTMLElement;
+    marker.click();
+    await fixture.whenStable();
+
+    (fixture.nativeElement.querySelector('.sheet__close') as HTMLButtonElement).click();
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelector('app-poi-detail')).toBeNull();
+    expect(marker.classList).not.toContain('is-selected');
+    expect(document.activeElement).toBe(marker);
+  });
 });
 
 describe('buildLegend', () => {

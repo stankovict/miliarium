@@ -28,4 +28,7 @@
       </ol>
     </details>
   }
+  @if (selected(); as sel) {
+    <app-poi-detail [poi]="sel.poi" [category]="sel.category" (closed)="closeDetail()" />
+  }
 </div>
