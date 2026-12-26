@@ -66,6 +66,13 @@ const SR = {
   expandHeader: 'Prikaži zaglavlje',
   updateReady: 'Dostupna je nova verzija aplikacije.',
   updateReload: 'osveži',
+  share: 'Podeli',
+  shareCopied: 'Link je kopiran ✓',
+  shareText: 'Pogledaj „{name}” na mapi Miliarium',
+  save: 'Sačuvaj',
+  saved: 'Sačuvano',
+  savedGroup: 'Sačuvana',
+  otherGroup: 'Ostala mesta',
 };
 
 /** Ključ jednog teksta interfejsa. */
@@ -131,6 +138,13 @@ const EN: Record<MessageKey, string> = {
   expandHeader: 'Show header',
   updateReady: 'A new version of the app is available.',
   updateReload: 'reload',
+  share: 'Share',
+  shareCopied: 'Link copied ✓',
+  shareText: 'Take a look at “{name}” on the Miliarium map',
+  save: 'Save',
+  saved: 'Saved',
+  savedGroup: 'Saved',
+  otherGroup: 'Other places',
 };
 
 /** Svi tekstovi interfejsa, po jeziku. */

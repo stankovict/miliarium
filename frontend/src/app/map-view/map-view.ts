@@ -13,9 +13,12 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { Location } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import * as L from 'leaflet';
 import { catchError, forkJoin, of } from 'rxjs';
+import { FavoritesService } from '../favorites/favorites.service';
+import { laurelBadgeSvg } from '../favorites/laurel';
 import { LanguageService } from '../i18n/language.service';
 import { MessageKey } from '../i18n/messages';
 import { MapKey } from '../map-key/map-key';
@@ -25,6 +28,7 @@ import { NearbyPanel } from '../nearby-panel/nearby-panel';
 import { Masthead } from '../masthead/masthead';
 import { Category, Poi, Tour } from '../models/content';
 import { PoiDetail } from '../poi-detail/poi-detail';
+import { PUTANJA_MESTA, poiIdFromPath } from '../poi-detail/share-link';
 import { ContentService } from '../services/content.service';
 import { TourPanel } from '../tour-panel/tour-panel';
 import { formatLatLng } from './coords';
@@ -92,6 +96,7 @@ export interface LegendItem {
  * U obilasku ture mapa prati trenutnu stanicu (FZ-09).
  * Svi natpisi, i oni koje crta Leaflet, prate izabrani jezik (FZ-10).
  * Dugme „U blizini” otvara mesta poređana po udaljenosti od korisnika (FZ-13).
+ * Adresa u pregledaču prati otvoreno mesto (`/mesto/<oznaka>`), a takav link otvara mesto (FZ-15).
  */
 @Component({
   imports: [MapKey, Masthead, MaterialDefs, NearbyPanel, PoiDetail, TourPanel],
@@ -103,6 +108,10 @@ export class MapView implements AfterViewInit, OnDestroy {
   private readonly content = inject(ContentService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
+  /** Omiljena mesta: njihovi novčići dobijaju zlatan venac (FZ-14). */
+  protected readonly favorites = inject(FavoritesService);
+  /** Adresa u pregledaču: prati izabrano mesto, da se link može podeliti (FZ-15). */
+  private readonly location = inject(Location);
   /** Jezik interfejsa (FZ-10). */
   protected readonly i18n = inject(LanguageService);
 
@@ -225,6 +234,11 @@ export class MapView implements AfterViewInit, OnDestroy {
     effect(() => {
       const panelOpen = this.selected() !== undefined || this.toursOpen() || this.nearbyOpen();
       this.mapContainer().nativeElement.classList.toggle('detail-open', panelOpen);
+    });
+    // Kada se promeni spisak omiljenih, novčići sačuvanih mesta dobijaju ili gube venac
+    effect(() => {
+      this.favorites.ids();
+      untracked(() => this.markFavorites());
     });
     // Kada se promeni jezik, prevode se i natpisi koje je nacrtao Leaflet
     effect(() => {
@@ -669,6 +683,8 @@ export class MapView implements AfterViewInit, OnDestroy {
           this.showMarkers(categories, pois);
           this.legend.set(buildLegend(categories, pois));
           this.applyLanguage();
+          this.markFavorites();
+          this.openPlaceFromAddress(pois);
           // Posle uvodne animacije natpisi se pri zumu pojavljuju odmah, bez kašnjenja
           setTimeout(() => this.mapContainer().nativeElement.classList.add('labels-settled'), 2000);
         },
@@ -720,7 +736,31 @@ export class MapView implements AfterViewInit, OnDestroy {
       this.clearSelection(false);
     }
     this.markTourStops();
+    this.markFavorites();
     this.updateLabels();
+  }
+
+  /**
+   * Novčićima sačuvanih mesta dodaje zlatan lovorov venac (FZ-14), ostalima ga sklanja.
+   * Kao i redni brojevi tura, poziva se i posle filtera, jer Leaflet ponovo pravi element markera.
+   */
+  private markFavorites(): void {
+    const saved = this.favorites.ids();
+    for (const [poiId, entry] of this.entryByPoiId) {
+      const element = entry.marker.getElement();
+      const coin = element?.querySelector('.coin');
+      if (!element || !coin) {
+        continue;
+      }
+      const isSaved = saved.has(poiId);
+      element.classList.toggle('is-favorite', isSaved);
+      const badge = coin.querySelector('.laurel-badge');
+      if (isSaved && !badge) {
+        coin.insertAdjacentHTML('afterbegin', laurelBadgeSvg());
+      } else if (!isSaved) {
+        badge?.remove();
+      }
+    }
   }
 
   /** Otvara panel za izabrano mesto, ističe njegov marker i stavlja fokus na naslov panela. */
@@ -728,9 +768,28 @@ export class MapView implements AfterViewInit, OnDestroy {
     this.selected()?.marker.getElement()?.classList.remove('is-selected');
     selection.marker.getElement()?.classList.add('is-selected');
     this.selected.set(selection);
+    // Adresa pokazuje otvoreno mesto, bez novog unosa u istoriji pregledača
+    this.location.replaceState(PUTANJA_MESTA + encodeURIComponent(selection.poi.id));
     this.keepVisibleAboveSheet(selection.poi);
     this.updateLabels();
     afterNextRender(() => this.detail()?.focusTitle(), { injector: this.injector });
+  }
+
+  /**
+   * Ako je aplikacija otvorena preko linka na mesto (`/mesto/carska-palata`), otvara to mesto.
+   * Nepoznata oznaka (npr. obrisano mesto) samo vraća adresu na početnu.
+   */
+  private openPlaceFromAddress(pois: readonly Poi[]): void {
+    const id = poiIdFromPath(this.location.path());
+    if (id === undefined) {
+      return;
+    }
+    const poi = pois.find((p) => p.id === id);
+    if (poi) {
+      this.goToPoi(poi);
+    } else {
+      this.location.replaceState('/');
+    }
   }
 
   /** Zatvara panel; ako je `returnFocus` tačno, fokus se vraća na marker izabranog mesta. */
@@ -742,6 +801,7 @@ export class MapView implements AfterViewInit, OnDestroy {
     const element = current.marker.getElement();
     element?.classList.remove('is-selected');
     this.selected.set(undefined);
+    this.location.replaceState('/');
     this.updateLabels();
     if (returnFocus) {
       element?.focus();

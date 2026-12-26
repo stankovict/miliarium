@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Category, Poi, PoiImage } from '../models/content';
+import { FavoritesService } from '../favorites/favorites.service';
 import { PoiDetail } from './poi-detail';
 
 describe('PoiDetail', () => {
@@ -61,7 +62,7 @@ describe('PoiDetail', () => {
     const el = await render(minimalPoi);
     expect(el.querySelector('.card__facts')).toBeNull();
     expect(el.querySelector('.card__body')).toBeNull();
-    expect(el.querySelector('.card__link:not(.card__link--route)')).toBeNull();
+    expect(el.querySelector('a.card__link:not(.card__link--route)')).toBeNull();
     expect(el.querySelector('.card__drawing')).toBeNull();
   });
 
@@ -104,7 +105,7 @@ describe('PoiDetail', () => {
     expect(facts).toContain('9–17');
     expect(facts).toContain('Besplatno');
     expect(el.querySelector('.card__body')?.textContent).toContain('Duži opis.');
-    expect(el.querySelector('.card__link:not(.card__link--route)')?.getAttribute('href')).toBe(
+    expect(el.querySelector('a.card__link:not(.card__link--route)')?.getAttribute('href')).toBe(
       'https://example.org',
     );
   });
@@ -147,5 +148,53 @@ describe('PoiDetail', () => {
     expect(link.getAttribute('href')).toContain('google.com/maps/dir/?api=1&destination=');
     expect(link.getAttribute('href')).toContain(`${minimalPoi.lat},${minimalPoi.lng}`);
     expect(link.getAttribute('target')).toBe('_blank');
+  });
+
+  describe('Podeli (FZ-15)', () => {
+    afterEach(() => {
+      Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
+    });
+
+    it('na telefonu otvara sistemski meni sa linkom na mesto', async () => {
+      const share = vi.fn().mockResolvedValue(undefined);
+      Object.defineProperty(navigator, 'share', { configurable: true, value: share });
+      const el = await render(minimalPoi);
+      (el.querySelector('.card__link--share') as HTMLButtonElement).click();
+      await Promise.resolve();
+
+      expect(share).toHaveBeenCalledTimes(1);
+      expect(share.mock.calls[0][0].url).toBe(`${location.origin}/mesto/${minimalPoi.id}`);
+    });
+
+    it('bez sistemskog menija kopira link i to potvrdi na dugmetu', async () => {
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+      const el = await render(minimalPoi);
+      const button = el.querySelector('.card__link--share') as HTMLButtonElement;
+      expect(button.textContent?.trim()).toBe('Podeli');
+
+      button.click();
+      await new Promise((resolve) => setTimeout(resolve));
+      await fixture.whenStable();
+      expect(writeText).toHaveBeenCalledWith(`${location.origin}/mesto/${minimalPoi.id}`);
+      expect(button.textContent?.trim()).toBe('Link je kopiran ✓');
+    });
+  });
+
+  it('dugme „Sačuvaj” čuva mesto među omiljenima i menja natpis (FZ-14)', async () => {
+    const el = await render(minimalPoi);
+    const button = el.querySelector('.card__link--save') as HTMLButtonElement;
+    expect(button.textContent?.trim()).toBe('Sačuvaj');
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+
+    button.click();
+    await fixture.whenStable();
+    expect(button.textContent?.trim()).toBe('Sačuvano');
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    expect(TestBed.inject(FavoritesService).has(minimalPoi.id)).toBe(true);
+
+    button.click();
+    await fixture.whenStable();
+    expect(TestBed.inject(FavoritesService).has(minimalPoi.id)).toBe(false);
   });
 });

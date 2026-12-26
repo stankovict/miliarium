@@ -81,6 +81,21 @@
     >
       {{ i18n.t('directions') }}
     </a>
+    <!-- Deli link do ovog mesta (FZ-15) -->
+    <button type="button" class="card__link card__link--share" (click)="share()">
+      {{ copied() ? i18n.t('shareCopied') : i18n.t('share') }}
+    </button>
+    <!-- Čuva mesto među omiljenima (FZ-14); sačuvano mesto ima zlatan venac i na mapi -->
+    <button
+      type="button"
+      class="card__link card__link--save"
+      [class.is-saved]="isSaved()"
+      [attr.aria-pressed]="isSaved()"
+      (click)="favorites.toggle(poi().id)"
+    >
+      <app-laurel-icon />
+      {{ isSaved() ? i18n.t('saved') : i18n.t('save') }}
+    </button>
     @if (poi().website; as website) {
       <a class="card__link" [href]="website" target="_blank" rel="noopener">{{
         i18n.t('website')

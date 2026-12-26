@@ -1,6 +1,8 @@
+import { Location } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { Category, Poi, Tour } from '../models/content';
+import { FavoritesService } from '../favorites/favorites.service';
 import { LanguageService } from '../i18n/language.service';
 import { ContentService } from '../services/content.service';
 import { MapView, buildLegend } from './map-view';
@@ -188,6 +190,35 @@ describe('MapView', () => {
 
     i18n.setLang('sr');
     await fixture.whenStable();
+  });
+
+  it('novčić sačuvanog mesta dobija zlatan venac, i gubi ga kad se mesto skloni (FZ-14)', async () => {
+    const favorites = TestBed.inject(FavoritesService);
+    favorites.toggle('drugo');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const markers = [...fixture.nativeElement.querySelectorAll('.poi-marker')] as HTMLElement[];
+    expect(markers.map((m) => !!m.querySelector('.laurel-badge'))).toEqual([false, true]);
+
+    favorites.toggle('drugo');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('.laurel-badge')).toBeNull();
+  });
+
+  describe('link na mesto (FZ-15)', () => {
+    it('otvoreno mesto se vidi u adresi, a zatvaranje je vraća na početnu', async () => {
+      (fixture.nativeElement.querySelector('.poi-marker') as HTMLElement).click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(TestBed.inject(Location).path()).toBe('/mesto/prvo');
+
+      (fixture.nativeElement.querySelector('.card__close') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(TestBed.inject(Location).path()).toBe('');
+    });
   });
 
   describe('ture (FZ-07, FZ-08)', () => {

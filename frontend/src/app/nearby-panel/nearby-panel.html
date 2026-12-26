@@ -27,20 +27,36 @@
     }
   </p>
 
+  <!-- Sačuvana mesta su na vrhu; bez njih lista nema naslove delova -->
+  @if (savedItems().length > 0) {
+    <h3 class="group">{{ i18n.t('savedGroup') }}</h3>
+    <ul class="places">
+      @for (item of savedItems(); track item.poi.id) {
+        <li><ng-container *ngTemplateOutlet="row; context: { $implicit: item, saved: true }" /></li>
+      }
+    </ul>
+    <h3 class="group">{{ i18n.t('otherGroup') }}</h3>
+  }
   <ul class="places">
-    @for (item of items(); track item.poi.id) {
-      <li>
-        <button type="button" class="place" (click)="picked.emit(item.poi)">
-          <app-coin-mark [category]="categoryById().get(item.poi.categoryId)" [size]="32" />
-          <span class="place__name">{{ i18n.text(item.poi.name) }}</span>
-          <span class="place__cat">{{
-            i18n.text(categoryById().get(item.poi.categoryId)?.name)
-          }}</span>
-          @if (item.meters !== undefined) {
-            <span class="place__dist">{{ distance(item.meters) }}</span>
-          }
-        </button>
-      </li>
+    @for (item of otherItems(); track item.poi.id) {
+      <li><ng-container *ngTemplateOutlet="row; context: { $implicit: item, saved: false }" /></li>
     }
   </ul>
+
+  <!-- Jedan red liste: novčić, naziv (uz venac ako je sačuvano), kategorija i udaljenost -->
+  <ng-template #row let-item let-saved="saved">
+    <button type="button" class="place" (click)="picked.emit(item.poi)">
+      <app-coin-mark [category]="categoryById().get(item.poi.categoryId)" [size]="32" />
+      <span class="place__name">
+        {{ i18n.text(item.poi.name) }}
+        @if (saved) {
+          <app-laurel-icon class="place__laurel" />
+        }
+      </span>
+      <span class="place__cat">{{ i18n.text(categoryById().get(item.poi.categoryId)?.name) }}</span>
+      @if (item.meters !== undefined) {
+        <span class="place__dist">{{ distance(item.meters) }}</span>
+      }
+    </button>
+  </ng-template>
 </article>

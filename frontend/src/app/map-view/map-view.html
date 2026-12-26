@@ -65,6 +65,7 @@
       [origin]="nearbyOrigin()"
       [locating]="nearbyLocating()"
       [error]="nearbyError()"
+      [favoriteIds]="favorites.ids()"
       (picked)="goToPoi($event)"
       (closed)="closeNearby()"
     />

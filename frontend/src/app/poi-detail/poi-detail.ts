@@ -1,10 +1,22 @@
-import { Component, ElementRef, computed, inject, input, output, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { ArchFigure } from '../arch-figure/arch-figure';
 import { CoinMark } from '../coin-mark/coin-mark';
+import { FavoritesService } from '../favorites/favorites.service';
+import { LaurelIcon } from '../favorites/laurel-icon';
 import { LanguageService } from '../i18n/language.service';
 import { MessageKey } from '../i18n/messages';
 import { DRAWINGS } from '../map-view/poi-icon';
 import { directionsUrl } from './directions';
+import { placeUrl } from './share-link';
 import { Category, ImageKind, Poi } from '../models/content';
 
 /** Natpis na oznaci crteža, po vrsti slike (ključ teksta u `messages.ts`). */
@@ -32,7 +44,7 @@ export const OUTLINES = {
  * polja koja mesto nema se ne prikazuju.
  */
 @Component({
-  imports: [ArchFigure, CoinMark],
+  imports: [ArchFigure, CoinMark, LaurelIcon],
   selector: 'app-poi-detail',
   styleUrl: './poi-detail.scss',
   templateUrl: './poi-detail.html',
@@ -84,6 +96,41 @@ export class PoiDetail {
       .filter((img) => img.kind === 'rekonstrukcija' || img.kind === 'ilustracija')
       .map((img) => ({ img, label: DRAWING_LABELS[img.kind as 'rekonstrukcija' | 'ilustracija'] })),
   );
+
+  /** Omiljena mesta (FZ-14). */
+  protected readonly favorites = inject(FavoritesService);
+
+  /** Da li je ovo mesto sačuvano lovorovim vencem. */
+  protected readonly isSaved = computed(() => this.favorites.ids().has(this.poi().id));
+
+  /** Da li je link upravo kopiran (natpis dugmeta „Podeli” se nakratko menja). */
+  protected readonly copied = signal(false);
+
+  /**
+   * Deli link do mesta (FZ-15). Na telefonu otvara sistemski meni za deljenje
+   * (Viber, WhatsApp, poruke…); gde ga nema, kopira link i to kratko potvrdi na dugmetu.
+   */
+  protected async share(): Promise<void> {
+    const poi = this.poi();
+    const url = placeUrl(location.origin, poi.id);
+    const name = this.i18n.text(poi.name);
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: name, text: this.i18n.t('shareText', { name }), url });
+      } catch {
+        // Korisnik je zatvorio meni za deljenje; ništa ne treba raditi
+      }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      this.copied.set(true);
+      setTimeout(() => this.copied.set(false), 2500);
+    } catch {
+      // Bez pristupa memoriji za kopiranje: link se prikaže da ga korisnik sam kopira
+      window.prompt(this.i18n.t('share'), url);
+    }
+  }
 
   /** Link do navigacije u Google mapama (FZ-11). */
   protected readonly directions = computed(() => directionsUrl(this.poi().lat, this.poi().lng));
