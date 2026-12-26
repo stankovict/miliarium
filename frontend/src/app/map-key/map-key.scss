@@ -171,7 +171,8 @@
 @media (max-width: 719px) {
   :host {
     left: 0.5rem;
-    bottom: 1.75rem;
+    // Iznad razmere, da je ne prekrije
+    bottom: 2.75rem;
   }
 
   .key {

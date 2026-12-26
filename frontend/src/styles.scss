@@ -381,3 +381,117 @@ body {
     animation: none;
   }
 }
+
+/* ---------- Telefon (do 719 px) ---------- */
+
+@media (min-width: 720px) {
+  /* Dugme za sklanjanje kartuše postoji samo na telefonu */
+  app-masthead .masthead__collapse {
+    display: none;
+  }
+}
+
+@media (max-width: 719px) {
+  /* Kartuša: manja, da mapa dobije više mesta */
+  app-masthead .masthead {
+    padding: 0.875rem 1rem 0.875rem;
+  }
+
+  app-masthead .masthead__top {
+    padding-right: 0;
+  }
+
+  app-masthead .masthead__title {
+    font-size: 2.25rem;
+  }
+
+  app-masthead .masthead__coords {
+    margin-top: 0.375rem;
+    font-size: 0.75rem;
+  }
+
+  app-masthead .search {
+    margin-top: 0.625rem;
+  }
+
+  app-masthead .masthead__actions {
+    margin-top: 0.5rem;
+  }
+
+  app-masthead .masthead__action {
+    padding: 0.25rem 0.75rem 0.25rem 0.625rem;
+    font-size: 0.9375rem;
+  }
+
+  /*
+   * Listovi (karton, ture, „U blizini”) izlaze odozdo kao pravi list: zaobljeni gornji uglovi,
+   * oker ivica lista ispod i senka. Nacrtani okvir se ne prikazuje, jer bi se razvlačio
+   * dok se list skroluje. Sadržaj se skroluje unutar lista, a list ostaje miran.
+   */
+  app-poi-detail,
+  app-tour-panel,
+  app-nearby-panel {
+    background: linear-gradient(172deg, #fffaf0, #f3e8d2 55%, #efe2c8);
+    border-top: 1.5px solid var(--color-ink);
+    border-radius: 22px 22px 0 0;
+    box-shadow:
+      0 -5px 0 -1px var(--color-ochre),
+      0 -12px 28px rgb(40 25 10 / 28%);
+    overscroll-behavior: contain;
+  }
+
+  app-poi-detail .card__frame,
+  app-tour-panel .sheet__frame,
+  app-nearby-panel .sheet__frame {
+    display: none;
+  }
+
+  /* Karton: manji naslov, tekst i luk, da se naziv vidi bez skrolovanja */
+  app-poi-detail .card__title {
+    margin-top: 1rem;
+    font-size: 2rem;
+  }
+
+  app-poi-detail .card__lede {
+    font-size: 1rem;
+  }
+
+  app-poi-detail app-arch-figure {
+    max-width: 12rem;
+    margin-inline: auto;
+  }
+
+  app-tour-panel .title,
+  app-nearby-panel .title {
+    font-size: 1.75rem;
+  }
+}
+
+/* Dugme za sklapanje kartuše: mali krug sa strelicom; kad je sklopljena, strelica gleda nadole */
+.masthead__collapse {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-left: 0.5rem;
+  color: var(--color-ink);
+  background: none;
+  border: 1.2px solid var(--color-ink);
+  border-radius: 50%;
+  cursor: pointer;
+
+  svg {
+    width: 0.875rem;
+    height: 0.875rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 200ms ease-out;
+  }
+
+  &.is-collapsed svg {
+    transform: rotate(180deg);
+  }
+}

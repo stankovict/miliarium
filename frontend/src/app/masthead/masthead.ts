@@ -1,4 +1,4 @@
-import { Component, inject, input, output } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
 import { LanguageService } from '../i18n/language.service';
 import { Poi } from '../models/content';
 import { PlaceSearch } from '../place-search/place-search';
@@ -18,7 +18,8 @@ const CARTOUCHE = {
 /**
  * Zaglavlje aplikacije kao kartuša sa starog atlasa: oznaka Probus, naslov SIRMIVM
  * (rimskim slovima, V umesto U), koordinate centra prikaza, pretraga (FZ-05) i dugmad „Ture” (FZ-07) i „U blizini” (FZ-13).
- * Gore desno je izbor jezika SR · EN (FZ-10).
+ * Gore desno je izbor jezika SR · EN (FZ-10). Na telefonu kartuša može da se sklopi
+ * na gornji red i naslov (iste širine), da se vidi više mape.
  * Preko ugla je logo Probus, rimski novčić sa slovom P, isti kao ikonica aplikacije.
  */
 @Component({
@@ -56,4 +57,7 @@ export class Masthead {
   readonly picked = output<Poi>();
 
   protected readonly cartouche = CARTOUCHE;
+
+  /** Da li je kartuša sklopljena na naslov (samo na telefonu postoji dugme za to). */
+  protected readonly collapsed = signal(false);
 }
