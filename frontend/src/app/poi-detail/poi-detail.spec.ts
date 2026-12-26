@@ -127,4 +127,14 @@ describe('PoiDetail', () => {
     el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     expect(closed).toBe(true);
   });
+
+  it('dugme za zatvaranje podrazumevano piše „zatvori”, a može i drugačije', async () => {
+    const el = await render(minimalPoi);
+    const close = () => el.querySelector('.card__close') as HTMLButtonElement;
+    expect(close().textContent?.trim()).toBe('zatvori');
+
+    fixture.componentRef.setInput('closeLabel', '← nazad na turu');
+    await fixture.whenStable();
+    expect(close().textContent?.trim()).toBe('← nazad na turu');
+  });
 });

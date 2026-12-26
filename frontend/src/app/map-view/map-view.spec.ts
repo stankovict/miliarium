@@ -252,6 +252,15 @@ describe('MapView', () => {
       const title = fixture.nativeElement.querySelector('.card__title') as HTMLElement;
       expect(title.textContent).toContain('Drugo mesto');
       expect(fixture.nativeElement.querySelectorAll('.stop-badge').length).toBe(2);
+      // Dugme kaže kuda vodi, da povratak na turu ne bude iznenađenje
+      const close = fixture.nativeElement.querySelector('.card__close') as HTMLButtonElement;
+      expect(close.textContent?.trim()).toBe('← nazad na turu');
+
+      close.click();
+      await render();
+      expect(fixture.nativeElement.querySelector('app-tour-panel .title')?.textContent).toBe(
+        'Probna tura',
+      );
     });
   });
   describe('lokacija korisnika (FZ-06)', () => {

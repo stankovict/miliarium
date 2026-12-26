@@ -9,7 +9,7 @@
   <header class="card__head">
     <app-coin-mark [category]="category()" [size]="44" />
     <p class="card__kicker">{{ category()?.name?.sr ?? 'Mesto' }}</p>
-    <button type="button" class="card__close" (click)="closed.emit()">zatvori</button>
+    <button type="button" class="card__close" (click)="closed.emit()">{{ closeLabel() }}</button>
   </header>
 
   <!-- Luk: stvarna fotografija, ili skica kategorije dok fotografije nema -->

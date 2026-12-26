@@ -153,6 +153,17 @@ export class MapView implements AfterViewInit, OnDestroy {
   /** Tura prikazana na mapi; `undefined` kada nijedna nije izabrana. */
   protected readonly activeTour = signal<Tour | undefined>(undefined);
 
+  /**
+   * Natpis dugmeta na kartonu: dok je list sa turama otvoren, karton se zatvara povratkom
+   * na turu (ili listu tura), pa to i piše na dugmetu.
+   */
+  protected readonly detailCloseLabel = computed(() => {
+    if (!this.toursOpen()) {
+      return 'zatvori';
+    }
+    return this.activeTour() ? '← nazad na turu' : '← nazad na ture';
+  });
+
   /** Redni broj (od 0) trenutne stanice u obilasku; `undefined` van obilaska. */
   protected readonly tourStop = signal<number | undefined>(undefined);
 

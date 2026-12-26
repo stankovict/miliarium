@@ -47,6 +47,12 @@ export class PoiDetail {
   /** Kategorija mesta; ako ne postoji u `categories.json`, karton radi i bez nje. */
   readonly category = input<Category | undefined>();
 
+  /**
+   * Natpis na dugmetu za zatvaranje. Kada je karton otvoren iz ture, piše kuda se vraća
+   * (npr. „← nazad na turu”), da list ture posle zatvaranja ne bude iznenađenje.
+   */
+  readonly closeLabel = input('zatvori');
+
   /** Javlja da korisnik želi da zatvori karton (dugme „zatvori” ili taster Esc). */
   readonly closed = output<void>();
 
