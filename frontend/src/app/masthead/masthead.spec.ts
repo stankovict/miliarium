@@ -81,4 +81,17 @@ describe('Masthead', () => {
     sr.click();
     await fixture.whenStable();
   });
+
+  it('kartuša se sklapa na naslov i ponovo otvara', async () => {
+    const toggle = el.querySelector('.masthead__collapse') as HTMLButtonElement;
+    toggle.click();
+    await fixture.whenStable();
+    expect(el.querySelector('.masthead__title')).toBeTruthy();
+    expect(el.querySelector('app-place-search')).toBeNull();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+
+    toggle.click();
+    await fixture.whenStable();
+    expect(el.querySelector('app-place-search')).toBeTruthy();
+  });
 });

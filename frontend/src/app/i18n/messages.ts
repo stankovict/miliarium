@@ -62,6 +62,8 @@ const SR = {
   nearbyLocating: 'Tražim tvoju lokaciju…',
   nearbyNoLocation: 'Bez lokacije mesta su poređana po nazivu.',
   backToList: '← nazad na listu',
+  collapseHeader: 'Skloni zaglavlje',
+  expandHeader: 'Prikaži zaglavlje',
 };
 
 /** Ključ jednog teksta interfejsa. */
@@ -123,6 +125,8 @@ const EN: Record<MessageKey, string> = {
   nearbyLocating: 'Finding your location…',
   nearbyNoLocation: 'Without your location, places are sorted by name.',
   backToList: '← back to list',
+  collapseHeader: 'Hide header',
+  expandHeader: 'Show header',
 };
 
 /** Svi tekstovi interfejsa, po jeziku. */
