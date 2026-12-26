@@ -10,6 +10,7 @@
     [toursAvailable]="tours().length > 0"
     [toursOpen]="toursOpen()"
     [nearbyOpen]="nearbyOpen()"
+    [folded]="narrow() && panelOpen()"
     (picked)="goToPoi($event)"
     (toursToggle)="toggleTours()"
     (nearbyToggle)="toggleNearby()"
@@ -17,6 +18,7 @@
 
   @if (legend().length > 0) {
     <app-map-key
+      [class.is-hidden-mobile]="panelOpen()"
       [items]="legend()"
       [hiddenCategories]="hiddenCategories()"
       [open]="legendOpen()"
@@ -67,6 +69,8 @@
       [poi]="sel.poi"
       [category]="sel.category"
       [closeLabel]="detailCloseLabel()"
+      [dismissible]="detailDismissible()"
+      (dismissed)="dismissDetail()"
       (closed)="closeDetail()"
     />
   } @else if (toursOpen()) {
@@ -76,6 +80,8 @@
       [selected]="activeTour()"
       [stopIndex]="tourStop()"
       [emperors]="emperors()"
+      [minimized]="tourMinimized()"
+      (restored)="tourMinimized.set(false)"
       (selectTour)="selectTour($event)"
       (back)="backToTours()"
       (stepTo)="goToStop($event)"

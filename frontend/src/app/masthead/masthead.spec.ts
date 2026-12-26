@@ -96,4 +96,18 @@ describe('Masthead', () => {
     await fixture.whenStable();
     expect(el.querySelector('app-place-search')).toBeTruthy();
   });
+
+  it('sama se sklapa dok je otvoren list, a strelica je ipak može otvoriti', async () => {
+    fixture.componentRef.setInput('folded', true);
+    await fixture.whenStable();
+    expect(el.querySelector('app-place-search')).toBeNull();
+
+    (el.querySelector('.masthead__collapse') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    expect(el.querySelector('app-place-search')).toBeTruthy();
+
+    fixture.componentRef.setInput('folded', false);
+    await fixture.whenStable();
+    expect(el.querySelector('app-place-search')).toBeTruthy();
+  });
 });

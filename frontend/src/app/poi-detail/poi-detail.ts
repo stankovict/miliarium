@@ -12,6 +12,7 @@ import { ArchFigure } from '../arch-figure/arch-figure';
 import { CoinMark } from '../coin-mark/coin-mark';
 import { FavoritesService } from '../favorites/favorites.service';
 import { LaurelIcon } from '../favorites/laurel-icon';
+import { SheetHandle } from '../sheet-handle/sheet-handle';
 import { LanguageService } from '../i18n/language.service';
 import { MessageKey } from '../i18n/messages';
 import { DRAWINGS } from '../map-view/poi-icon';
@@ -44,11 +45,12 @@ export const OUTLINES = {
  * polja koja mesto nema se ne prikazuju.
  */
 @Component({
-  imports: [ArchFigure, CoinMark, LaurelIcon],
+  imports: [ArchFigure, CoinMark, LaurelIcon, SheetHandle],
   selector: 'app-poi-detail',
   styleUrl: './poi-detail.scss',
   templateUrl: './poi-detail.html',
   host: {
+    '[class.is-expanded]': 'expanded()',
     role: 'dialog',
     'aria-modal': 'false',
     '[attr.aria-labelledby]': '"poi-detail-title"',
@@ -71,6 +73,18 @@ export class PoiDetail {
    * Bez njega piše „zatvori” na jeziku interfejsa.
    */
   readonly closeLabel = input<string | undefined>(undefined);
+
+  /**
+   * Da li karton ima i dugme „×”: kad je otvoren iz ture ili liste, „←” vraća tamo,
+   * a „×” zatvara karton i ostavlja mapu (javlja se preko `dismissed`).
+   */
+  readonly dismissible = input(false);
+
+  /** Javlja klik na „×”. */
+  readonly dismissed = output<void>();
+
+  /** Da li je list na telefonu otvoren do kraja (ručica). */
+  protected readonly expanded = signal(false);
 
   /** Javlja da korisnik želi da zatvori karton (dugme „zatvori” ili taster Esc). */
   readonly closed = output<void>();
