@@ -95,6 +95,44 @@ describe('MapView', () => {
     expect(marker.classList).not.toContain('is-selected');
     expect(document.activeElement).toBe(marker);
   });
+
+  it('klik na kategoriju u legendi sakriva njena mesta, a ponovni klik ih vraća', async () => {
+    const toggle = fixture.nativeElement.querySelector('.legend__toggle') as HTMLButtonElement;
+    toggle.click();
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelectorAll('.poi-marker').length).toBe(1);
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+
+    toggle.click();
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelectorAll('.poi-marker').length).toBe(2);
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('dugme „Prikaži sve” vraća sva mesta', async () => {
+    (fixture.nativeElement.querySelector('.legend__toggle') as HTMLButtonElement).click();
+    await fixture.whenStable();
+
+    const reset = fixture.nativeElement.querySelector('.legend__reset') as HTMLButtonElement;
+    reset.click();
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelectorAll('.poi-marker').length).toBe(2);
+    expect(fixture.nativeElement.querySelector('.legend__reset')).toBeNull();
+  });
+
+  it('zatvara panel kada se sakrije kategorija izabranog mesta', async () => {
+    (fixture.nativeElement.querySelector('.poi-marker') as HTMLElement).click();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('app-poi-detail')).not.toBeNull();
+
+    (fixture.nativeElement.querySelector('.legend__toggle') as HTMLButtonElement).click();
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelector('app-poi-detail')).toBeNull();
+  });
 });
 
 describe('buildLegend', () => {

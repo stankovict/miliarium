@@ -20,12 +20,24 @@
       <ol class="legend__strata">
         @for (item of legend(); track item.category.id) {
           <li class="legend__stratum" [style.--stratum-color]="item.category.color">
-            <span class="legend__tessera" aria-hidden="true"></span>
-            <span class="legend__name">{{ item.category.name.sr }}</span>
-            <span class="legend__count">{{ item.count }}</span>
+            <button
+              type="button"
+              class="legend__toggle"
+              [attr.aria-pressed]="!hiddenCategories().has(item.category.id)"
+              (click)="toggleCategory(item.category.id)"
+            >
+              <span class="legend__tessera" aria-hidden="true"></span>
+              <span class="legend__name">{{ item.category.name.sr }}</span>
+              <span class="legend__count">{{ item.count }}</span>
+            </button>
           </li>
         }
       </ol>
+      @if (hiddenCategories().size > 0) {
+        <button type="button" class="legend__reset" (click)="showAllCategories()">
+          Prikaži sve
+        </button>
+      }
     </details>
   }
   @if (selected(); as sel) {
