@@ -176,3 +176,13 @@ body {
     transition: none;
   }
 }
+
+
+/* Izabrano mesto: tesera malo veća, sa prstenom od mastila */
+.poi-marker.is-selected .tessera {
+  transform: scale(1.2);
+}
+
+.poi-marker.is-selected .tessera svg {
+  filter: drop-shadow(0 0 0 var(--color-ink)) drop-shadow(0 0 1.5px var(--color-ink));
+}

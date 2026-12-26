@@ -1,0 +1,59 @@
+<article class="sheet" [style.--category-color]="category()?.color ?? '#6f675b'">
+  <header class="sheet__header">
+    <p class="sheet__kicker">
+      <span class="sheet__tessera" aria-hidden="true"></span>
+      {{ category()?.name?.sr ?? 'Mesto' }}
+    </p>
+    <button type="button" class="sheet__close" (click)="closed.emit()">
+      Zatvori <span aria-hidden="true">×</span>
+    </button>
+  </header>
+
+  <h2 #title id="poi-detail-title" class="sheet__title" tabindex="-1">{{ poi().name.sr }}</h2>
+  <p class="sheet__coords">{{ coords() }}</p>
+
+  @if (image(); as img) {
+    <figure class="sheet__figure">
+      <img [src]="img.src" [alt]="img.alt.sr" loading="lazy" />
+      <figcaption>
+        {{ img.author }} · {{ img.license }}
+        @if (img.year) {
+          · {{ img.year }}.
+        }
+      </figcaption>
+    </figure>
+  }
+
+  <p class="sheet__lede">{{ poi().shortDescription.sr }}</p>
+
+  @if (poi().description; as description) {
+    <p class="sheet__body">{{ description.sr }}</p>
+  }
+
+  @if (hasFacts()) {
+    <dl class="sheet__facts">
+      @if (poi().address; as address) {
+        <div class="sheet__fact">
+          <dt>Adresa</dt>
+          <dd>{{ address }}</dd>
+        </div>
+      }
+      @if (poi().openingHours; as hours) {
+        <div class="sheet__fact">
+          <dt>Radno vreme</dt>
+          <dd>{{ hours.sr }}</dd>
+        </div>
+      }
+      @if (poi().ticket; as ticket) {
+        <div class="sheet__fact">
+          <dt>Ulaznica</dt>
+          <dd>{{ ticket.sr }}</dd>
+        </div>
+      }
+    </dl>
+  }
+
+  @if (poi().website; as website) {
+    <a class="sheet__link" [href]="website" target="_blank" rel="noopener">Zvanični sajt ↗</a>
+  }
+</article>

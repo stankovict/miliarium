@@ -3,7 +3,9 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  Injector,
   OnDestroy,
+  afterNextRender,
   computed,
   inject,
   signal,
@@ -13,6 +15,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import * as L from 'leaflet';
 import { forkJoin } from 'rxjs';
 import { Category, Poi } from '../models/content';
+import { PoiDetail } from '../poi-detail/poi-detail';
 import { ContentService } from '../services/content.service';
 import { formatLatLng } from './coords';
 import { createPoiIcon } from './poi-icon';
@@ -29,6 +32,13 @@ const ZUM_ZA_NATPISE = 14;
 /** Od ove širine ekrana (px) legenda je podrazumevano otvorena. */
 const SIROKI_EKRAN = 720;
 
+/** Izabrano mesto, njegova kategorija i marker na mapi. */
+interface Selection {
+  poi: Poi;
+  category: Category | undefined;
+  marker: L.Marker;
+}
+
 /** Red legende: kategorija i broj mesta u njoj. */
 export interface LegendItem {
   category: Category;
@@ -39,9 +49,10 @@ export interface LegendItem {
  * Prikazuje interaktivnu mapu centriranu na Sremsku Mitrovicu (FZ-01)
  * i mesta kao tesere u boji svoje kategorije (FZ-02), uz legendu kategorija
  * i živo očitavanje koordinata centra prikaza.
+ * Klik na marker otvara panel sa detaljima mesta (FZ-03).
  */
 @Component({
-  imports: [],
+  imports: [PoiDetail],
   selector: 'app-map-view',
   styleUrl: './map-view.scss',
   templateUrl: './map-view.html',
@@ -49,9 +60,13 @@ export interface LegendItem {
 export class MapView implements AfterViewInit, OnDestroy {
   private readonly content = inject(ContentService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
 
   /** Div iz šablona u koji Leaflet crta mapu. */
   private readonly mapContainer = viewChild.required<ElementRef<HTMLDivElement>>('mapContainer');
+
+  /** Panel sa detaljima; postoji samo dok je neko mesto izabrano. */
+  private readonly detail = viewChild(PoiDetail);
 
   /** Leaflet mapa; postoji tek kada se šablon prikaže. */
   private map?: L.Map;
@@ -73,6 +88,9 @@ export class MapView implements AfterViewInit, OnDestroy {
 
   /** Da li je legenda otvorena; na uskim ekranima je podrazumevano zatvorena. */
   protected readonly legendOpen = signal(isWideScreen());
+
+  /** Trenutno izabrano mesto; `undefined` kada je panel zatvoren. */
+  protected readonly selected = signal<Selection | undefined>(undefined);
 
   /** Pravi mapu kada je div iz šablona spreman, pa učitava mesta. */
   ngAfterViewInit(): void {
@@ -97,6 +115,8 @@ export class MapView implements AfterViewInit, OnDestroy {
 
     this.map.on('move', () => this.updateCenter());
     this.map.on('zoomend', () => this.updateLabelVisibility());
+    // Klik na praznu mapu zatvara panel
+    this.map.on('click', () => this.clearSelection(false));
     this.updateCenter();
     this.updateLabelVisibility();
 
@@ -106,6 +126,11 @@ export class MapView implements AfterViewInit, OnDestroy {
   /** Uklanja mapu kada se komponenta uništi, da ne ostane u memoriji. */
   ngOnDestroy(): void {
     this.map?.remove();
+  }
+
+  /** Zatvara panel i vraća fokus na marker mesta, da korisnik tastature ne izgubi mesto. */
+  protected closeDetail(): void {
+    this.clearSelection(true);
   }
 
   /** Pamti da li je korisnik otvorio ili zatvorio legendu. */
@@ -138,13 +163,38 @@ export class MapView implements AfterViewInit, OnDestroy {
 
     this.markerLayer.clearLayers();
     pois.forEach((poi, index) => {
-      L.marker([poi.lat, poi.lng], {
-        icon: createPoiIcon(categoryById.get(poi.categoryId), { label: poi.name.sr, index }),
+      const category = categoryById.get(poi.categoryId);
+      const marker = L.marker([poi.lat, poi.lng], {
+        icon: createPoiIcon(category, { label: poi.name.sr, index }),
         title: poi.name.sr,
         alt: poi.name.sr,
         keyboard: true,
-      }).addTo(this.markerLayer);
+      });
+      marker.on('click', () => this.select({ poi, category, marker }));
+      marker.addTo(this.markerLayer);
     });
+  }
+
+  /** Otvara panel za izabrano mesto, ističe njegov marker i stavlja fokus na naslov panela. */
+  private select(selection: Selection): void {
+    this.selected()?.marker.getElement()?.classList.remove('is-selected');
+    selection.marker.getElement()?.classList.add('is-selected');
+    this.selected.set(selection);
+    afterNextRender(() => this.detail()?.focusTitle(), { injector: this.injector });
+  }
+
+  /** Zatvara panel; ako je `returnFocus` tačno, fokus se vraća na marker izabranog mesta. */
+  private clearSelection(returnFocus: boolean): void {
+    const current = this.selected();
+    if (!current) {
+      return;
+    }
+    const element = current.marker.getElement();
+    element?.classList.remove('is-selected');
+    this.selected.set(undefined);
+    if (returnFocus) {
+      element?.focus();
+    }
   }
 
   /** Upisuje trenutni centar mape, za očitavanje koordinata. */
