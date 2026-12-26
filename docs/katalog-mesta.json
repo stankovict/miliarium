@@ -29,8 +29,8 @@
     "zastita": "Deo arheološkog nalazišta Sirmijum, kulturno dobro od izuzetnog značaja",
     "fotografija": {
       "url": "images/carska-palata.jpg",
-      "stranica": "https://commons.wikimedia.org/wiki/File:Carska_palata,_Sr._Mitovica_002.jpg",
-      "autor": "Ванилица (Vanilica)",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Сирмиум_04.jpg",
+      "autor": "Dekanski (Wikimedia Commons)",
       "licenca": "CC BY-SA 4.0"
     },
     "stara_fotografija": null,
@@ -41,7 +41,7 @@
       "https://www.serbia.travel/es/sirmium",
       "https://commons.wikimedia.org/wiki/File:Carska_palata,_Sr._Mitovica_002.jpg"
     ],
-    "napomene": "Spojeno sa stavkom „Arheološki lokalitet 1a“. Telefon prema serbia.travel: +381 22 618 817. Radno vreme i cena nisu nađeni (stranica carskapalata.rs/ulaznice je prazna). Palata je bila sedište više careva; za polje povezani_car izabran je Maksimijan Herkulije (pominje ga Zavod), proveriti da li ti odgovara. Krajem 2025. ICOMOS je kritikovao održavanje manifestacije na mozaicima (vreme.com, n1info.rs). Stavka „Horeum, terme i južni bedem“ je izbačena: horeum je ekonomski deo palate (Danas: „carska palata – privatni i ekonomski deo“), a provera na OSM-u ga je smestila oko 16 m od tačke palate. Tačka potvrđena na OSM-u (26. 12. 2026). U aplikaciji (pois.json) ovo mesto ima stari id „carska-palata“."
+    "napomene": "Spojeno sa stavkom „Arheološki lokalitet 1a“. Telefon prema serbia.travel: +381 22 618 817. Radno vreme i cena nisu nađeni (stranica carskapalata.rs/ulaznice je prazna). Palata je bila sedište više careva; za polje povezani_car izabran je Maksimijan Herkulije (pominje ga Zavod), proveriti da li ti odgovara. Krajem 2025. ICOMOS je kritikovao održavanje manifestacije na mozaicima (vreme.com, n1info.rs). Stavka „Horeum, terme i južni bedem“ je izbačena: horeum je ekonomski deo palate (Danas: „carska palata – privatni i ekonomski deo“), a provera na OSM-u ga je smestila oko 16 m od tačke palate. Tačka potvrđena na OSM-u (26. 12. 2026). U aplikaciji (pois.json) ovo mesto ima stari id „carska-palata“. Fotografija je 26. 12. 2026. zamenjena: ranije je bila „Carska palata, Sr. Mitovica 002“ (Vanilica, CC BY-SA 4.0, 2018)."
   },
   {
     "id": "bazilika-svetog-dimitrija",
@@ -71,7 +71,13 @@
     "ulaznica": null,
     "sajt": null,
     "zastita": null,
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/bazilika-svetog-dimitrija.jpg",
+      "stranica": null,
+      "autor": "Nataša Perić",
+      "licenca": "uz dozvolu autorke",
+      "godina": 2023
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://luxaurelius.zavodsm.rs/POI/Details/13",
@@ -108,7 +114,12 @@
     "ulaznica": null,
     "sajt": null,
     "zastita": "Moguće: prostorna kulturno-istorijska celina od velikog značaja (1979), proveriti",
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/zitni-trg.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:A_quarter_in_Sremska_Mitrovica2.jpg",
+      "autor": "Sadko, Wikipedia",
+      "licenca": "CC BY-SA 4.0"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://luxaurelius.zavodsm.rs/POI/Details/7",
@@ -183,7 +194,13 @@
     "ulaznica": null,
     "sajt": "https://www.muzejsrema.com/",
     "zastita": null,
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/muzej-srema.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Sremska_Mitrovica_-_Museum_of_Srem_-_2022.jpg",
+      "autor": "Patrik Kunec (Wikimedia Commons)",
+      "licenca": "CC BY-SA 4.0",
+      "godina": 2022
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://luxaurelius.zavodsm.rs/POI/Details/4",
@@ -221,7 +238,12 @@
     "ulaznica": null,
     "sajt": null,
     "zastita": "Spomenik kulture od izuzetnog značaja (1993, SK 1047)",
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/crkva-svetog-stefana.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Crkva_Sv._Stefana,_Sremska_Mitrovica_025.jpg",
+      "autor": "Vanilica (Wikimedia Commons)",
+      "licenca": "CC BY-SA 4.0"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://en.wikipedia.org/wiki/Church_of_St._Archdeacon_Stephen,_Sremska_Mitrovica",
@@ -258,7 +280,12 @@
     "ulaznica": null,
     "sajt": null,
     "zastita": "Spomenik kulture od velikog značaja (1997, SK 1540)",
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/crkva-svetog-dimitrija-pravoslavna.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Sremska_Mitrovica,_brána_do_pravoslavného_kostela.jpg",
+      "autor": "Aktron / Wikimedia Commons",
+      "licenca": "CC BY 3.0"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://en.wikipedia.org/wiki/Church_of_St._Demetrius,_Sremska_Mitrovica",
@@ -296,7 +323,12 @@
     "ulaznica": null,
     "sajt": null,
     "zastita": "Spomenik kulture od velikog značaja (prema španskoj Wikipediji, proveriti)",
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/katedrala-svetog-dimitrija.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Rimokatolička_crkva,_Sremska_Mitrovica_016.jpg",
+      "autor": "Vanilica (Wikimedia Commons)",
+      "licenca": "CC BY-SA 4.0"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://en.wikipedia.org/wiki/Cathedral_Basilica_of_St._Demetrius,_Sremska_Mitrovica",
@@ -332,7 +364,12 @@
     "ulaznica": null,
     "sajt": null,
     "zastita": null,
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/crkva-vaznesenja-gospodnjeg.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Grkokatolička_crkva,_Sremska_Mitrovica_007.jpg",
+      "autor": "Vanilica (Wikimedia Commons)",
+      "licenca": "CC BY-SA 4.0"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://vojvodina.travel/en/experiences/the-church-of-ascension-of-our-lord-sremska-mitrovica/",
@@ -368,7 +405,12 @@
     "ulaznica": null,
     "sajt": null,
     "zastita": "Zaštićeno kulturno dobro (kategorija nije nađena)",
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/srpski-dom.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Srpski_dom,_Sremska_Mitrovica_03.jpg",
+      "autor": "Vanilica (Wikimedia Commons)",
+      "licenca": "CC BY-SA 4.0"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://vojvodina.travel/en/experiences/srpski-dom-sremska-mitrovica-2/",
@@ -405,7 +447,12 @@
     "ulaznica": null,
     "sajt": "https://lazarvozarevic.com",
     "zastita": null,
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/galerija-lazar-vozarevic.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Galerija_Lazar_Vozarević_02.jpg",
+      "autor": "Nikolina Šepić (Wikimedia Commons)",
+      "licenca": "CC BY-SA 4.0"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://luxaurelius.zavodsm.rs/POI/Details/9",
@@ -442,7 +489,12 @@
     "ulaznica": "Besplatno",
     "sajt": null,
     "zastita": null,
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/fontana-kameni-cvet.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Kameni_cvet_Sremska_Mitrovica.jpg",
+      "autor": "Momcilo Stokanovic (Wikimedia Commons)",
+      "licenca": "CC BY-SA 3.0"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://luxaurelius.zavodsm.rs/POI/Details/2",
@@ -479,7 +531,12 @@
     "ulaznica": null,
     "sajt": "https://gimnazijasm.edu.rs",
     "zastita": null,
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/mitrovacka-gimnazija.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Mitrovačka_gimnazija_1.jpg",
+      "autor": "Djordje Stakić (Wikimedia Commons)",
+      "licenca": "CC BY-SA 3.0"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://en.wikipedia.org/wiki/Sremska_Mitrovica_Gymnasium",
@@ -516,7 +573,12 @@
     "ulaznica": null,
     "sajt": null,
     "zastita": null,
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/spomen-groblje.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Spomen-groblje_u_Sremskoj_Mitrovici_06.jpg",
+      "autor": "Nikolina Šepić (Wikimedia Commons)",
+      "licenca": "CC BY-SA 4.0"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://www.kurir.rs/vesti/srbija/9769877/83-godisnjica-stradanja-naroda-srema-tokom-ustaskih-racija",
@@ -555,7 +617,12 @@
     "ulaznica": null,
     "sajt": null,
     "zastita": null,
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/spomen-obelezje-legetske-bitke.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Легет.jpg",
+      "autor": "Pedja Jazak (Wikimedia Commons)",
+      "licenca": "CC BY-SA 4.0"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://www.planplus.rs/sremska-mitrovica/spomenici",
@@ -591,7 +658,12 @@
     "ulaznica": "Besplatno",
     "sajt": null,
     "zastita": null,
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/most-svetog-irineja.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:The_Bridge_of_St_Ireney_above_the_Sava_river.jpg",
+      "autor": "Ant83 (sr.wikipedia)",
+      "licenca": "javno dobro"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://en.wikipedia.org/wiki/List_of_bridges_in_Serbia",
@@ -628,7 +700,12 @@
     "ulaznica": "Besplatno (prema Wikivoyage)",
     "sajt": null,
     "zastita": null,
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/savski-kej-i-plaza.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Sremska_Mitrovica,_nábřeží_Sávy_II.jpg",
+      "autor": "Aktron / Wikimedia Commons",
+      "licenca": "CC BY 3.0"
+    },
     "stara_fotografija": null,
     "izvori": ["https://en.wikivoyage.org/wiki/Sremska_Mitrovica"],
     "napomene": "Spojene stavke „Gradski kej na Savi“, „Plaža na Savi“ i „Sava – gradsko priobalje“. Za mapu treba izabrati jednu tačku (npr. kod mosta). Aktuelno stanje kupališta proveriti."
@@ -694,7 +771,12 @@
     "ulaznica": null,
     "sajt": null,
     "zastita": null,
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/martinci-budalia.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Martinci_005.jpg",
+      "autor": "Vanilica (Wikimedia Commons)",
+      "licenca": "CC BY-SA 4.0"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://en.wikipedia.org/wiki/Martinci",
@@ -768,7 +850,12 @@
     "ulaznica": null,
     "sajt": "https://www.zasavica.org.rs/",
     "zastita": "Specijalni rezervat prirode; Ramsarsko područje (2008, br. 1783)",
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/zasavica.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Zasavica_prirodno_dobro.jpg",
+      "autor": "Malivoja (sr.wikipedia)",
+      "licenca": "CC BY-SA 3.0 RS"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://www.zasavica.org.rs/en/vizitorski-centar/",
@@ -806,12 +893,17 @@
     "ulaznica": null,
     "sajt": null,
     "zastita": "Spomenik kulture od velikog značaja",
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/zitni-magacin-na-savi.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Sremska_Mitrovica_-_Old_Barracks.JPG",
+      "autor": "Ant83 (sr.wikipedia)",
+      "licenca": "javno dobro"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://www.021.rs/info/vojvodina/446246/naprednjacki-baner-na-zasticenom-spomeniku-kulture-u-sremskoj-mitrovici"
     ],
-    "napomene": "Nova stavka. Jedini izvor je novinski tekst; proveriti u registru (nasledje.gov.rs) zvaničan naziv, adresu i istorijat. Privatno vlasništvo: verovatno se gleda samo spolja. Koordinate nisu nađene."
+    "napomene": "Nova stavka. Jedini izvor je novinski tekst; proveriti u registru (nasledje.gov.rs) zvaničan naziv, adresu i istorijat. Privatno vlasništvo: verovatno se gleda samo spolja. Koordinate nisu nađene. Fotografija na Commons-u nosi naziv „Old Barracks“, a i OSM zgradu na ovoj tački zove „vojarna“: proveriti na nasledje.gov.rs da li je ovo zapravo Stara vojarna, pa po potrebi ispraviti naziv i opis."
   },
   {
     "id": "glavna-straza",
@@ -876,7 +968,12 @@
     "ulaznica": null,
     "sajt": null,
     "zastita": null,
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/zeleznicka-stanica.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Sremska_Mitrovica_Railway_Station.jpg",
+      "autor": "Fred Cherrygarden (Wikimedia Commons)",
+      "licenca": "CC BY-SA 4.0"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://tosmomi.rs/en/turizam/",
@@ -912,7 +1009,12 @@
     "ulaznica": null,
     "sajt": "https://tosmomi.rs/",
     "zastita": null,
-    "fotografija": null,
+    "fotografija": {
+      "url": "images/turisticki-info-centar.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Turistička_organizacija_Grada_Sremska_Mitrovica_06.jpg",
+      "autor": "Nikolina Šepić (Wikimedia Commons)",
+      "licenca": "CC BY-SA 4.0"
+    },
     "stara_fotografija": null,
     "izvori": [
       "https://luxaurelius.zavodsm.rs/POI/Details/10",
