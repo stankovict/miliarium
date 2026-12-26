@@ -1,5 +1,37 @@
 [
   {
+    "id": "tura-cara-decija",
+    "name": {
+      "sr": "Tura cara Decija",
+      "en": "Emperor Decius Tour"
+    },
+    "description": {
+      "sr": "Od Muzeja Srema, gde se čuvaju nalazi iz Sirmijuma, do Martinaca, gde se smešta antička Budalija, rodno mesto cara Decija Trajana. Kolima ili biciklom.",
+      "en": "From the Museum of Srem, home to finds from Sirmium, to Martinci, the likely site of ancient Budalia, birthplace of Emperor Trajan Decius. By car or bike."
+    },
+    "mode": "drive",
+    "poiIds": ["muzej-srema", "martinci-budalia"],
+    "durationMin": 25,
+    "distanceKm": 15,
+    "emperorId": "decije"
+  },
+  {
+    "id": "tura-cara-aurelijana",
+    "name": {
+      "sr": "Tura cara Aurelijana",
+      "en": "Emperor Aurelian Tour"
+    },
+    "description": {
+      "sr": "Šetnja kroz srce antičkog grada: od zanatske četvrti na Žitnom trgu, preko najstarije crkve u gradu, podignute na rimskim ostacima, do ostataka bazilike Svetog Dimitrija.",
+      "en": "A walk through the heart of the ancient city: from the craft quarter on Žitni Square, past the town's oldest church, built over Roman remains, to the remains of the Basilica of St. Demetrius."
+    },
+    "mode": "walk",
+    "poiIds": ["zitni-trg", "crkva-svetog-stefana", "bazilika-svetog-dimitrija"],
+    "durationMin": 45,
+    "distanceKm": 0.9,
+    "emperorId": "aurelijan"
+  },
+  {
     "id": "tura-cara-proba",
     "name": {
       "sr": "Tura cara Proba",
@@ -16,6 +48,22 @@
     "emperorId": "prob"
   },
   {
+    "id": "tura-cara-maksimijana",
+    "name": {
+      "sr": "Tura cara Maksimijana",
+      "en": "Emperor Maximian Tour"
+    },
+    "description": {
+      "sr": "Od carske palate, u kojoj je boravio car Maksimijan Herkulije, kroz šetnju uz Savu do Mosta Svetog Irineja.",
+      "en": "From the imperial palace, where Emperor Maximian Herculius resided, along the Sava to the St. Irenaeus Footbridge."
+    },
+    "mode": "walk",
+    "poiIds": ["carska-palata", "savski-kej-i-plaza", "most-svetog-irineja"],
+    "durationMin": 60,
+    "distanceKm": 1.9,
+    "emperorId": "maksimijan"
+  },
+  {
     "id": "tura-cara-gracijana",
     "name": {
       "sr": "Tura cara Gracijana",
@@ -30,5 +78,49 @@
     "durationMin": 20,
     "distanceKm": 12,
     "emperorId": "gracijan"
+  },
+  {
+    "id": "tura-kroz-centar",
+    "name": {
+      "sr": "Šetnja kroz stari centar",
+      "en": "A Walk through the Old Town"
+    },
+    "description": {
+      "sr": "Grad iz 18. i 19. veka: od Žitnog magacina i Trga narodnih heroja, preko Saborne crkve i Gradskog parka sa galerijom, Srpskim domom i fontanom, do gimnazije, katedrale i Crkve Vaznesenja.",
+      "en": "The town of the 18th and 19th centuries: from the Granary and National Heroes Square, past the Orthodox church and the City Park with its gallery, Serbian House and fountain, to the grammar school, the cathedral and the Church of the Ascension."
+    },
+    "mode": "walk",
+    "poiIds": [
+      "zitni-magacin-na-savi",
+      "trg-narodnih-heroja",
+      "crkva-svetog-dimitrija-pravoslavna",
+      "galerija-lazar-vozarevic",
+      "srpski-dom",
+      "fontana-kameni-cvet",
+      "mitrovacka-gimnazija",
+      "katedrala-svetog-dimitrija",
+      "crkva-vaznesenja-gospodnjeg"
+    ],
+    "durationMin": 90,
+    "distanceKm": 2
+  },
+  {
+    "id": "tura-mesta-secanja",
+    "name": {
+      "sr": "Mesta sećanja",
+      "en": "Places of Remembrance"
+    },
+    "description": {
+      "sr": "Spomen-mesta Prvog i Drugog svetskog rata: Spomen-groblje Bogdana Bogdanovića, grobnica austrougarskih vojnika i spomen-obeležje Legetske bitke iz 1914. Kolima ili biciklom.",
+      "en": "Memorials of the First and Second World Wars: Bogdan Bogdanović's Memorial Cemetery, the grave of Austro-Hungarian soldiers and the memorial to the 1914 Battle of Leget. By car or bike."
+    },
+    "mode": "drive",
+    "poiIds": [
+      "spomen-groblje",
+      "grobnica-austrougarskih-vojnika",
+      "spomen-obelezje-legetske-bitke"
+    ],
+    "durationMin": 20,
+    "distanceKm": 11
   }
 ]
