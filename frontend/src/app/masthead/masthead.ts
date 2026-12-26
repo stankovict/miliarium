@@ -17,7 +17,7 @@ const CARTOUCHE = {
 
 /**
  * Zaglavlje aplikacije kao kartuša sa starog atlasa: oznaka Probus, naslov SIRMIVM
- * (rimskim slovima, V umesto U), koordinate centra prikaza, pretraga (FZ-05) i dugme „Ture” (FZ-07).
+ * (rimskim slovima, V umesto U), koordinate centra prikaza, pretraga (FZ-05) i dugmad „Ture” (FZ-07) i „U blizini” (FZ-13).
  * Gore desno je izbor jezika SR · EN (FZ-10).
  * Preko ugla je logo Probus, rimski novčić sa slovom P, isti kao ikonica aplikacije.
  */
@@ -45,6 +45,12 @@ export class Masthead {
 
   /** Javlja klik na dugme „Ture”. */
   readonly toursToggle = output<void>();
+
+  /** Da li je list „U blizini” otvoren (za izgled dugmeta i čitač ekrana). */
+  readonly nearbyOpen = input(false);
+
+  /** Javlja klik na dugme „U blizini” (FZ-13). */
+  readonly nearbyToggle = output<void>();
 
   /** Javlja mesto izabrano u pretrazi. */
   readonly picked = output<Poi>();

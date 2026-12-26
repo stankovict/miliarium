@@ -1,0 +1,74 @@
+import { Component, ElementRef, computed, inject, input, output, viewChild } from '@angular/core';
+import { CoinMark } from '../coin-mark/coin-mark';
+import { LanguageService } from '../i18n/language.service';
+import { MessageKey } from '../i18n/messages';
+import { Category, Poi } from '../models/content';
+import { OUTLINES } from '../poi-detail/poi-detail';
+import { LatLng, formatMeters, nearbyList } from './nearby';
+
+/**
+ * List „U blizini” (FZ-13, SK-03): sva mesta poređana od najbližeg korisniku.
+ * Dok se lokacija traži, to piše; ako lokacija nije dostupna, prikazuje poruku
+ * i mesta po nazivu. Klik na mesto otvara njegov karton.
+ */
+@Component({
+  imports: [CoinMark],
+  selector: 'app-nearby-panel',
+  styleUrl: './nearby-panel.scss',
+  templateUrl: './nearby-panel.html',
+  host: {
+    role: 'dialog',
+    'aria-modal': 'false',
+    '[attr.aria-labelledby]': '"nearby-panel-title"',
+    '(keydown.escape)': 'closed.emit()',
+  },
+})
+export class NearbyPanel {
+  /** Jezik interfejsa (FZ-10). */
+  protected readonly i18n = inject(LanguageService);
+
+  /** Sva mesta. */
+  readonly pois = input.required<readonly Poi[]>();
+
+  /** Sve kategorije, za novčić i naziv kategorije uz mesto. */
+  readonly categories = input.required<readonly Category[]>();
+
+  /** Lokacija korisnika; `undefined` dok se traži ili ako nije dostupna. */
+  readonly origin = input<LatLng | undefined>();
+
+  /** Da li se lokacija još traži. */
+  readonly locating = input(false);
+
+  /** Razlog zašto lokacija nije dostupna (ključ teksta); `undefined` kada nema greške. */
+  readonly error = input<MessageKey | undefined>();
+
+  /** Javlja mesto izabrano u listi. */
+  readonly picked = output<Poi>();
+
+  /** Javlja zatvaranje lista (dugme „zatvori” ili taster Esc). */
+  readonly closed = output<void>();
+
+  private readonly title = viewChild.required<ElementRef<HTMLHeadingElement>>('title');
+
+  protected readonly outlines = OUTLINES;
+
+  /** Mesta sa udaljenošću, poređana za prikaz. */
+  protected readonly items = computed(() =>
+    nearbyList(this.pois(), this.origin(), this.i18n.lang()),
+  );
+
+  /** Kategorije po oznaci, za brz pristup u šablonu. */
+  protected readonly categoryById = computed(
+    () => new Map(this.categories().map((c) => [c.id, c])),
+  );
+
+  /** Udaljenost za prikaz, na jeziku interfejsa. */
+  protected distance(meters: number): string {
+    return formatMeters(meters, this.i18n.lang());
+  }
+
+  /** Stavlja fokus na naslov lista, da čitač ekrana pročita gde je korisnik. */
+  focusTitle(): void {
+    this.title().nativeElement.focus();
+  }
+}

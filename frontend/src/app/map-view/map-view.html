@@ -9,8 +9,10 @@
     [coords]="centerLabel()"
     [toursAvailable]="tours().length > 0"
     [toursOpen]="toursOpen()"
+    [nearbyOpen]="nearbyOpen()"
     (picked)="goToPoi($event)"
     (toursToggle)="toggleTours()"
+    (nearbyToggle)="toggleNearby()"
   />
 
   @if (legend().length > 0) {
@@ -55,6 +57,16 @@
       (stepTo)="goToStop($event)"
       (closed)="closeTours()"
       (stopPicked)="goToPoi($event)"
+    />
+  } @else if (nearbyOpen()) {
+    <app-nearby-panel
+      [pois]="pois()"
+      [categories]="categories()"
+      [origin]="nearbyOrigin()"
+      [locating]="nearbyLocating()"
+      [error]="nearbyError()"
+      (picked)="goToPoi($event)"
+      (closed)="closeNearby()"
     />
   }
 </div>
