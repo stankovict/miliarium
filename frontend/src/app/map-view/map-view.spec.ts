@@ -133,6 +133,23 @@ describe('MapView', () => {
 
     expect(fixture.nativeElement.querySelector('app-poi-detail')).toBeNull();
   });
+
+  it('mesto izabrano u pretrazi otvara panel, i kada je njegova kategorija bila isključena', async () => {
+    (fixture.nativeElement.querySelector('.legend__toggle') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelectorAll('.poi-marker').length).toBe(1);
+
+    const input = fixture.nativeElement.querySelector('app-place-search input') as HTMLInputElement;
+    input.value = 'prvo';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    (fixture.nativeElement.querySelector('.search__option') as HTMLElement).click();
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelectorAll('.poi-marker').length).toBe(2);
+    const title = fixture.nativeElement.querySelector('app-poi-detail h2') as HTMLElement;
+    expect(title.textContent).toContain('Prvo mesto');
+  });
 });
 
 describe('buildLegend', () => {

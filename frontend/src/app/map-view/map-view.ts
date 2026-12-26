@@ -15,6 +15,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import * as L from 'leaflet';
 import { forkJoin } from 'rxjs';
 import { Category, Poi } from '../models/content';
+import { PlaceSearch } from '../place-search/place-search';
 import { PoiDetail } from '../poi-detail/poi-detail';
 import { ContentService } from '../services/content.service';
 import { formatLatLng } from './coords';
@@ -26,6 +27,9 @@ const CENTAR_GRADA: L.LatLngTuple = [44.9764, 19.6123];
 
 /** Zum na kome se vidi ceo centar grada. */
 const POCETNI_ZUM = 14;
+
+/** Najmanji zum na koji mapa prelazi kada se mesto izabere iz pretrage. */
+const ZUM_ZA_MESTO = 16;
 
 /** Ispod ovog zuma svi natpisi pored markera se kriju, da mapa ne bude pretrpana. */
 const ZUM_ZA_NATPISE = 14;
@@ -52,9 +56,10 @@ export interface LegendItem {
  * i živo očitavanje koordinata centra prikaza.
  * Klik na marker otvara panel sa detaljima mesta (FZ-03).
  * Klik na sloj u legendi sakriva ili prikazuje mesta te kategorije (FZ-04).
+ * Pretraga u zaglavlju pronalazi mesto po nazivu i otvara ga (FZ-05).
  */
 @Component({
-  imports: [PoiDetail],
+  imports: [PlaceSearch, PoiDetail],
   selector: 'app-map-view',
   styleUrl: './map-view.scss',
   templateUrl: './map-view.html',
@@ -81,6 +86,12 @@ export class MapView implements AfterViewInit, OnDestroy {
 
   /** Kategorija svakog markera, za filter. */
   private readonly markerCategory = new Map<L.Marker, string>();
+
+  /** Marker i kategorija za svako mesto, po oznaci mesta (za pretragu). */
+  private readonly entryByPoiId = new Map<string, Omit<Selection, 'poi'>>();
+
+  /** Sva učitana mesta, za pretragu. */
+  protected readonly pois = signal<readonly Poi[]>([]);
 
   /** Centar trenutnog prikaza mape. */
   private readonly center = signal<L.LatLngTuple>(CENTAR_GRADA);
@@ -156,6 +167,27 @@ export class MapView implements AfterViewInit, OnDestroy {
     this.applyFilter();
   }
 
+  /**
+   * Prikazuje mesto izabrano u pretrazi: uključuje njegovu kategoriju ako je bila isključena,
+   * pomera mapu do njega i otvara njegov panel (FZ-05).
+   */
+  protected goToPoi(poi: Poi): void {
+    const entry = this.entryByPoiId.get(poi.id);
+    if (!entry || !this.map) {
+      return;
+    }
+
+    if (this.hiddenCategories().has(poi.categoryId)) {
+      const hidden = new Set(this.hiddenCategories());
+      hidden.delete(poi.categoryId);
+      this.hiddenCategories.set(hidden);
+      this.applyFilter();
+    }
+
+    this.map.setView([poi.lat, poi.lng], Math.max(this.map.getZoom(), ZUM_ZA_MESTO));
+    this.select({ poi, ...entry });
+  }
+
   /** Ponovo prikazuje mesta svih kategorija. */
   protected showAllCategories(): void {
     this.hiddenCategories.set(new Set());
@@ -179,6 +211,7 @@ export class MapView implements AfterViewInit, OnDestroy {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ categories, pois }) => {
+          this.pois.set(pois);
           this.showMarkers(categories, pois);
           this.legend.set(buildLegend(categories, pois));
           this.updateLabels();
@@ -196,6 +229,7 @@ export class MapView implements AfterViewInit, OnDestroy {
     this.markerLayer.clearLayers();
     this.markers = [];
     this.markerCategory.clear();
+    this.entryByPoiId.clear();
     pois.forEach((poi, index) => {
       const category = categoryById.get(poi.categoryId);
       const marker = L.marker([poi.lat, poi.lng], {
@@ -207,6 +241,7 @@ export class MapView implements AfterViewInit, OnDestroy {
       marker.on('click', () => this.select({ poi, category, marker }));
       this.markers.push(marker);
       this.markerCategory.set(marker, poi.categoryId);
+      this.entryByPoiId.set(poi.id, { marker, category });
     });
     this.applyFilter();
   }
