@@ -61,7 +61,7 @@ describe('PoiDetail', () => {
     const el = await render(minimalPoi);
     expect(el.querySelector('.card__facts')).toBeNull();
     expect(el.querySelector('.card__body')).toBeNull();
-    expect(el.querySelector('.card__link')).toBeNull();
+    expect(el.querySelector('.card__link:not(.card__link--route)')).toBeNull();
     expect(el.querySelector('.card__drawing')).toBeNull();
   });
 
@@ -104,7 +104,9 @@ describe('PoiDetail', () => {
     expect(facts).toContain('9–17');
     expect(facts).toContain('Besplatno');
     expect(el.querySelector('.card__body')?.textContent).toContain('Duži opis.');
-    expect(el.querySelector('.card__link')?.getAttribute('href')).toBe('https://example.org');
+    expect(el.querySelector('.card__link:not(.card__link--route)')?.getAttribute('href')).toBe(
+      'https://example.org',
+    );
   });
 
   it('radi i kada kategorija ne postoji', async () => {
@@ -136,5 +138,14 @@ describe('PoiDetail', () => {
     fixture.componentRef.setInput('closeLabel', '← nazad na turu');
     await fixture.whenStable();
     expect(close().textContent?.trim()).toBe('← nazad na turu');
+  });
+
+  it('dugme „Kako stići” otvara Google mape do mesta u novoj kartici', async () => {
+    const el = await render(minimalPoi);
+    const link = el.querySelector('.card__link--route') as HTMLAnchorElement;
+    expect(link.textContent?.trim()).toBe('Kako stići ↗');
+    expect(link.getAttribute('href')).toContain('google.com/maps/dir/?api=1&destination=');
+    expect(link.getAttribute('href')).toContain(`${minimalPoi.lat},${minimalPoi.lng}`);
+    expect(link.getAttribute('target')).toBe('_blank');
   });
 });
