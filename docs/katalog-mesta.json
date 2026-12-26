@@ -191,7 +191,7 @@
       "https://www.danas.rs/zivot/sirmijum-grad-u-kome-je-rodjeno-sest-rimskih-careva/",
       "https://vojvodina.travel/en/military-frontier-brigade-headquarters-sremska-mitrovica/"
     ],
-    "napomene": "Spojene stavke „Muzej Srema“, „Lapidarijum“ i „Galerijski prostor“. Dve adrese su objašnjene: muzej ima dve zgrade. Trg Svetog Stefana 15 je glavna adresa (Zavod), a Vuka Karadžića 3 je nekadašnji štab brigade, predat muzeju posle izgradnje novog suda početkom 1980-ih (vojvodina.travel). Na mapi ostaje jedna tačka, na glavnoj adresi. Koordinate sa Zavodove stranice POI/Details/4 su precizne; druga Zavodova stranica (POI/Details/3) ima grube koordinate (44.976, 19.612), koje su odbačene. Radno vreme je sa Zavodove festivalske stranice (2025), proveriti na sajtu muzeja. Turistička organizacija navodi i jedinice muzeja van ove zgrade: Muzej crkvene umetnosti u „Maloj crkvi“ i postavku u Spomen-parku. PAŽNJA: Zavodove koordinate muzeja su samo 6 m od pravoslavne crkve Sv. Dimitrija (isti trg); verovatno pokazuju na trg, a ne na zgradu. Obavezno proveriti na OSM-u. Tačka potvrđena na OSM-u (26. 12. 2026)."
+    "napomene": "Spojene stavke „Muzej Srema“, „Lapidarijum“ i „Galerijski prostor“. Dve adrese su objašnjene: muzej ima dve zgrade. Trg Svetog Stefana 15 je glavna adresa (Zavod), a Vuka Karadžića 3 je nekadašnji štab brigade, predat muzeju posle izgradnje novog suda početkom 1980-ih (vojvodina.travel). Na mapi ostaje jedna tačka, na glavnoj adresi. Koordinate sa Zavodove stranice POI/Details/4 su precizne; druga Zavodova stranica (POI/Details/3) ima grube koordinate (44.976, 19.612), koje su odbačene. Radno vreme je sa Zavodove festivalske stranice (2025), proveriti na sajtu muzeja. Turistička organizacija navodi i jedinice muzeja van ove zgrade: Muzej crkvene umetnosti u „Maloj crkvi“ i postavku u Spomen-parku. PAŽNJA: Zavodove koordinate muzeja su samo 6 m od pravoslavne crkve Sv. Dimitrija (isti trg); verovatno pokazuju na trg, a ne na zgradu. Obavezno proveriti na OSM-u. Tačka potvrđena na OSM-u (26. 12. 2026). Stavka „Trg narodnih heroja“ je izbačena: to je prostor muzeja sa lapidarijumom, pa nije posebno mesto (odluka autorke, 26. 12. 2026)."
   },
   {
     "id": "crkva-svetog-stefana",
@@ -561,7 +561,7 @@
       "https://www.planplus.rs/sremska-mitrovica/spomenici",
       "https://mzv.gov.cz/belgrade/sr/informacije/vojna_groblja_u_republici_srbiji/sremska_mitrovica.html"
     ],
-    "napomene": "Nova stavka, slabo potkrepljena (samo imenik PlanPlus). Češka ambasada pominje Bitku na Legetu u jesen 1914. Opis nije napisan dok se ne nađe pravi izvor."
+    "napomene": "Nova stavka, slabo potkrepljena (samo imenik PlanPlus). Češka ambasada pominje Bitku na Legetu u jesen 1914. Opis nije napisan dok se ne nađe pravi izvor. Stavka „Grobnica austrougarskih vojnika“ (katoličko groblje) je izbačena: teško se nalazi i nema slobodnu fotografiju (odluka autorke, 26. 12. 2026). Izvor za nju je bila stranica češke ambasade (SRB-42633); spomenik je u zadnjem delu katoličkog groblja."
   },
   {
     "id": "most-svetog-irineja",
@@ -632,41 +632,6 @@
     "stara_fotografija": null,
     "izvori": ["https://en.wikivoyage.org/wiki/Sremska_Mitrovica"],
     "napomene": "Spojene stavke „Gradski kej na Savi“, „Plaža na Savi“ i „Sava – gradsko priobalje“. Za mapu treba izabrati jednu tačku (npr. kod mosta). Aktuelno stanje kupališta proveriti."
-  },
-  {
-    "id": "trg-narodnih-heroja",
-    "naziv": {
-      "sr": "Trg narodnih heroja",
-      "en": "National Heroes Square"
-    },
-    "kategorija": "trg",
-    "kratak_opis": {
-      "sr": "Zaštićena prostorna kulturno-istorijska celina u centru grada.",
-      "en": "A protected cultural-historical area in the town centre."
-    },
-    "opis": {
-      "sr": null,
-      "en": null
-    },
-    "period": null,
-    "povezani_car": null,
-    "adresa": null,
-    "koordinate": {
-      "lat": 44.967981,
-      "lng": 19.604296
-    },
-    "koordinate_izvor": "Ručna provera na OSM-u (Teodora, 26. 12. 2026)",
-    "koordinate_sigurne": true,
-    "radno_vreme": "Otvoren prostor",
-    "ulaznica": null,
-    "sajt": null,
-    "zastita": "Prostorna kulturno-istorijska celina od velikog značaja (1991)",
-    "fotografija": null,
-    "stara_fotografija": null,
-    "izvori": [
-      "https://en.wikipedia.org/wiki/Spatial_Cultural-Historical_Units_of_Great_Importance_(Serbia)"
-    ],
-    "napomene": "Zamenjuje generičku stavku „Gradski trg“. Jedini izvor je lista zaštićenih celina na Wikipediji; nije potvrđeno da je ovo današnje ime trga ni gde se tačno nalazi. Wikivoyage pominje i „barokni trg“ na Trgu Ćire Milekića; možda je reč o istom prostoru, proveriti."
   },
   {
     "id": "glac-palata-maksimijana",
@@ -882,41 +847,6 @@
       "https://vojvodina.travel/en/military-frontier-court-building-sremska-mitrovica/"
     ],
     "napomene": "Nova stavka, za „istorijske zgrade“. Status zaštite i današnja namena nisu nađeni. Nema koordinata. Možda je to zgrada koju je tvoja lista zvala „Magistrat“; zgradu pod imenom Magistrat u Sremskoj Mitrovici nisam našla. Nije pronađeno na OSM-u (provera 26. 12. 2026), pa nije u aplikaciji."
-  },
-  {
-    "id": "grobnica-austrougarskih-vojnika",
-    "naziv": {
-      "sr": "Spomenik sa zajedničkom grobnicom austrougarskih vojnika (1914)",
-      "en": "Memorial and common grave of Austro-Hungarian soldiers (1914)"
-    },
-    "kategorija": "spomenik",
-    "kratak_opis": {
-      "sr": "Vojna grobnica iz Prvog svetskog rata na katoličkom groblju.",
-      "en": "A First World War military grave in the Catholic cemetery."
-    },
-    "opis": {
-      "sr": "Na katoličkom groblju nalazi se spomenik sa zajedničkom grobnicom austrougarskih vojnika koji su umrli od rana u mitrovačkoj vojnoj bolnici. U ovom kraju se u jesen 1914. vodila bitka na Drini, poznata i kao bitka na Legetu.",
-      "en": "The Catholic cemetery holds a memorial and common grave of Austro-Hungarian soldiers who died of their wounds in the local military hospital. The Battle of the Drina, also known as the Battle of Leget, was fought in this area in autumn 1914."
-    },
-    "period": "1914.",
-    "povezani_car": null,
-    "adresa": "Kralja Petra Karađorđevića 1, Sremska Mitrovica (katoličko groblje)",
-    "koordinate": {
-      "lat": 44.976528,
-      "lng": 19.623861
-    },
-    "koordinate_izvor": "https://mzv.gov.cz/belgrade/sr/informacije/vojna_groblja_u_republici_srbiji/sremska_mitrovica.html",
-    "koordinate_sigurne": true,
-    "radno_vreme": null,
-    "ulaznica": null,
-    "sajt": null,
-    "zastita": null,
-    "fotografija": null,
-    "stara_fotografija": null,
-    "izvori": [
-      "https://mzv.gov.cz/belgrade/sr/informacije/vojna_groblja_u_republici_srbiji/sremska_mitrovica.html"
-    ],
-    "napomene": "Nova stavka, za „Prvi svetski rat“. Izvor je češka ambasada (evidencija vojnih grobalja SRB-42633); koordinate su pretvorene iz 44°58'35.5\" N, 19°37'25.9\" E. Godina podizanja spomenika nije navedena. Tačka potvrđena na OSM-u (26. 12. 2026)."
   },
   {
     "id": "zeleznicka-stanica",
