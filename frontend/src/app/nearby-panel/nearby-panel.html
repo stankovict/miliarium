@@ -1,0 +1,46 @@
+<article class="sheet">
+  <!-- Isti ručno ucrtan list i oker list ispod kao kod kartona; samo izgled -->
+  <svg class="sheet__frame" viewBox="0 0 400 600" preserveAspectRatio="none" aria-hidden="true">
+    <path class="sheet__back" [attr.d]="outlines.back" vector-effect="non-scaling-stroke" />
+    <path class="sheet__paper" [attr.d]="outlines.sheet" vector-effect="non-scaling-stroke" />
+    <path class="sheet__rule" [attr.d]="outlines.rule" vector-effect="non-scaling-stroke" />
+  </svg>
+
+  <header class="head">
+    <p class="kicker">{{ i18n.t('nearby') }}</p>
+    <button type="button" class="pill" (click)="closed.emit()">{{ i18n.t('close') }}</button>
+  </header>
+
+  <h2 #title id="nearby-panel-title" class="title" tabindex="-1">
+    {{ i18n.t('nearbyTitle') }}
+  </h2>
+  <svg class="brush" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M2 6C75 1 165 9 298 4L296 8C165 13 75 6 4 10Z" />
+  </svg>
+
+  <!-- Stanje lokacije; čitač ekrana ga pročita čim se promeni -->
+  <p class="note" aria-live="polite">
+    @if (locating()) {
+      {{ i18n.t('nearbyLocating') }}
+    } @else if (error(); as key) {
+      {{ i18n.t(key) }} {{ i18n.t('nearbyNoLocation') }}
+    }
+  </p>
+
+  <ul class="places">
+    @for (item of items(); track item.poi.id) {
+      <li>
+        <button type="button" class="place" (click)="picked.emit(item.poi)">
+          <app-coin-mark [category]="categoryById().get(item.poi.categoryId)" [size]="32" />
+          <span class="place__name">{{ i18n.text(item.poi.name) }}</span>
+          <span class="place__cat">{{
+            i18n.text(categoryById().get(item.poi.categoryId)?.name)
+          }}</span>
+          @if (item.meters !== undefined) {
+            <span class="place__dist">{{ distance(item.meters) }}</span>
+          }
+        </button>
+      </li>
+    }
+  </ul>
+</article>

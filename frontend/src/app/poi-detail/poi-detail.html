@@ -70,9 +70,21 @@
     </dl>
   }
 
-  @if (poi().website; as website) {
-    <a class="card__link" [href]="website" target="_blank" rel="noopener">{{
-      i18n.t('website')
-    }}</a>
-  }
+  <!-- „Kako stići” otvara Google mape u novoj kartici ili u aplikaciji (FZ-11) -->
+  <div class="card__links">
+    <a
+      class="card__link card__link--route"
+      [href]="directions()"
+      target="_blank"
+      rel="noopener"
+      [title]="i18n.t('directionsHint')"
+    >
+      {{ i18n.t('directions') }}
+    </a>
+    @if (poi().website; as website) {
+      <a class="card__link" [href]="website" target="_blank" rel="noopener">{{
+        i18n.t('website')
+      }}</a>
+    }
+  </div>
 </article>

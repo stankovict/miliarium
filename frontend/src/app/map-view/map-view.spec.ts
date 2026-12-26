@@ -286,6 +286,77 @@ describe('MapView', () => {
       );
     });
   });
+  describe('u blizini (FZ-13)', () => {
+    afterEach(() => {
+      Object.defineProperty(navigator, 'geolocation', { configurable: true, value: undefined });
+    });
+
+    function fakeLocation(ok: boolean): void {
+      Object.defineProperty(navigator, 'geolocation', {
+        configurable: true,
+        value: {
+          getCurrentPosition: (success: PositionCallback, error: PositionErrorCallback) =>
+            ok
+              ? success({
+                  coords: { latitude: 44.9605, longitude: 19.6205 },
+                } as GeolocationPosition)
+              : error({ code: 1 } as GeolocationPositionError),
+        },
+      });
+    }
+
+    async function openNearby(): Promise<void> {
+      (fixture.nativeElement.querySelector('.masthead__nearby') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+    }
+
+    const names = () =>
+      [...fixture.nativeElement.querySelectorAll('app-nearby-panel .place__name')].map(
+        (n: Element) => n.textContent?.trim(),
+      );
+
+    it('sa lokacijom prikazuje mesta od najbližeg', async () => {
+      fakeLocation(true);
+      await openNearby();
+      // Korisnik je bliže „Drugom mestu” (44.96, 19.62)
+      expect(names()).toEqual(['Drugo mesto', 'Prvo mesto']);
+    });
+
+    it('bez dozvole prikazuje poruku i mesta po nazivu', async () => {
+      fakeLocation(false);
+      await openNearby();
+      const note = fixture.nativeElement.querySelector('app-nearby-panel .note') as HTMLElement;
+      expect(note.textContent).toContain('odbijen');
+      expect(names()).toEqual(['Drugo mesto', 'Prvo mesto']);
+    });
+
+    it('karton otvoren iz liste se zatvara povratkom na listu', async () => {
+      fakeLocation(true);
+      await openNearby();
+      (fixture.nativeElement.querySelector('app-nearby-panel .place') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const close = fixture.nativeElement.querySelector('.card__close') as HTMLButtonElement;
+      expect(close.textContent?.trim()).toBe('← nazad na listu');
+      close.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(fixture.nativeElement.querySelector('app-nearby-panel')).toBeTruthy();
+    });
+
+    it('otvaranje tura zatvara list „U blizini”', async () => {
+      fakeLocation(true);
+      await openNearby();
+      (fixture.nativeElement.querySelector('.masthead__tours') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(fixture.nativeElement.querySelector('app-nearby-panel')).toBeNull();
+      expect(fixture.nativeElement.querySelector('app-tour-panel')).toBeTruthy();
+    });
+  });
+
   describe('lokacija korisnika (FZ-06)', () => {
     let success: PositionCallback | undefined;
     let failure: PositionErrorCallback | undefined | null;

@@ -20,6 +20,8 @@ import { LanguageService } from '../i18n/language.service';
 import { MessageKey } from '../i18n/messages';
 import { MapKey } from '../map-key/map-key';
 import { MaterialDefs } from '../material-defs/material-defs';
+import { LatLng } from '../nearby-panel/nearby';
+import { NearbyPanel } from '../nearby-panel/nearby-panel';
 import { Masthead } from '../masthead/masthead';
 import { Category, Poi, Tour } from '../models/content';
 import { PoiDetail } from '../poi-detail/poi-detail';
@@ -89,9 +91,10 @@ export interface LegendItem {
  * numerisanim stanicama, a ostala mesta izblede (FZ-08).
  * U obilasku ture mapa prati trenutnu stanicu (FZ-09).
  * Svi natpisi, i oni koje crta Leaflet, prate izabrani jezik (FZ-10).
+ * Dugme „U blizini” otvara mesta poređana po udaljenosti od korisnika (FZ-13).
  */
 @Component({
-  imports: [MapKey, Masthead, MaterialDefs, PoiDetail, TourPanel],
+  imports: [MapKey, Masthead, MaterialDefs, NearbyPanel, PoiDetail, TourPanel],
   selector: 'app-map-view',
   styleUrl: './map-view.scss',
   templateUrl: './map-view.html',
@@ -111,6 +114,9 @@ export class MapView implements AfterViewInit, OnDestroy {
 
   /** List sa turama; postoji samo dok je otvoren. */
   private readonly tourPanel = viewChild(TourPanel);
+
+  /** List „U blizini”; postoji samo dok je otvoren. */
+  private readonly nearbyPanel = viewChild(NearbyPanel);
 
   /** Leaflet mapa; postoji tek kada se šablon prikaže. */
   private map?: L.Map;
@@ -151,6 +157,21 @@ export class MapView implements AfterViewInit, OnDestroy {
   /** Trenutno izabrano mesto; `undefined` kada je panel zatvoren. */
   protected readonly selected = signal<Selection | undefined>(undefined);
 
+  /** Sve kategorije, za list „U blizini”. */
+  protected readonly categories = signal<readonly Category[]>([]);
+
+  /** Da li je list „U blizini” otvoren (FZ-13). */
+  protected readonly nearbyOpen = signal(false);
+
+  /** Lokacija korisnika za list „U blizini”; `undefined` dok se traži ili ako nije dostupna. */
+  protected readonly nearbyOrigin = signal<LatLng | undefined>(undefined);
+
+  /** Da li se lokacija za list „U blizini” još traži. */
+  protected readonly nearbyLocating = signal(false);
+
+  /** Zašto lokacija za list „U blizini” nije dostupna. */
+  protected readonly nearbyError = signal<MessageKey | undefined>(undefined);
+
   /** Sve ture iz `tours.json`. */
   protected readonly tours = signal<readonly Tour[]>([]);
 
@@ -165,6 +186,9 @@ export class MapView implements AfterViewInit, OnDestroy {
    * na turu (ili listu tura), pa to i piše na dugmetu.
    */
   protected readonly detailCloseLabel = computed(() => {
+    if (this.nearbyOpen()) {
+      return this.i18n.t('backToList');
+    }
     if (!this.toursOpen()) {
       return this.i18n.t('close');
     }
@@ -199,7 +223,7 @@ export class MapView implements AfterViewInit, OnDestroy {
   constructor() {
     // Dok je otvoren karton ili list sa turama, kontrole na desnoj strani se pomeraju levo od njega
     effect(() => {
-      const panelOpen = this.selected() !== undefined || this.toursOpen();
+      const panelOpen = this.selected() !== undefined || this.toursOpen() || this.nearbyOpen();
       this.mapContainer().nativeElement.classList.toggle('detail-open', panelOpen);
     });
     // Kada se promeni jezik, prevode se i natpisi koje je nacrtao Leaflet
@@ -337,8 +361,61 @@ export class MapView implements AfterViewInit, OnDestroy {
       return;
     }
     this.clearSelection(false);
+    this.nearbyOpen.set(false);
     this.toursOpen.set(true);
     this.focusTourPanel();
+  }
+
+  /**
+   * Otvara ili zatvara list „U blizini” (FZ-13, SK-03): traži lokaciju jednom
+   * i prikazuje mesta od najbližeg. Ako lokacija nije dostupna, list prikazuje poruku
+   * i mesta po nazivu. Ako je praćenje lokacije već uključeno, koristi tu tačku odmah.
+   */
+  protected toggleNearby(): void {
+    if (this.nearbyOpen()) {
+      this.nearbyOpen.set(false);
+      return;
+    }
+    this.clearSelection(false);
+    this.closeTours();
+    this.nearbyOpen.set(true);
+    this.nearbyError.set(undefined);
+    this.focusNearbyPanel();
+
+    const known = this.userMarker?.getLatLng();
+    if (known) {
+      this.nearbyOrigin.set({ lat: known.lat, lng: known.lng });
+      this.nearbyLocating.set(false);
+      return;
+    }
+    this.nearbyOrigin.set(undefined);
+    const geolocation = typeof navigator === 'undefined' ? undefined : navigator.geolocation;
+    if (!geolocation) {
+      this.nearbyError.set(locationErrorMessage(undefined));
+      return;
+    }
+    this.nearbyLocating.set(true);
+    geolocation.getCurrentPosition(
+      (position) => {
+        this.nearbyLocating.set(false);
+        this.nearbyOrigin.set({ lat: position.coords.latitude, lng: position.coords.longitude });
+      },
+      (error) => {
+        this.nearbyLocating.set(false);
+        this.nearbyError.set(locationErrorMessage(error.code));
+      },
+      { enableHighAccuracy: true, timeout: ROK_ZA_LOKACIJU, maximumAge: 60000 },
+    );
+  }
+
+  /** Zatvara list „U blizini”. */
+  protected closeNearby(): void {
+    this.nearbyOpen.set(false);
+  }
+
+  /** Posle prikaza stavlja fokus na naslov lista „U blizini”. */
+  private focusNearbyPanel(): void {
+    afterNextRender(() => this.nearbyPanel()?.focusTitle(), { injector: this.injector });
   }
 
   /** Zatvara list sa turama i sklanja izabranu turu sa mape. */
@@ -585,6 +662,7 @@ export class MapView implements AfterViewInit, OnDestroy {
       .subscribe({
         next: ({ categories, pois, tours }) => {
           this.pois.set(pois);
+          this.categories.set(categories);
           this.tours.set(tours);
           this.showMarkers(categories, pois);
           this.legend.set(buildLegend(categories, pois));

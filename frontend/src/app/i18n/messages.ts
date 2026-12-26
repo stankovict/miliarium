@@ -32,6 +32,8 @@ const SR = {
   hours: 'Radno vreme',
   ticket: 'Ulaznica',
   website: 'Zvanični sajt ↗',
+  directions: 'Kako stići ↗',
+  directionsHint: 'Otvara put do mesta u Google mapama',
   locateTitle: 'Moja lokacija',
   locateLabel: 'Prikaži moju lokaciju',
   locDenied: 'Pristup lokaciji je odbijen. Možeš ga dozvoliti u podešavanjima pregledača.',
@@ -55,6 +57,11 @@ const SR = {
   allTours: '← sve ture',
   backToTour: '← nazad na turu',
   backToTours: '← nazad na ture',
+  nearby: 'U blizini',
+  nearbyTitle: 'Mesta u blizini',
+  nearbyLocating: 'Tražim tvoju lokaciju…',
+  nearbyNoLocation: 'Bez lokacije mesta su poređana po nazivu.',
+  backToList: '← nazad na listu',
 };
 
 /** Ključ jednog teksta interfejsa. */
@@ -86,6 +93,8 @@ const EN: Record<MessageKey, string> = {
   hours: 'Opening hours',
   ticket: 'Ticket',
   website: 'Official website ↗',
+  directions: 'Directions ↗',
+  directionsHint: 'Opens the route to this place in Google Maps',
   locateTitle: 'My location',
   locateLabel: 'Show my location',
   locDenied: 'Location access was denied. You can allow it in your browser settings.',
@@ -109,6 +118,11 @@ const EN: Record<MessageKey, string> = {
   allTours: '← all tours',
   backToTour: '← back to tour',
   backToTours: '← back to tours',
+  nearby: 'Nearby',
+  nearbyTitle: 'Places nearby',
+  nearbyLocating: 'Finding your location…',
+  nearbyNoLocation: 'Without your location, places are sorted by name.',
+  backToList: '← back to list',
 };
 
 /** Svi tekstovi interfejsa, po jeziku. */

@@ -4,6 +4,7 @@ import { CoinMark } from '../coin-mark/coin-mark';
 import { LanguageService } from '../i18n/language.service';
 import { MessageKey } from '../i18n/messages';
 import { DRAWINGS } from '../map-view/poi-icon';
+import { directionsUrl } from './directions';
 import { Category, ImageKind, Poi } from '../models/content';
 
 /** Natpis na oznaci crteža, po vrsti slike (ključ teksta u `messages.ts`). */
@@ -27,7 +28,7 @@ export const OUTLINES = {
  * Karton izabranog mesta (FZ-03), kao ručno ucrtan list položen preko mape.
  * U luku je stvarna fotografija, a dok je nema, skica kategorije plavim mastilom.
  * Rekonstrukcije i ilustracije su ispod luka, odvojene i označene vrstom.
- * Zatim idu naziv, opis i praktični podaci;
+ * Zatim idu naziv, opis, praktični podaci i dugme „Kako stići” (FZ-11);
  * polja koja mesto nema se ne prikazuju.
  */
 @Component({
@@ -83,6 +84,9 @@ export class PoiDetail {
       .filter((img) => img.kind === 'rekonstrukcija' || img.kind === 'ilustracija')
       .map((img) => ({ img, label: DRAWING_LABELS[img.kind as 'rekonstrukcija' | 'ilustracija'] })),
   );
+
+  /** Link do navigacije u Google mapama (FZ-11). */
+  protected readonly directions = computed(() => directionsUrl(this.poi().lat, this.poi().lng));
 
   /** Da li mesto ima bar jedan praktičan podatak (adresa, radno vreme, ulaznica). */
   protected readonly hasFacts = computed(() => {
