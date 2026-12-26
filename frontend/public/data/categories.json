@@ -3,36 +3,36 @@
     "id": "istorija",
     "name": { "sr": "Istorija", "en": "History" },
     "icon": "columns",
-    "color": "#8b5a2b"
+    "color": "#a4472a"
   },
   {
     "id": "kultura",
     "name": { "sr": "Kultura", "en": "Culture" },
     "icon": "museum",
-    "color": "#7b3fa0"
+    "color": "#6e1f2a"
   },
   {
     "id": "priroda",
     "name": { "sr": "Priroda", "en": "Nature" },
     "icon": "tree",
-    "color": "#2e7d32"
+    "color": "#4f7a6a"
   },
   {
     "id": "hrana-i-pice",
     "name": { "sr": "Hrana i piće", "en": "Food and drink" },
     "icon": "utensils",
-    "color": "#d84315"
+    "color": "#a8741f"
   },
   {
     "id": "smestaj",
     "name": { "sr": "Smeštaj", "en": "Accommodation" },
     "icon": "bed",
-    "color": "#1565c0"
+    "color": "#3e4a57"
   },
   {
     "id": "korisno",
     "name": { "sr": "Korisno", "en": "Useful" },
     "icon": "info",
-    "color": "#546e7a"
+    "color": "#6f675b"
   }
 ]
