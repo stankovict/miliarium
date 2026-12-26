@@ -2,14 +2,15 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { Category, Poi } from '../models/content';
 import { ContentService } from '../services/content.service';
-import { MapView } from './map-view';
+import { MapView, buildLegend } from './map-view';
 
 describe('MapView', () => {
   let component: MapView;
   let fixture: ComponentFixture<MapView>;
 
   const categories: Category[] = [
-    { id: 'istorija', name: { sr: 'Istorija', en: 'History' }, icon: 'columns', color: '#8b5a2b' },
+    { id: 'istorija', name: { sr: 'Istorija', en: 'History' }, icon: 'columns', color: '#a4472a' },
+    { id: 'smestaj', name: { sr: 'Smeštaj', en: 'Accommodation' }, icon: 'bed', color: '#3e4a57' },
   ];
 
   const pois: Poi[] = [
@@ -59,5 +60,36 @@ describe('MapView', () => {
   it('daje markeru naziv mesta kao opis', () => {
     const marker = fixture.nativeElement.querySelector('.poi-marker') as HTMLElement;
     expect(marker.getAttribute('title')).toBe('Prvo mesto');
+  });
+
+  it('prikazuje koordinate centra grada u zaglavlju', () => {
+    const coords = fixture.nativeElement.querySelector('.masthead__coords-value') as HTMLElement;
+    expect(coords.textContent).toContain('44°58′35″ SGŠ');
+  });
+
+  it('u legendi prikazuje samo kategorije koje imaju mesta', () => {
+    const names = [...fixture.nativeElement.querySelectorAll('.legend__name')].map(
+      (el: Element) => el.textContent,
+    );
+    expect(names).toEqual(['Istorija']);
+  });
+});
+
+describe('buildLegend', () => {
+  it('broji mesta po kategoriji', () => {
+    const categories: Category[] = [
+      { id: 'a', name: { sr: 'A', en: 'A' }, icon: 'info', color: '#000' },
+    ];
+    const poi = (id: string): Poi => ({
+      id,
+      name: { sr: id, en: id },
+      categoryId: 'a',
+      lat: 0,
+      lng: 0,
+      shortDescription: { sr: '', en: '' },
+    });
+    expect(buildLegend(categories, [poi('x'), poi('y')])).toEqual([
+      { category: categories[0], count: 2 },
+    ]);
   });
 });

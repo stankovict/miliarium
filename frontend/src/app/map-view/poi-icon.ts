@@ -24,29 +24,55 @@ const ICON_PATHS: Record<string, string> = {
 };
 
 /** Boja i ikona za mesto čija kategorija ne postoji u `categories.json`. */
-const FALLBACK_COLOR = '#546e7a';
+const FALLBACK_COLOR = '#6f675b';
 const FALLBACK_ICON = 'info';
 
+/** Veličina markera u pikselima: kockica mozaika okrenuta na ugao. */
+const SIZE = 34;
+
+/** Dodatni podaci za marker. */
+export interface PoiIconOptions {
+  /** Naziv mesta, prikazuje se kao natpis pored markera. */
+  label: string;
+  /** Redni broj markera; određuje kada marker „izranja” pri učitavanju. */
+  index: number;
+}
+
+/** Menja znakove koji imaju posebno značenje u HTML-u, da naziv mesta ne može da ubaci kod. */
+export function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 /**
- * Pravi Leaflet ikonu markera: „čioda” u boji kategorije sa belom ikonom kategorije (FZ-02).
- * Ako kategorija nije pronađena ili nema poznatu ikonu, koristi sivu boju i ikonu „info”.
+ * Pravi Leaflet ikonu markera (FZ-02): teseru, kockicu mozaika okrenutu na ugao,
+ * u boji kategorije i sa belom ikonom kategorije, uz natpis sa nazivom mesta.
+ * Ako kategorija nije pronađena ili nema poznatu ikonu, koristi boju kamena i ikonu „info”.
  */
-export function createPoiIcon(category: Category | undefined): L.DivIcon {
+export function createPoiIcon(category: Category | undefined, options: PoiIconOptions): L.DivIcon {
   const color = category?.color ?? FALLBACK_COLOR;
   const iconPath = ICON_PATHS[category?.icon ?? FALLBACK_ICON] ?? ICON_PATHS[FALLBACK_ICON];
 
-  const html =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="36" height="46" viewBox="0 0 36 46">` +
-    `<path d="M18 1C8.6 1 1 8.6 1 18c0 12.4 17 27 17 27s17-14.6 17-27C35 8.6 27.4 1 18 1Z" ` +
-    `fill="${color}" stroke="#ffffff" stroke-width="2"/>` +
-    `<g transform="translate(9 9) scale(0.75)"><path d="${iconPath}" fill="#ffffff"/></g>` +
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 34 34" aria-hidden="true">` +
+    `<path d="M17 1.5 32.5 17 17 32.5 1.5 17Z" fill="${color}" stroke="#eee7d7" stroke-width="2"/>` +
+    `<path d="M17 5.5 28.5 17 17 28.5 5.5 17Z" fill="none" stroke="#eee7d7" stroke-opacity="0.35" stroke-width="0.75"/>` +
+    `<g transform="translate(10 10) scale(0.5833)"><path d="${iconPath}" fill="#ffffff"/></g>` +
     `</svg>`;
+
+  const html =
+    `<span class="tessera" style="--i: ${options.index}">${svg}</span>` +
+    `<span class="poi-label">${escapeHtml(options.label)}</span>`;
 
   return L.divIcon({
     html,
     className: 'poi-marker',
-    iconSize: [36, 46],
-    // Vrh čiode je tačka na mapi
-    iconAnchor: [18, 45],
+    iconSize: [SIZE, SIZE],
+    // Središte tesere je tačka na mapi
+    iconAnchor: [SIZE / 2, SIZE / 2],
   });
 }

@@ -1,1 +1,31 @@
-<div #mapContainer class="map" role="application" aria-label="Mapa Sremske Mitrovice"></div>
+<div class="stage">
+  <div #mapContainer class="map" role="application" aria-label="Mapa Sremske Mitrovice"></div>
+
+  <!-- Zrno papira preko mape; samo izgled, ne prima klikove -->
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="masthead">
+    <p class="masthead__kicker">Sremska Mitrovica</p>
+    <h1 class="masthead__title">SIRMIUM</h1>
+    <p class="masthead__lede">Carski grad na Savi</p>
+    <p class="masthead__coords" aria-live="off">
+      <span class="masthead__coords-label">Centar prikaza</span>
+      <span class="masthead__coords-value">{{ centerLabel() }}</span>
+    </p>
+  </header>
+
+  @if (legend().length > 0) {
+    <details class="legend" [open]="legendOpen()" (toggle)="onLegendToggle($event)">
+      <summary class="legend__summary">Legenda</summary>
+      <ol class="legend__strata">
+        @for (item of legend(); track item.category.id) {
+          <li class="legend__stratum" [style.--stratum-color]="item.category.color">
+            <span class="legend__tessera" aria-hidden="true"></span>
+            <span class="legend__name">{{ item.category.name.sr }}</span>
+            <span class="legend__count">{{ item.count }}</span>
+          </li>
+        }
+      </ol>
+    </details>
+  }
+</div>

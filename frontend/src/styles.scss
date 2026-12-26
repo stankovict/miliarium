@@ -1,3 +1,178 @@
+/*
+ * Probus · vizuelni identitet „Sub urbe” (ispod grada).
+ * Savremeni grad je mapa iscrtana mastilom na krečnjaku;
+ * Sirmijum izbija kroz nju u bojama pečene zemlje, patine i vina.
+ */
+
+:root {
+  /* Podloge: krečnjak i pergament */
+  --color-limestone: #eee7d7;
+  --color-parchment: #e2d6bd;
+  --color-parchment-dark: #cdbd9c;
+
+  /* Tekst: mastilo i ugalj */
+  --color-ink: #1e1a15;
+  --color-charcoal: #4a4036;
+
+  /* Akcenti: terakota (glavni), bronza (samo linije i ukrasi, ne tekst) */
+  --color-terracotta: #a4472a;
+  --color-bronze: #8c6a35;
+
+  /* Fontovi: serif za naslove, sans za tekst, mono za koordinate i oznake */
+  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --font-text: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* Zrno papira, nacrtano SVG šumom, bez slike sa servera */
+  --texture-grain: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='220'%20height='220'%3E%3Cfilter%20id='g'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.85'%20numOctaves='3'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20values='0%200%200%200%200.93%20%200%200%200%200%200.89%20%200%200%200%200%200.81%20%200%200%200%20-1.1%201.08'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23g%29'/%3E%3C/svg%3E");
+
+  color-scheme: light;
+}
+
+html,
+body {
+  height: 100%;
+}
+
 body {
   margin: 0;
+  font-family: var(--font-text);
+  color: var(--color-ink);
+  background: var(--color-limestone);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-terracotta);
+  outline-offset: 2px;
+}
+
+/* ---------- Mapa (Leaflet crta svoje elemente van komponente, pa su stilovi ovde) ---------- */
+
+.leaflet-container {
+  font-family: var(--font-text);
+  background: var(--color-limestone);
+}
+
+/* OSM podloge kao mastilo na kamenu: bez jarkih boja, toplo, i dalje potpuno čitljivo */
+.leaflet-tile-pane {
+  filter: grayscale(1) sepia(0.35) brightness(0.94) contrast(0.96);
+}
+
+/* Dugmad za zum: četvrtasta, mastilom na krečnjaku */
+.leaflet-bar {
+  border: 1px solid var(--color-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.leaflet-bar a,
+.leaflet-bar a:hover {
+  width: 36px;
+  height: 36px;
+  line-height: 34px;
+  font-family: var(--font-mono);
+  font-weight: 400;
+  color: var(--color-ink);
+  background: var(--color-limestone);
+  border-radius: 0 !important;
+}
+
+.leaflet-bar a:hover {
+  background: var(--color-parchment);
+}
+
+.leaflet-bar a + a {
+  border-top: 1px solid var(--color-ink);
+}
+
+/* Razmer: tanka bronzana linija sa mono brojkama */
+.leaflet-control-scale-line {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--color-ink);
+  background: rgb(238 231 215 / 85%);
+  border: 1px solid var(--color-bronze);
+  border-top: 0;
+}
+
+.leaflet-control-attribution {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  background: rgb(238 231 215 / 85%) !important;
+}
+
+.leaflet-control-attribution a {
+  color: var(--color-charcoal);
+}
+
+/* ---------- Markeri: tesere koje izranjaju kao nalazi na iskopini ---------- */
+
+.poi-marker {
+  background: none;
+  border: 0;
+}
+
+.poi-marker .tessera {
+  display: block;
+  transition: transform 160ms ease-out;
+  animation: tessera-rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 90ms + 250ms);
+}
+
+.poi-marker:hover .tessera,
+.poi-marker:focus-visible .tessera {
+  transform: translateY(-2px);
+}
+
+.poi-marker:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+/* Natpis pored tesere: kurziv sa oreolom boje krečnjaka, kao na štampanoj karti */
+.poi-label {
+  position: absolute;
+  top: 50%;
+  left: 38px;
+  transform: translateY(-50%);
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-style: italic;
+  font-weight: 500;
+  font-variation-settings: 'opsz' 14;
+  white-space: nowrap;
+  color: var(--color-ink);
+  text-shadow:
+    0 0 2px var(--color-limestone),
+    0 0 2px var(--color-limestone),
+    0 0 4px var(--color-limestone);
+  animation: label-fade 500ms ease-out backwards;
+  animation-delay: calc(var(--i, 0) * 90ms + 650ms);
+}
+
+.labels-hidden .poi-label {
+  display: none;
+}
+
+@keyframes tessera-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.6) rotate(-15deg);
+  }
+}
+
+@keyframes label-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Ko je u sistemu isključio animacije, dobija sve odmah, bez pokreta */
+@media (prefers-reduced-motion: reduce) {
+  .poi-marker .tessera,
+  .poi-label {
+    animation: none;
+    transition: none;
+  }
 }
