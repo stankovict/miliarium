@@ -1,7 +1,21 @@
-import { Component, ElementRef, computed, inject, input, output, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { LanguageService } from '../i18n/language.service';
 import { MessageKey } from '../i18n/messages';
-import { Poi, Tour, TourMode } from '../models/content';
+import { Emperor, Poi, Tour, TourMode } from '../models/content';
+import { Treasury } from '../treasury/treasury';
+import { TreasurySummary } from '../treasury/treasury-summary';
+import { TreasuryService } from '../treasury/treasury.service';
 import { OUTLINES } from '../poi-detail/poi-detail';
 import { formatDistance, formatDuration, stopsLabel, toRoman, tourMeta } from './tour-format';
 
@@ -26,6 +40,7 @@ const GROUPS: { mode: TourMode; label: MessageKey }[] = [
  * sledeću ili prethodnu (FZ-09).
  */
 @Component({
+  imports: [Treasury, TreasurySummary],
   selector: 'app-tour-panel',
   styleUrl: './tour-panel.scss',
   templateUrl: './tour-panel.html',
@@ -48,6 +63,9 @@ export class TourPanel {
 
   /** Izabrana tura; `undefined` znači da se prikazuje lista. */
   readonly selected = input<Tour | undefined>();
+
+  /** Carevi čiji se novčići skupljaju na turama (FZ-18); bez njih nema riznice. */
+  readonly emperors = input<readonly Emperor[]>([]);
 
   /** Redni broj (od 0) stanice u obilasku; `undefined` znači da obilazak nije počeo. */
   readonly stopIndex = input<number | undefined>();
@@ -76,9 +94,42 @@ export class TourPanel {
   protected readonly roman = toRoman;
   protected readonly duration = formatDuration;
 
-  /** Opis ture za listu, na jeziku interfejsa. */
+  private readonly treasury = inject(TreasuryService);
+  private readonly injector = inject(Injector);
+
+  /** Da li je otvoren album riznice (FZ-19). */
+  protected readonly treasuryOpen = signal(false);
+
+  /** Da li bar jedna tura ima cara, pa postoji šta da se skuplja. */
+  protected readonly hasCollections = computed(() => {
+    const ids = new Set(this.emperors().map((e) => e.id));
+    return this.tours().some((t) => t.emperorId && ids.has(t.emperorId));
+  });
+
+  /**
+   * Opis ture za listu, na jeziku interfejsa. Uz turu sa carem piše i koliko je novčića
+   * osvojeno (npr. „· 1/2”), a kompletna zbirka dobija kvačicu.
+   */
   protected meta(tour: Tour): string {
-    return tourMeta(tour, this.i18n.lang());
+    const base = tourMeta(tour, this.i18n.lang());
+    if (!tour.emperorId || !this.emperors().some((e) => e.id === tour.emperorId)) {
+      return base;
+    }
+    this.treasury.earned();
+    const done = this.treasury.isComplete(tour) ? ' ✓' : '';
+    return `${base} · ${this.treasury.countFor(tour)}/${tour.poiIds.length}${done}`;
+  }
+
+  /** Otvara album riznice i stavlja fokus na njegov naslov. */
+  protected openTreasury(): void {
+    this.treasuryOpen.set(true);
+    afterNextRender(() => this.focusTitle(), { injector: this.injector });
+  }
+
+  /** Vraća listu tura. */
+  protected closeTreasury(): void {
+    this.treasuryOpen.set(false);
+    afterNextRender(() => this.focusTitle(), { injector: this.injector });
   }
 
   /** Dužina ture, na jeziku interfejsa. */

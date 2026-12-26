@@ -9,6 +9,7 @@ import {
   computed,
   effect,
   inject,
+  isDevMode,
   signal,
   untracked,
   viewChild,
@@ -26,7 +27,11 @@ import { MaterialDefs } from '../material-defs/material-defs';
 import { LatLng } from '../nearby-panel/nearby';
 import { NearbyPanel } from '../nearby-panel/nearby-panel';
 import { Masthead } from '../masthead/masthead';
-import { Category, Poi, Tour } from '../models/content';
+import { Category, Emperor, Poi, Tour } from '../models/content';
+import { distanceMeters } from '../nearby-panel/nearby';
+import { coinSvg, imprintSvg } from '../treasury/coin-art';
+import { RomanCoin } from '../treasury/roman-coin';
+import { TreasuryService } from '../treasury/treasury.service';
 import { PoiDetail } from '../poi-detail/poi-detail';
 import { PUTANJA_MESTA, poiIdFromPath } from '../poi-detail/share-link';
 import { ContentService } from '../services/content.service';
@@ -57,6 +62,20 @@ const ZUM_ZA_MESTO = 16;
 
 /** Ispod ovog zuma svi natpisi pored markera se kriju, da mapa ne bude pretrpana. */
 const ZUM_ZA_NATPISE = 14;
+
+/** Na koliko metara od stanice se osvaja njen novčić (FZ-18). */
+const RAZDALJINA_ZA_NOVCIC = 50;
+
+/** Šta piše u poruci „Iskovan novčić!”. */
+interface CoinToast {
+  emperor: Emperor;
+  place: string;
+  center: string;
+  seed: string;
+  count: number;
+  total: number;
+  complete: boolean;
+}
 
 /** Posle koliko milisekundi poruka o lokaciji sama nestaje. */
 const TRAJANJE_PORUKE = 8000;
@@ -97,9 +116,10 @@ export interface LegendItem {
  * Svi natpisi, i oni koje crta Leaflet, prate izabrani jezik (FZ-10).
  * Dugme „U blizini” otvara mesta poređana po udaljenosti od korisnika (FZ-13).
  * Adresa u pregledaču prati otvoreno mesto (`/mesto/<oznaka>`), a takav link otvara mesto (FZ-15).
+ * Na 50 m od stanice ture sa carem osvaja se njegov novčić za riznicu (FZ-18, FZ-19).
  */
 @Component({
-  imports: [MapKey, Masthead, MaterialDefs, NearbyPanel, PoiDetail, TourPanel],
+  imports: [MapKey, Masthead, MaterialDefs, NearbyPanel, PoiDetail, RomanCoin, TourPanel],
   selector: 'app-map-view',
   styleUrl: './map-view.scss',
   templateUrl: './map-view.html',
@@ -108,6 +128,8 @@ export class MapView implements AfterViewInit, OnDestroy {
   private readonly content = inject(ContentService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
+  /** Riznica: osvojeni novčići careva (FZ-18, FZ-19). */
+  private readonly treasury = inject(TreasuryService);
   /** Omiljena mesta: njihovi novčići dobijaju zlatan venac (FZ-14). */
   protected readonly favorites = inject(FavoritesService);
   /** Adresa u pregledaču: prati izabrano mesto, da se link može podeliti (FZ-15). */
@@ -181,6 +203,15 @@ export class MapView implements AfterViewInit, OnDestroy {
   /** Zašto lokacija za list „U blizini” nije dostupna. */
   protected readonly nearbyError = signal<MessageKey | undefined>(undefined);
 
+  /** Carevi čiji se novčići skupljaju na turama (FZ-18). */
+  protected readonly emperors = signal<readonly Emperor[]>([]);
+
+  /** Poruka „Iskovan novčić!”; `undefined` kada je nema. */
+  protected readonly coinToast = signal<CoinToast | undefined>(undefined);
+
+  /** Tajmer koji sklanja poruku o novčiću. */
+  private coinToastTimer?: ReturnType<typeof setTimeout>;
+
   /** Sve ture iz `tours.json`. */
   protected readonly tours = signal<readonly Tour[]>([]);
 
@@ -234,6 +265,11 @@ export class MapView implements AfterViewInit, OnDestroy {
     effect(() => {
       const panelOpen = this.selected() !== undefined || this.toursOpen() || this.nearbyOpen();
       this.mapContainer().nativeElement.classList.toggle('detail-open', panelOpen);
+    });
+    // Kada se osvoji novčić, značke stanica izabrane ture se osvežavaju (otisak postaje novčić)
+    effect(() => {
+      this.treasury.earned();
+      untracked(() => this.markTourStops());
     });
     // Kada se promeni spisak omiljenih, novčići sačuvanih mesta dobijaju ili gube venac
     effect(() => {
@@ -335,6 +371,7 @@ export class MapView implements AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
     this.stopLocation();
     clearTimeout(this.messageTimer);
+    clearTimeout(this.coinToastTimer);
     this.map?.remove();
   }
 
@@ -415,6 +452,7 @@ export class MapView implements AfterViewInit, OnDestroy {
       (position) => {
         this.nearbyLocating.set(false);
         this.nearbyOrigin.set({ lat: position.coords.latitude, lng: position.coords.longitude });
+        this.collectCoinsNear(position.coords.latitude, position.coords.longitude);
       },
       (error) => {
         this.nearbyLocating.set(false);
@@ -542,15 +580,70 @@ export class MapView implements AfterViewInit, OnDestroy {
    * Poziva se i posle filtera, jer Leaflet ponovo pravi element markera kada se vrati na mapu.
    */
   private markTourStops(): void {
-    const order = this.activeTour()?.poiIds ?? [];
+    const tour = this.activeTour();
+    const order = tour?.poiIds ?? [];
     const current = this.tourStop();
+    const emperor = this.emperorOf(tour);
     for (const [poiId, entry] of this.entryByPoiId) {
       const index = order.indexOf(poiId);
       const element = entry.marker.getElement();
-      setStopBadge(element, index >= 0 ? index + 1 : undefined);
+      // Na turi sa carem značka je njegov novčić (osvojen) ili prazan otisak (FZ-18)
+      let coin: string | undefined;
+      if (tour && emperor && index >= 0) {
+        const label = String(index + 1);
+        const seed = `${tour.id}:${poiId}`;
+        coin = this.treasury.has(tour.id, poiId)
+          ? coinSvg({ size: 26, metal: emperor.metal, center: label, seed })
+          : imprintSvg(26, label, seed);
+      }
+      setStopBadge(element, index >= 0 ? index + 1 : undefined, coin);
       // Trenutna stanica obilaska je istaknuta
       element?.classList.toggle('is-current', current !== undefined && index === current);
     }
+  }
+
+  /** Car kome je tura posvećena, ako postoji u `emperors.json`. */
+  private emperorOf(tour: Tour | undefined): Emperor | undefined {
+    return tour?.emperorId ? this.emperors().find((e) => e.id === tour.emperorId) : undefined;
+  }
+
+  /**
+   * Osvaja novčiće svih stanica tura sa carem koje su na najviše 50 m od tačke (FZ-18).
+   * Za poslednji novi novčić prikazuje poruku „Iskovan novčić!”, a ako je time zbirka
+   * kompletna, poruka javlja i carski zlatnik.
+   */
+  private collectCoinsNear(lat: number, lng: number): void {
+    const byId = new Map(this.pois().map((p) => [p.id, p]));
+    for (const tour of this.tours()) {
+      const emperor = this.emperorOf(tour);
+      if (!emperor) {
+        continue;
+      }
+      for (const poiId of tour.poiIds) {
+        const poi = byId.get(poiId);
+        if (!poi || distanceMeters({ lat, lng }, poi) > RAZDALJINA_ZA_NOVCIC) {
+          continue;
+        }
+        if (this.treasury.earn(tour.id, poiId)) {
+          this.showCoinToast({
+            emperor,
+            place: this.i18n.text(poi.name),
+            center: String(tour.poiIds.indexOf(poiId) + 1),
+            seed: `${tour.id}:${poiId}`,
+            count: this.treasury.countFor(tour),
+            total: tour.poiIds.length,
+            complete: this.treasury.isComplete(tour),
+          });
+        }
+      }
+    }
+  }
+
+  /** Prikazuje poruku o novčiću, koja sama nestaje posle nekoliko sekundi. */
+  private showCoinToast(toast: CoinToast): void {
+    clearTimeout(this.coinToastTimer);
+    this.coinToast.set(toast);
+    this.coinToastTimer = setTimeout(() => this.coinToast.set(undefined), TRAJANJE_PORUKE);
   }
 
   /** Posle prikaza stavlja fokus na naslov lista sa turama. */
@@ -573,6 +666,7 @@ export class MapView implements AfterViewInit, OnDestroy {
       return;
     }
     const latlng: L.LatLngTuple = [position.coords.latitude, position.coords.longitude];
+    this.collectCoinsNear(latlng[0], latlng[1]);
     if (this.userMarker && this.accuracyCircle) {
       this.userMarker.setLatLng(latlng);
       this.accuracyCircle.setLatLng(latlng).setRadius(position.coords.accuracy);
@@ -673,13 +767,16 @@ export class MapView implements AfterViewInit, OnDestroy {
       pois: this.content.getPois(),
       // Bez tura mapa i dalje radi, samo se dugme „Ture" ne prikazuje
       tours: this.content.getTours().pipe(catchError(() => of([] as Tour[]))),
+      // Bez careva ture rade, samo nema riznice
+      emperors: this.content.getEmperors().pipe(catchError(() => of([] as Emperor[]))),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: ({ categories, pois, tours }) => {
+        next: ({ categories, pois, tours, emperors }) => {
           this.pois.set(pois);
           this.categories.set(categories);
           this.tours.set(tours);
+          this.emperors.set(emperors);
           this.showMarkers(categories, pois);
           this.legend.set(buildLegend(categories, pois));
           this.applyLanguage();
@@ -768,6 +865,10 @@ export class MapView implements AfterViewInit, OnDestroy {
     this.selected()?.marker.getElement()?.classList.remove('is-selected');
     selection.marker.getElement()?.classList.add('is-selected');
     this.selected.set(selection);
+    // Probni režim (samo dok se razvija): klik na stanicu izabrane ture osvaja njen novčić
+    if (isDevMode() && this.activeTour()?.poiIds.includes(selection.poi.id)) {
+      this.collectCoinsNear(selection.poi.lat, selection.poi.lng);
+    }
     // Adresa pokazuje otvoreno mesto, bez novog unosa u istoriji pregledača
     this.location.replaceState(PUTANJA_MESTA + encodeURIComponent(selection.poi.id));
     this.keepVisibleAboveSheet(selection.poi);

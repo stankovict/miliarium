@@ -1,9 +1,10 @@
 import { Location } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
-import { Category, Poi, Tour } from '../models/content';
+import { Category, Emperor, Poi, Tour } from '../models/content';
 import { FavoritesService } from '../favorites/favorites.service';
 import { LanguageService } from '../i18n/language.service';
+import { TreasuryService } from '../treasury/treasury.service';
 import { ContentService } from '../services/content.service';
 import { MapView, buildLegend } from './map-view';
 
@@ -47,7 +48,30 @@ describe('MapView', () => {
     },
   ];
 
+  // Car za probnu zbirku novčića; njegova tura je „vožnjom”, pa ne menja redosled pešačkih tura
+  const emperors: Emperor[] = [
+    {
+      id: 'prob',
+      name: { sr: 'Prob', en: 'Probus' },
+      reign: '276–282',
+      metal: 'bronze',
+      legend: 'IMP C M AVR PROBVS AVG',
+      initial: 'P',
+    },
+  ];
+  tours.push({
+    id: 'carska',
+    name: { sr: 'Tura cara Proba', en: 'Probus tour' },
+    description: { sr: 'Opis', en: 'Description' },
+    mode: 'drive',
+    poiIds: ['prvo', 'drugo'],
+    durationMin: 20,
+    distanceKm: 2,
+    emperorId: 'prob',
+  });
+
   beforeEach(async () => {
+    localStorage.removeItem('miliarium.riznica');
     await TestBed.configureTestingModule({
       imports: [MapView],
       providers: [
@@ -57,6 +81,7 @@ describe('MapView', () => {
             getCategories: () => of(categories),
             getPois: () => of(pois),
             getTours: () => of(tours),
+            getEmperors: () => of(emperors),
           },
         },
       ],
@@ -385,6 +410,62 @@ describe('MapView', () => {
       await fixture.whenStable();
       expect(fixture.nativeElement.querySelector('app-nearby-panel')).toBeNull();
       expect(fixture.nativeElement.querySelector('app-tour-panel')).toBeTruthy();
+    });
+  });
+
+  describe('novčići careva (FZ-18, FZ-19)', () => {
+    afterEach(() => {
+      Object.defineProperty(navigator, 'geolocation', { configurable: true, value: undefined });
+    });
+
+    it('na 50 m od stanice osvaja novčić i prikazuje poruku', async () => {
+      // Korisnik stoji tačno na „Prvom mestu”, prvoj stanici ture cara Proba
+      Object.defineProperty(navigator, 'geolocation', {
+        configurable: true,
+        value: {
+          getCurrentPosition: (ok: PositionCallback) =>
+            ok({ coords: { latitude: 44.97, longitude: 19.61 } } as GeolocationPosition),
+        },
+      });
+      (fixture.nativeElement.querySelector('.masthead__nearby') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(TestBed.inject(TreasuryService).has('carska', 'prvo')).toBe(true);
+      expect(TestBed.inject(TreasuryService).has('carska', 'drugo')).toBe(false);
+      const toast = fixture.nativeElement.querySelector('.coin-toast') as HTMLElement;
+      expect(toast.textContent).toContain('Iskovan novčić!');
+      expect(toast.textContent).toContain('Prob · Prvo mesto · 1/2');
+    });
+
+    it('na turi sa carem značke stanica su novčić ili prazan otisak', async () => {
+      TestBed.inject(TreasuryService).earn('carska', 'drugo');
+      (fixture.nativeElement.querySelector('.masthead__tours') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const tourButtons = fixture.nativeElement.querySelectorAll('app-tour-panel .tour');
+      (tourButtons[1] as HTMLButtonElement).click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const badges = [
+        ...fixture.nativeElement.querySelectorAll('.stop-badge--coin'),
+      ] as HTMLElement[];
+      expect(badges.length).toBe(2);
+      // „Prvo mesto” još nije osvojeno (otisak), „Drugo mesto” jeste (novčić)
+      const empty = badges.map((b) => !!b.querySelector('.roman-coin--empty'));
+      expect(empty).toEqual([true, false]);
+    });
+
+    it('lista tura ima red riznice sa brojem osvojenih novčića', async () => {
+      TestBed.inject(TreasuryService).earn('carska', 'prvo');
+      (fixture.nativeElement.querySelector('.masthead__tours') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const summary = fixture.nativeElement.querySelector('app-treasury-summary') as HTMLElement;
+      expect(summary.textContent).toContain('1 od 2 novčića');
+      expect(fixture.nativeElement.textContent).toContain('· 1/2');
     });
   });
 

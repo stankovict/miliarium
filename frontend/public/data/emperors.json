@@ -1,0 +1,57 @@
+[
+  {
+    "id": "decije",
+    "name": {
+      "sr": "Decije Trajan",
+      "en": "Trajan Decius"
+    },
+    "reign": "249–251",
+    "metal": "silver",
+    "legend": "IMP C M Q TRAIANVS DECIVS AVG",
+    "initial": "D"
+  },
+  {
+    "id": "aurelijan",
+    "name": {
+      "sr": "Aurelijan",
+      "en": "Aurelian"
+    },
+    "reign": "270–275",
+    "metal": "bronze",
+    "legend": "IMP C L DOM AVRELIANVS AVG",
+    "initial": "A"
+  },
+  {
+    "id": "prob",
+    "name": {
+      "sr": "Prob",
+      "en": "Probus"
+    },
+    "reign": "276–282",
+    "metal": "bronze",
+    "legend": "IMP C M AVR PROBVS AVG",
+    "initial": "P"
+  },
+  {
+    "id": "maksimijan",
+    "name": {
+      "sr": "Maksimijan Herkulije",
+      "en": "Maximian"
+    },
+    "reign": "286–305",
+    "metal": "silver",
+    "legend": "IMP C M A MAXIMIANVS P F AVG",
+    "initial": "M"
+  },
+  {
+    "id": "gracijan",
+    "name": {
+      "sr": "Gracijan",
+      "en": "Gratian"
+    },
+    "reign": "367–383",
+    "metal": "silver",
+    "legend": "D N GRATIANVS P F AVG",
+    "initial": "G"
+  }
+]

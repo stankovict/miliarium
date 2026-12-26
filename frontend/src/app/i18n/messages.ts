@@ -73,6 +73,15 @@ const SR = {
   saved: 'Sačuvano',
   savedGroup: 'Sačuvana',
   otherGroup: 'Ostala mesta',
+  treasury: 'Riznica',
+  treasuryTitle: 'Zbirka careva',
+  coinsOf: '{n} od {total} novčića',
+  noTourYet: 'Tura još nije dodata',
+  collectionDone: 'Zbirka je kompletna',
+  coinsProgress: '{n} od {total} · još {left} do zlatnika',
+  goldCoin: 'Zlatnik cara',
+  coinMinted: 'Iskovan novčić!',
+  collectionToast: 'Zbirka je kompletna! Zlatnik cara je tvoj.',
 };
 
 /** Ključ jednog teksta interfejsa. */
@@ -145,6 +154,15 @@ const EN: Record<MessageKey, string> = {
   saved: 'Saved',
   savedGroup: 'Saved',
   otherGroup: 'Other places',
+  treasury: 'Treasury',
+  treasuryTitle: 'Emperors’ coins',
+  coinsOf: '{n} of {total} coins',
+  noTourYet: 'Tour not added yet',
+  collectionDone: 'Collection complete',
+  coinsProgress: '{n} of {total} · {left} to go for the gold coin',
+  goldCoin: 'Emperor’s gold coin',
+  coinMinted: 'Coin minted!',
+  collectionToast: 'Collection complete! The emperor’s gold coin is yours.',
 };
 
 /** Svi tekstovi interfejsa, po jeziku. */

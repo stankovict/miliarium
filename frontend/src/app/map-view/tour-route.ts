@@ -38,10 +38,12 @@ export function createRouteLayer(points: L.LatLngTuple[]): L.LayerGroup {
 /**
  * Dodaje novčiću stanice zlatnu značku sa rednim brojem (1, 2, 3…),
  * ili je sklanja kada je `order` `undefined`.
+ * Ako je data `coinMarkup` (SVG novčića ili otiska iz zbirke, FZ-18), značka je taj novčić.
  */
 export function setStopBadge(
   markerElement: HTMLElement | undefined,
   order: number | undefined,
+  coinMarkup?: string,
 ): void {
   if (!markerElement) {
     return;
@@ -54,6 +56,11 @@ export function setStopBadge(
   const badge = document.createElement('span');
   badge.className = 'stop-badge';
   badge.setAttribute('aria-hidden', 'true');
-  badge.textContent = String(order);
+  if (coinMarkup) {
+    badge.classList.add('stop-badge--coin');
+    badge.innerHTML = coinMarkup;
+  } else {
+    badge.textContent = String(order);
+  }
   markerElement.querySelector('.coin')?.appendChild(badge);
 }
