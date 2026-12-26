@@ -2,3 +2,5 @@
 localStorage.setItem('probus.jezik', 'sr');
 // Svaki test fajl počinje bez omiljenih mesta (FZ-14).
 localStorage.removeItem('miliarium.omiljena');
+// … i sa praznom riznicom (FZ-19).
+localStorage.removeItem('miliarium.riznica');

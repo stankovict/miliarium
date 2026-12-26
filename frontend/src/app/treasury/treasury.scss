@@ -1,0 +1,61 @@
+// Album: zbirke jedna ispod druge, razdvojene rukom povučenom linijom
+
+.coll {
+  padding: 0.875rem 0 0.625rem;
+
+  & + & {
+    background: var(--rule-hand) top / 100% 4px no-repeat;
+  }
+}
+
+.coll__name {
+  margin: 0;
+  font-size: 1.3125rem;
+
+  small {
+    margin-left: 0.375rem;
+    font-size: 0.9375rem;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--color-charcoal);
+  }
+}
+
+.coll__slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: flex-start;
+  padding: 0;
+  margin: 0.625rem 0 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    justify-items: center;
+    width: 4.5rem;
+    font-size: 0.8125rem;
+    font-style: italic;
+    line-height: 1.2;
+    color: var(--color-charcoal);
+    text-align: center;
+  }
+}
+
+// Zlatnik je bled dok zbirka nije kompletna
+.coll__gold {
+  width: 5.25rem !important;
+  opacity: 0.5;
+
+  &.is-won {
+    font-weight: 700;
+    color: #8a5a10 !important;
+    opacity: 1;
+  }
+}
+
+.coll__note {
+  margin: 0.375rem 0 0;
+  font-style: italic;
+  color: var(--color-charcoal);
+}

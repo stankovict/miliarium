@@ -104,6 +104,21 @@
 
       <button type="button" class="link" (click)="back.emit()">{{ i18n.t('allTours') }}</button>
     }
+  } @else if (treasuryOpen()) {
+    <!-- Riznica: album novčića careva (FZ-19) -->
+    <header class="head">
+      <p class="kicker">{{ i18n.t('treasury') }}</p>
+      <button type="button" class="pill" (click)="closed.emit()">{{ i18n.t('close') }}</button>
+    </header>
+
+    <h2 #title id="tour-panel-title" class="title" tabindex="-1">{{ i18n.t('treasuryTitle') }}</h2>
+    <svg class="brush" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M2 6C75 1 165 9 298 4L296 8C165 13 75 6 4 10Z" />
+    </svg>
+
+    <app-treasury [tours]="tours()" [pois]="pois()" [emperors]="emperors()" />
+
+    <button type="button" class="link" (click)="closeTreasury()">{{ i18n.t('allTours') }}</button>
   } @else {
     <header class="head">
       <p class="kicker">{{ i18n.t('tours') }}</p>
@@ -114,6 +129,10 @@
     <svg class="brush" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true">
       <path d="M2 6C75 1 165 9 298 4L296 8C165 13 75 6 4 10Z" />
     </svg>
+
+    @if (hasCollections()) {
+      <app-treasury-summary [tours]="tours()" [emperors]="emperors()" (open)="openTreasury()" />
+    }
 
     @for (group of groups(); track group.mode) {
       <h3 class="group">

@@ -295,6 +295,21 @@ body {
   filter: grayscale(0.7);
 }
 
+/* Značka stanice na turi sa carem: njegov novčić ili prazan otisak (FZ-18), bez zlatne podloge */
+.stop-badge--coin {
+  width: 26px;
+  height: 26px;
+  top: -10px;
+  right: -10px;
+  background: none;
+  border: 0;
+  filter: drop-shadow(0 1px 1.5px rgb(40 25 10 / 40%));
+
+  svg {
+    display: block;
+  }
+}
+
 /* Trenutna stanica obilaska: novčić veći, kao izabrano mesto (FZ-09) */
 .poi-marker.is-current .coin {
   transform: scale(1.18);

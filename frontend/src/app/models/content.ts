@@ -81,4 +81,24 @@ export interface Tour {
   distanceKm: number;
   /** Linija rute kao GeoJSON LineString; bez nje se crtaju prave linije između tačaka. */
   route?: GeoJSON.LineString;
+  /** Car kome je tura posvećena; stanice ture su tada zbirka njegovih novčića (FZ-18). */
+  emperorId?: string;
+}
+
+/** Metal od kog je iskovan novčić u zbirci (FZ-18). */
+export type CoinMetal = 'bronze' | 'silver' | 'gold';
+
+/** Car rođen u Sirmijumu ili okolini, čiji se novčići skupljaju na turi (FZ-18). */
+export interface Emperor {
+  /** Jedinstvena oznaka, npr. `prob`. */
+  id: string;
+  name: LocalizedText;
+  /** Godine vladavine, npr. `276–282`. */
+  reign: string;
+  /** Metal novčića stanica ove zbirke. */
+  metal: CoinMetal;
+  /** Natpis po obodu novčića, kao na pravom rimskom novcu, npr. `IMP C M AVR PROBVS AVG`. */
+  legend: string;
+  /** Slovo u sredini carskog zlatnika, npr. `P`. */
+  initial: string;
 }
