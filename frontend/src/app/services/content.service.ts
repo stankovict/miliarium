@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, shareReplay } from 'rxjs';
-import { Category, Poi, Tour } from '../models/content';
+import { Category, Emperor, Poi, Tour } from '../models/content';
 
 /**
  * Učitava sadržaj aplikacije iz JSON datoteka u folderu `public/data` (FZ-16).
@@ -14,6 +14,7 @@ export class ContentService {
   private readonly categories$ = this.load<Category[]>('data/categories.json');
   private readonly pois$ = this.load<Poi[]>('data/pois.json');
   private readonly tours$ = this.load<Tour[]>('data/tours.json');
+  private readonly emperors$ = this.load<Emperor[]>('data/emperors.json');
 
   /**
    * Vraća sve kategorije mesta.
@@ -40,6 +41,14 @@ export class ContentService {
   }
 
   /** Preuzima JSON datoteku i pamti rezultat, da se ne preuzima ponovo. */
+  /**
+   * Vraća careve čiji se novčići skupljaju na turama (FZ-18).
+   * Greška: ako datoteka ne postoji ili nije ispravan JSON, Observable javlja HttpErrorResponse.
+   */
+  getEmperors(): Observable<Emperor[]> {
+    return this.emperors$;
+  }
+
   private load<T>(url: string): Observable<T> {
     return this.http.get<T>(url).pipe(shareReplay({ bufferSize: 1, refCount: false }));
   }

@@ -26,6 +26,29 @@
     />
   }
 
+  <!-- Poruka „Iskovan novčić!” (FZ-18); čitač ekrana je pročita čim se pojavi -->
+  <div class="coin-toast-slot" role="status">
+    @if (coinToast(); as toast) {
+      <div class="coin-toast">
+        <app-roman-coin
+          [size]="54"
+          [metal]="toast.complete ? 'gold' : toast.emperor.metal"
+          [center]="toast.complete ? toast.emperor.initial : toast.center"
+          [legend]="toast.emperor.legend"
+          [seed]="toast.seed"
+        />
+        <p>
+          <b>{{ i18n.t(toast.complete ? 'collectionToast' : 'coinMinted') }}</b>
+          <i>
+            {{ i18n.text(toast.emperor.name) }} · {{ toast.place }} · {{ toast.count }}/{{
+              toast.total
+            }}
+          </i>
+        </p>
+      </div>
+    }
+  </div>
+
   <!-- Poruka kada lokacija nije dostupna (NFZ-06); čitač ekrana je pročita čim se pojavi -->
   <div class="map-notice-slot" role="status">
     @if (locationMessage(); as message) {
@@ -52,6 +75,7 @@
       [pois]="pois()"
       [selected]="activeTour()"
       [stopIndex]="tourStop()"
+      [emperors]="emperors()"
       (selectTour)="selectTour($event)"
       (back)="backToTours()"
       (stepTo)="goToStop($event)"
