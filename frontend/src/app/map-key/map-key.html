@@ -1,0 +1,36 @@
+<div class="key">
+  <!-- Ručno ucrtan list sa toplom senkom; samo izgled -->
+  <svg class="key__frame" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true">
+    <path [attr.d]="frame" vector-effect="non-scaling-stroke" />
+  </svg>
+
+  <details class="legend" [open]="open()" (toggle)="onToggle($event)">
+    <summary class="legend__summary">Ključ karte</summary>
+
+    <ul class="legend__strata">
+      @for (item of items(); track item.category.id) {
+        <li class="legend__stratum">
+          <button
+            type="button"
+            class="legend__toggle"
+            [attr.aria-pressed]="!hiddenCategories().has(item.category.id)"
+            (click)="toggleCategory.emit(item.category.id)"
+          >
+            <app-coin-mark [category]="item.category" [size]="24" />
+            <span class="legend__name">{{ item.category.name.sr }}</span>
+            <span class="legend__count">{{ item.count }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+
+    @if (hiddenCategories().size > 0) {
+      <button type="button" class="legend__reset" (click)="showAll.emit()">Prikaži sve</button>
+    }
+
+    <p class="key__latin">
+      <span class="key__latin-sample" aria-hidden="true">SAVVS</span>
+      antički naziv
+    </p>
+  </details>
+</div>

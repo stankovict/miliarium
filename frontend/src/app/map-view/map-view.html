@@ -6,31 +6,16 @@
   <app-masthead [pois]="pois()" [coords]="centerLabel()" (picked)="goToPoi($event)" />
 
   @if (legend().length > 0) {
-    <details class="legend" [open]="legendOpen()" (toggle)="onLegendToggle($event)">
-      <summary class="legend__summary">Legenda</summary>
-      <ol class="legend__strata">
-        @for (item of legend(); track item.category.id) {
-          <li class="legend__stratum" [style.--stratum-color]="item.category.color">
-            <button
-              type="button"
-              class="legend__toggle"
-              [attr.aria-pressed]="!hiddenCategories().has(item.category.id)"
-              (click)="toggleCategory(item.category.id)"
-            >
-              <span class="legend__tessera" aria-hidden="true"></span>
-              <span class="legend__name">{{ item.category.name.sr }}</span>
-              <span class="legend__count">{{ item.count }}</span>
-            </button>
-          </li>
-        }
-      </ol>
-      @if (hiddenCategories().size > 0) {
-        <button type="button" class="legend__reset" (click)="showAllCategories()">
-          Prikaži sve
-        </button>
-      }
-    </details>
+    <app-map-key
+      [items]="legend()"
+      [hiddenCategories]="hiddenCategories()"
+      [open]="legendOpen()"
+      (toggleCategory)="toggleCategory($event)"
+      (showAll)="showAllCategories()"
+      (openChange)="legendOpen.set($event)"
+    />
   }
+
   @if (selected(); as sel) {
     <app-poi-detail [poi]="sel.poi" [category]="sel.category" (closed)="closeDetail()" />
   }
