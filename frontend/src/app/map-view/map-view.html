@@ -38,7 +38,12 @@
 
   <!-- Karton mesta ima prednost; kada se zatvori, vraća se list sa turama ako je bio otvoren -->
   @if (selected(); as sel) {
-    <app-poi-detail [poi]="sel.poi" [category]="sel.category" (closed)="closeDetail()" />
+    <app-poi-detail
+      [poi]="sel.poi"
+      [category]="sel.category"
+      [closeLabel]="detailCloseLabel()"
+      (closed)="closeDetail()"
+    />
   } @else if (toursOpen()) {
     <app-tour-panel
       [tours]="tours()"
