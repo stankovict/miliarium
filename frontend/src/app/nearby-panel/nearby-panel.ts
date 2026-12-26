@@ -1,7 +1,17 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, ElementRef, computed, inject, input, output, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { CoinMark } from '../coin-mark/coin-mark';
 import { LaurelIcon } from '../favorites/laurel-icon';
+import { SheetHandle } from '../sheet-handle/sheet-handle';
 import { LanguageService } from '../i18n/language.service';
 import { MessageKey } from '../i18n/messages';
 import { Category, Poi } from '../models/content';
@@ -15,11 +25,12 @@ import { LatLng, formatMeters, nearbyList } from './nearby';
  * Sačuvana mesta (FZ-14) su na vrhu, u posebnom delu.
  */
 @Component({
-  imports: [CoinMark, LaurelIcon, NgTemplateOutlet],
+  imports: [CoinMark, LaurelIcon, NgTemplateOutlet, SheetHandle],
   selector: 'app-nearby-panel',
   styleUrl: './nearby-panel.scss',
   templateUrl: './nearby-panel.html',
   host: {
+    '[class.is-expanded]': 'expanded()',
     role: 'dialog',
     'aria-modal': 'false',
     '[attr.aria-labelledby]': '"nearby-panel-title"',
@@ -47,6 +58,9 @@ export class NearbyPanel {
 
   /** Oznake sačuvanih mesta (FZ-14). */
   readonly favoriteIds = input<ReadonlySet<string>>(new Set());
+
+  /** Da li je list na telefonu otvoren do kraja (ručica). */
+  protected readonly expanded = signal(false);
 
   /** Javlja mesto izabrano u listi. */
   readonly picked = output<Poi>();

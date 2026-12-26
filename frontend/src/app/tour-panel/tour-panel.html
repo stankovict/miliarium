@@ -22,7 +22,68 @@
     </symbol>
   </svg>
 
+  <!-- Ručica: na telefonu otvara ceo list ili ga spušta da se vidi mapa -->
+  <app-sheet-handle [(expanded)]="expanded" />
+
   @if (selected(); as tour) {
+    <!--
+      Uska traka na telefonu: u obilasku „← · Stanica 1 od 2 · naziv · →”,
+      a u smanjenoj turi naziv ture i „Kreni”. Na računaru se ne prikazuje.
+    -->
+    <div class="walk-strip">
+      @if (currentStop(); as stop) {
+        <button
+          type="button"
+          class="walk-strip__arrow"
+          [disabled]="stopIndex() === 0"
+          [attr.aria-label]="i18n.t('prevStop')"
+          (click)="stepTo.emit((stopIndex() ?? 0) - 1)"
+        >
+          ←
+        </button>
+        <button type="button" class="walk-strip__info" (click)="stopPicked.emit(stop)">
+          <span class="walk-strip__step">{{
+            i18n.t('stepOf', { n: (stopIndex() ?? 0) + 1, total: stopList().length })
+          }}</span>
+          <span class="walk-strip__name">{{ i18n.text(stop.name) }}</span>
+        </button>
+        @if (isLastStop()) {
+          <button
+            type="button"
+            class="walk-strip__arrow walk-strip__arrow--dark"
+            [attr.aria-label]="i18n.t('finish')"
+            (click)="stepTo.emit(undefined)"
+          >
+            ✓
+          </button>
+        } @else {
+          <button
+            type="button"
+            class="walk-strip__arrow walk-strip__arrow--dark"
+            [attr.aria-label]="i18n.t('nextStop')"
+            (click)="stepTo.emit((stopIndex() ?? 0) + 1)"
+          >
+            →
+          </button>
+        }
+      } @else {
+        <button
+          type="button"
+          class="walk-strip__info"
+          [attr.aria-label]="i18n.t('tourOverview')"
+          (click)="restored.emit()"
+        >
+          <span class="walk-strip__step">{{
+            i18n.t(tour.mode === 'walk' ? 'walkTour' : 'driveTour')
+          }}</span>
+          <span class="walk-strip__name">{{ i18n.text(tour.name) }}</span>
+        </button>
+        <button type="button" class="walk-strip__start" (click)="stepTo.emit(0)">
+          {{ i18n.t('start') }}
+        </button>
+      }
+    </div>
+
     <header class="head">
       <p class="kicker">
         <svg class="icon"><use [attr.href]="'#tour-' + tour.mode" /></svg>

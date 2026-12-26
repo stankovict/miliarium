@@ -37,7 +37,7 @@
       [attr.aria-expanded]="!collapsed()"
       [attr.aria-label]="i18n.t(collapsed() ? 'expandHeader' : 'collapseHeader')"
       [title]="i18n.t(collapsed() ? 'expandHeader' : 'collapseHeader')"
-      (click)="collapsed.set(!collapsed())"
+      (click)="toggleCollapsed()"
     >
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>
     </button>

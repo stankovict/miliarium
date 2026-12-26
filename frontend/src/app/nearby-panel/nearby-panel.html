@@ -6,6 +6,8 @@
     <path class="sheet__rule" [attr.d]="outlines.rule" vector-effect="non-scaling-stroke" />
   </svg>
 
+  <app-sheet-handle [(expanded)]="expanded" />
+
   <header class="head">
     <p class="kicker">{{ i18n.t('nearby') }}</p>
     <button type="button" class="pill" (click)="closed.emit()">{{ i18n.t('close') }}</button>
