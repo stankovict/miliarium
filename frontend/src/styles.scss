@@ -275,7 +275,9 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .poi-marker .coin,
   .poi-label,
-  app-poi-detail,
+  body app-poi-detail[role='dialog'],
+  body app-tour-panel[role='dialog'],
+  body app-nearby-panel[role='dialog'],
   app-masthead .masthead__more,
   .masthead__collapse svg {
     animation: none;
@@ -519,17 +521,44 @@ app-poi-detail .card__dismiss {
     border-radius: 999px;
   }
 
-  app-poi-detail,
-  app-tour-panel,
-  app-nearby-panel {
-    transition: max-height 260ms ease;
+  /*
+   * List je uvek visok do 82dvh (iznad ostaje sklopljena kartuša), a nizak list je samo
+   * pomeren nadole tako da se vidi gornjih 42dvh. Pomera se preko `transform`, pa je
+   * pokret gladak: telefon ne mora da preračunava sadržaj u svakom kadru.
+   * Dok ga prst vuče (`is-dragging`), list prati prst bez animacije; vidi sheet-swipe.ts.
+   */
+  body app-poi-detail[role='dialog'],
+  body app-tour-panel[role='dialog'],
+  body app-nearby-panel[role='dialog'] {
+    max-height: 82dvh;
+    transform: translateY(max(0px, calc(100% - 42dvh)));
+    transition: transform 340ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: sheet-rise 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    will-change: transform;
   }
 
-  /* Otvoren do kraja: skoro ceo ekran, sklopljena kartuša ostaje vidljiva iznad */
-  body app-poi-detail.is-expanded,
-  body app-tour-panel.is-expanded,
-  body app-nearby-panel.is-expanded {
-    max-height: 82dvh;
+  body app-poi-detail.is-expanded[role='dialog'],
+  body app-tour-panel.is-expanded[role='dialog'],
+  body app-nearby-panel.is-expanded[role='dialog'] {
+    transform: translateY(0);
+  }
+
+  body app-poi-detail.is-dragging[role='dialog'],
+  body app-tour-panel.is-dragging[role='dialog'],
+  body app-nearby-panel.is-dragging[role='dialog'] {
+    transition: none;
+  }
+
+  /* Dok prst vuče list, bleđenje donje ivice se ne vidi (inače bi ostalo usred teksta) */
+  body app-poi-detail.is-dragging[role='dialog']::after,
+  body app-tour-panel.is-dragging[role='dialog']::after,
+  body app-nearby-panel.is-dragging[role='dialog']::after {
+    opacity: 0;
+  }
+
+  /* Uska traka se ponovo raširila u list: list opet izlazi odozdo */
+  body app-tour-panel.is-rising[role='dialog'] {
+    animation: sheet-rise-again 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   /* Dok je otvoren list, ključ karte se sklanja, da ne viri iza njega */
@@ -729,13 +758,13 @@ app-poi-detail .card__dismiss {
     overflow-y: hidden;
   }
 
-  /* Donja ivica niskog lista blago bledi u boju papira, kao znak da ispod ima još */
+  /* Donja ivica vidljivog dela niskog lista blago bledi u boju papira, kao znak da ispod ima još */
   app-poi-detail:not(.is-expanded)::after,
   app-tour-panel:not(.is-expanded):not(.is-strip)::after,
   app-nearby-panel:not(.is-expanded)::after {
     position: absolute;
+    top: min(calc(42dvh - 2.75rem), calc(100% - 2.75rem));
     right: 0;
-    bottom: 0;
     left: 0;
     height: 2.75rem;
     pointer-events: none;
@@ -771,12 +800,13 @@ app-masthead .masthead__more {
     opacity 220ms ease-out 60ms;
 }
 
+/* Pri sklapanju sadržaj bledi zajedno sa visinom, da ne ostane prazan okvir */
 app-masthead .masthead__more.is-collapsed {
   grid-template-rows: 0fr;
   opacity: 0;
   transition:
     grid-template-rows 340ms cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 160ms ease-out;
+    opacity 300ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 app-masthead .masthead__more-inner {
@@ -814,5 +844,19 @@ app-masthead .masthead__more.is-clipped .masthead__more-inner {
 
   &.is-collapsed svg {
     transform: rotate(180deg);
+  }
+}
+
+/* List na telefonu izlazi odozdo do svog niskog položaja */
+@keyframes sheet-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* Ista animacija pod drugim imenom, da bi mogla ponovo da krene na istom listu */
+@keyframes sheet-rise-again {
+  from {
+    transform: translateY(100%);
   }
 }

@@ -16,7 +16,7 @@ import {
 import { CoinMark } from '../coin-mark/coin-mark';
 import { LaurelIcon } from '../favorites/laurel-icon';
 import { SheetHandle } from '../sheet-handle/sheet-handle';
-import { listenSwipeUp } from '../sheet-handle/sheet-swipe';
+import { attachSheetDrag } from '../sheet-handle/sheet-swipe';
 import { LanguageService } from '../i18n/language.service';
 import { MessageKey } from '../i18n/messages';
 import { Category, Poi } from '../models/content';
@@ -83,13 +83,13 @@ export class NearbyPanel {
   private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
-    // Na telefonu prevlačenje nagore bilo gde po niskom listu otvara ceo list
+    // Na telefonu list prati prst: nizak se vuče sa bilo kog mesta, visok se spušta nadole
     afterNextRender(() => {
-      const stop = listenSwipeUp(
-        this.host.nativeElement,
-        () => !this.expanded(),
-        () => this.expanded.set(true),
-      );
+      const stop = attachSheetDrag(this.host.nativeElement, {
+        canDrag: () => true,
+        isExpanded: () => this.expanded(),
+        setExpanded: (expanded) => this.expanded.set(expanded),
+      });
       this.destroyRef.onDestroy(stop);
     });
     // Spušten list se ne skroluje, pa se vraća na vrh, da se vide ručica i naslov
