@@ -1,0 +1,187 @@
+// List „U blizini”: isti položaj i izgled kao karton i lista tura.
+
+:host {
+  position: absolute;
+  top: 0.875rem;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 3;
+  display: block;
+  width: min(26rem, calc(100% - 2rem));
+  overflow-y: auto;
+  transform: rotate(-0.3deg);
+  animation: sheet-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sheet {
+  position: relative;
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: 1.5rem 1.875rem 2rem;
+}
+
+.sheet__frame {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: calc(100% - 0.5rem);
+  height: calc(100% - 0.5rem);
+  overflow: visible;
+  filter: drop-shadow(0 1px 1px rgb(40 25 10 / 35%)) drop-shadow(-6px 14px 18px rgb(40 25 10 / 26%));
+}
+
+.sheet__back {
+  fill: url(#ochre-fill);
+  stroke: var(--color-ink);
+  transform: translate(7px, 8px);
+}
+
+.sheet__paper {
+  fill: url(#paper-fill);
+  filter: url(#paper-grain);
+  stroke: var(--color-ink);
+  stroke-width: 1.6;
+}
+
+.sheet__rule {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 0.7;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+}
+
+.kicker {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  color: var(--color-terracotta);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.pill {
+  margin-left: auto;
+  padding: 0.25rem 0.875rem;
+  font-style: italic;
+  background: #fff8ea;
+  border: 1.3px solid var(--color-ink);
+  border-radius: 999px;
+
+  &:hover {
+    color: var(--color-paper);
+    background: var(--color-ink);
+  }
+}
+
+.title {
+  margin: 1rem 0 0;
+  font-size: clamp(2rem, 6vw, 2.5rem);
+  font-weight: 760;
+  line-height: 1;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.brush {
+  display: block;
+  width: 55%;
+  height: 0.5rem;
+  margin-top: 0.25rem;
+  fill: color-mix(in srgb, var(--color-terracotta) 70%, #2a1a10);
+}
+
+.note {
+  margin: 0.75rem 0 0;
+  font-style: italic;
+  color: var(--color-charcoal);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.places {
+  padding: 0;
+  margin: 0.75rem 0 0;
+  list-style: none;
+
+  li + li {
+    background: var(--rule-hand) top / 100% 4px no-repeat;
+  }
+}
+
+// Novčić levo, naziv i kategorija u sredini, udaljenost desno
+.place {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  column-gap: 0.75rem;
+  align-items: center;
+  width: 100%;
+  padding: 0.625rem 0;
+  text-align: left;
+
+  app-coin-mark {
+    grid-row: span 2;
+  }
+
+  &:hover .place__name {
+    color: var(--color-terracotta);
+  }
+}
+
+.place__name {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.place__cat {
+  grid-column: 2;
+  font-size: 0.9375rem;
+  font-variant: small-caps;
+  color: var(--color-charcoal);
+}
+
+.place__dist {
+  grid-row: 1 / span 2;
+  grid-column: 3;
+  font-style: italic;
+  font-variant-numeric: oldstyle-nums;
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+// Telefon: list izlazi odozdo, preko cele širine, kao karton
+@media (max-width: 719px) {
+  :host {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    max-height: 68dvh;
+    transform: none;
+  }
+
+  .sheet {
+    padding: 1.25rem 1.25rem 1.5rem;
+  }
+}
