@@ -15,6 +15,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import * as L from 'leaflet';
 import { forkJoin } from 'rxjs';
 import { MapKey } from '../map-key/map-key';
+import { MaterialDefs } from '../material-defs/material-defs';
 import { Masthead } from '../masthead/masthead';
 import { Category, Poi } from '../models/content';
 import { PoiDetail } from '../poi-detail/poi-detail';
@@ -64,7 +65,7 @@ export interface LegendItem {
  * Pretraga u zaglavlju pronalazi mesto po nazivu i otvara ga (FZ-05).
  */
 @Component({
-  imports: [MapKey, Masthead, PoiDetail],
+  imports: [MapKey, Masthead, MaterialDefs, PoiDetail],
   selector: 'app-map-view',
   styleUrl: './map-view.scss',
   templateUrl: './map-view.html',

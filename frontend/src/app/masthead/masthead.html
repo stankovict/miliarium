@@ -6,7 +6,7 @@
     <path class="masthead__rule" [attr.d]="cartouche.inner" vector-effect="non-scaling-stroke" />
   </svg>
 
-  <p class="masthead__kicker">Probus · Sremska Mitrovica</p>
+  <p class="masthead__kicker">Probus</p>
   <h1 class="masthead__title">
     <span aria-hidden="true">SIRMIVM</span>
     <span class="visually-hidden">Sirmijum</span>
@@ -15,12 +15,8 @@
   <svg class="masthead__brush" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true">
     <path d="M2 6C75 1 165 9 298 4L296 8C165 13 75 6 4 10Z" />
   </svg>
-  <p class="masthead__lede">Carski grad na <span class="masthead__river">Savi</span></p>
-
-  <p class="masthead__coords">
-    <span class="masthead__coords-label">Centar prikaza</span>
-    <span class="masthead__coords-value">{{ coords() }}</span>
-  </p>
+  <!-- Koordinate centra prikaza; menjaju se dok se mapa pomera -->
+  <p class="masthead__coords">{{ coords() }}</p>
 
   <app-place-search [pois]="pois()" (picked)="picked.emit($event)" />
 

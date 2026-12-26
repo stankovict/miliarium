@@ -13,8 +13,8 @@
   --color-parchment-dark: #cdbd9c;
 
   /* Mastilo: plavičasto crno za tekst, ugalj za sporedan tekst */
-  --color-ink: #1f2430;
-  --color-charcoal: #4a4a52;
+  --color-ink: #4a2e1f; /* sepija: tekst, okviri i linije, kao mastilo u staroj knjizi */
+  --color-charcoal: #7a5a45; /* svetlija sepija: sporedni tekst */
 
   /* Akcenti (rimski pigmenti) */
   --color-terracotta: #b4492b; /* antički nazivi, istorija */
@@ -23,13 +23,19 @@
   --color-ochre: #d39a2c; /* oker: list ispod kartuše */
   --color-bronze: #8c6a35; /* samo tanke linije, ne tekst */
 
+  /* Ručno povučena tanka linija za razdvajanje, umesto ravne isprekidane */
+  --rule-hand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 4' preserveAspectRatio='none'%3E%3Cpath d='M1 2.2C40 0.9 80 3.3 120 1.9S200 2.7 239 1.6' fill='none' stroke='%23b4a07c' stroke-width='1.1' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+
   /* Topla senka za listove i novčiće */
   --shadow-warm: rgb(58 42 24 / 28%);
 
-  /* Fontovi: serif za naslove, sans za tekst, mono za koordinate i oznake */
+  /*
+   * Fontovi: sve je serif, kao u udžbeniku istorije. Fraunces sam prilagođava oblik slova
+   * veličini (naslovi izražajni, tekst miran i čitljiv); oznake su mala verzalna slova.
+   */
   --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
-  --font-text: 'IBM Plex Sans', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-text: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --font-label: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
 
   /* Zrno papira, nacrtano SVG šumom, bez slike sa servera */
   --texture-grain: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='220'%20height='220'%3E%3Cfilter%20id='g'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.85'%20numOctaves='3'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20values='0%200%200%200%200.93%20%200%200%200%200%200.89%20%200%200%200%200%200.81%20%200%200%200%20-1.1%201.08'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23g%29'/%3E%3C/svg%3E");
@@ -45,6 +51,8 @@ body {
 body {
   margin: 0;
   font-family: var(--font-text);
+  /* Knjiški brojevi: spuštaju se ispod linije, kao u starim knjigama */
+  font-variant-numeric: oldstyle-nums proportional-nums;
   color: var(--color-ink);
   background: var(--color-limestone);
   -webkit-font-smoothing: antialiased;
@@ -75,7 +83,9 @@ body {
   border: 1.4px solid var(--color-ink) !important;
   border-radius: 14px !important;
   overflow: hidden;
-  box-shadow: 2px 4px 8px var(--shadow-warm) !important;
+  box-shadow:
+    0 1px 1px rgb(40 25 10 / 35%),
+    3px 8px 12px rgb(40 25 10 / 22%) !important;
 }
 
 /* `.leaflet-touch` je Leafletovo jače pravilo za uređaje sa dodirom; bez njega dugme menja veličinu na prelaz miša */
@@ -84,15 +94,16 @@ body {
   width: 38px;
   height: 38px;
   line-height: 36px;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-weight: 400;
   color: var(--color-ink);
-  background: var(--color-paper);
+  background: linear-gradient(160deg, #fffaf0, #eadcc0);
+  box-shadow: inset 1px 1px 0 rgb(255 255 255 / 80%);
   border-radius: 0 !important;
 }
 
 .leaflet-bar a:hover {
-  background: var(--color-parchment);
+  background: linear-gradient(160deg, #f3ead8, #dccba8);
 }
 
 .leaflet-bar a + a {
@@ -100,18 +111,20 @@ body {
 }
 
 .leaflet-control-scale-line {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-family: var(--font-label);
+  font-size: 0.875rem;
   color: var(--color-ink);
   background: rgb(246 239 225 / 88%);
-  border: 1.4px solid var(--color-ink);
-  border-top: 0;
-  border-radius: 0 0 6px 6px;
+  border: 1.2px solid var(--color-ink);
+  border-radius: 999px;
+  padding: 0 0.625rem;
+  line-height: 1.5;
+  box-shadow: 0 2px 6px var(--shadow-warm);
 }
 
 .leaflet-control-attribution {
-  font-family: var(--font-mono);
-  font-size: 0.625rem;
+  font-family: var(--font-label);
+  font-size: 0.8125rem;
   background: rgb(246 239 225 / 88%) !important;
   border-radius: 8px 0 0 0;
 }
