@@ -237,17 +237,6 @@
     }
   },
   {
-    "id": "trg-narodnih-heroja",
-    "name": { "sr": "Trg narodnih heroja", "en": "National Heroes Square" },
-    "categoryId": "istorija",
-    "lat": 44.967981,
-    "lng": 19.604296,
-    "shortDescription": {
-      "sr": "Zaštićena prostorna kulturno-istorijska celina u centru grada.",
-      "en": "A protected cultural-historical area in the town centre."
-    }
-  },
-  {
     "id": "savski-kej-i-plaza",
     "name": { "sr": "Savski kej i gradska plaža", "en": "Sava riverfront and city beach" },
     "categoryId": "priroda",
@@ -289,22 +278,6 @@
       "sr": "Grkokatolička parohija u Sremskoj Mitrovici osnovana je 1886. godine. Crkva pripada Eparhiji Svetog Nikole sa sedištem u Ruskom Krsturu.",
       "en": "The Greek Catholic parish in Sremska Mitrovica was founded in 1886. The church belongs to the Eparchy of St. Nicholas based in Ruski Krstur."
     }
-  },
-  {
-    "id": "grobnica-austrougarskih-vojnika",
-    "name": { "sr": "Grobnica austrougarskih vojnika", "en": "Austro-Hungarian soldiers' grave" },
-    "categoryId": "istorija",
-    "lat": 44.976528,
-    "lng": 19.623861,
-    "shortDescription": {
-      "sr": "Vojna grobnica iz Prvog svetskog rata na katoličkom groblju.",
-      "en": "A First World War military grave in the Catholic cemetery."
-    },
-    "description": {
-      "sr": "Na katoličkom groblju nalazi se spomenik sa zajedničkom grobnicom austrougarskih vojnika koji su umrli od rana u mitrovačkoj vojnoj bolnici. U ovom kraju se u jesen 1914. vodila bitka na Drini, poznata i kao bitka na Legetu.",
-      "en": "The Catholic cemetery holds a memorial and common grave of Austro-Hungarian soldiers who died of their wounds in the local military hospital. The Battle of the Drina, also known as the Battle of Leget, was fought in this area in autumn 1914."
-    },
-    "address": "Kralja Petra Karađorđevića 1, Sremska Mitrovica (katoličko groblje)"
   },
   {
     "id": "spomen-obelezje-legetske-bitke",

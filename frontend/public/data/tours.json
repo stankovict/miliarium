@@ -86,13 +86,12 @@
       "en": "A Walk through the Old Town"
     },
     "description": {
-      "sr": "Grad iz 18. i 19. veka: od Žitnog magacina i Trga narodnih heroja, preko Saborne crkve i Gradskog parka sa galerijom, Srpskim domom i fontanom, do gimnazije, katedrale i Crkve Vaznesenja.",
-      "en": "The town of the 18th and 19th centuries: from the Granary and National Heroes Square, past the Orthodox church and the City Park with its gallery, Serbian House and fountain, to the grammar school, the cathedral and the Church of the Ascension."
+      "sr": "Grad iz 18. i 19. veka: od Žitnog magacina, preko Saborne crkve i Gradskog parka sa galerijom, Srpskim domom i fontanom, do gimnazije, katedrale i Crkve Vaznesenja.",
+      "en": "The town of the 18th and 19th centuries: from the Granary, past the Orthodox church and the City Park with its gallery, Serbian House and fountain, to the grammar school, the cathedral and the Church of the Ascension."
     },
     "mode": "walk",
     "poiIds": [
       "zitni-magacin-na-savi",
-      "trg-narodnih-heroja",
       "crkva-svetog-dimitrija-pravoslavna",
       "galerija-lazar-vozarevic",
       "srpski-dom",
@@ -111,15 +110,11 @@
       "en": "Places of Remembrance"
     },
     "description": {
-      "sr": "Spomen-mesta Prvog i Drugog svetskog rata: Spomen-groblje Bogdana Bogdanovića, grobnica austrougarskih vojnika i spomen-obeležje Legetske bitke iz 1914. Kolima ili biciklom.",
-      "en": "Memorials of the First and Second World Wars: Bogdan Bogdanović's Memorial Cemetery, the grave of Austro-Hungarian soldiers and the memorial to the 1914 Battle of Leget. By car or bike."
+      "sr": "Spomen-mesta Drugog i Prvog svetskog rata: Spomen-groblje Bogdana Bogdanovića i spomen-obeležje Legetske bitke iz 1914. Kolima ili biciklom.",
+      "en": "Memorials of the Second and First World Wars: Bogdan Bogdanović's Memorial Cemetery and the memorial to the 1914 Battle of Leget. By car or bike."
     },
     "mode": "drive",
-    "poiIds": [
-      "spomen-groblje",
-      "grobnica-austrougarskih-vojnika",
-      "spomen-obelezje-legetske-bitke"
-    ],
+    "poiIds": ["spomen-groblje", "spomen-obelezje-legetske-bitke"],
     "durationMin": 20,
     "distanceKm": 11
   }
