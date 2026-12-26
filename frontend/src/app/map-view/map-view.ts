@@ -17,6 +17,8 @@ import { Location } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import * as L from 'leaflet';
 import { catchError, forkJoin, of } from 'rxjs';
+import { FavoritesService } from '../favorites/favorites.service';
+import { laurelBadgeSvg } from '../favorites/laurel';
 import { LanguageService } from '../i18n/language.service';
 import { MessageKey } from '../i18n/messages';
 import { MapKey } from '../map-key/map-key';
@@ -106,6 +108,8 @@ export class MapView implements AfterViewInit, OnDestroy {
   private readonly content = inject(ContentService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
+  /** Omiljena mesta: njihovi novčići dobijaju zlatan venac (FZ-14). */
+  protected readonly favorites = inject(FavoritesService);
   /** Adresa u pregledaču: prati izabrano mesto, da se link može podeliti (FZ-15). */
   private readonly location = inject(Location);
   /** Jezik interfejsa (FZ-10). */
@@ -230,6 +234,11 @@ export class MapView implements AfterViewInit, OnDestroy {
     effect(() => {
       const panelOpen = this.selected() !== undefined || this.toursOpen() || this.nearbyOpen();
       this.mapContainer().nativeElement.classList.toggle('detail-open', panelOpen);
+    });
+    // Kada se promeni spisak omiljenih, novčići sačuvanih mesta dobijaju ili gube venac
+    effect(() => {
+      this.favorites.ids();
+      untracked(() => this.markFavorites());
     });
     // Kada se promeni jezik, prevode se i natpisi koje je nacrtao Leaflet
     effect(() => {
@@ -674,6 +683,7 @@ export class MapView implements AfterViewInit, OnDestroy {
           this.showMarkers(categories, pois);
           this.legend.set(buildLegend(categories, pois));
           this.applyLanguage();
+          this.markFavorites();
           this.openPlaceFromAddress(pois);
           // Posle uvodne animacije natpisi se pri zumu pojavljuju odmah, bez kašnjenja
           setTimeout(() => this.mapContainer().nativeElement.classList.add('labels-settled'), 2000);
@@ -726,7 +736,31 @@ export class MapView implements AfterViewInit, OnDestroy {
       this.clearSelection(false);
     }
     this.markTourStops();
+    this.markFavorites();
     this.updateLabels();
+  }
+
+  /**
+   * Novčićima sačuvanih mesta dodaje zlatan lovorov venac (FZ-14), ostalima ga sklanja.
+   * Kao i redni brojevi tura, poziva se i posle filtera, jer Leaflet ponovo pravi element markera.
+   */
+  private markFavorites(): void {
+    const saved = this.favorites.ids();
+    for (const [poiId, entry] of this.entryByPoiId) {
+      const element = entry.marker.getElement();
+      const coin = element?.querySelector('.coin');
+      if (!element || !coin) {
+        continue;
+      }
+      const isSaved = saved.has(poiId);
+      element.classList.toggle('is-favorite', isSaved);
+      const badge = coin.querySelector('.laurel-badge');
+      if (isSaved && !badge) {
+        coin.insertAdjacentHTML('afterbegin', laurelBadgeSvg());
+      } else if (!isSaved) {
+        badge?.remove();
+      }
+    }
   }
 
   /** Otvara panel za izabrano mesto, ističe njegov marker i stavlja fokus na naslov panela. */

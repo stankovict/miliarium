@@ -114,9 +114,17 @@ button {
   }
 }
 
+.group {
+  margin: 1rem 0 0;
+  font-size: 0.9375rem;
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  color: var(--color-charcoal);
+}
+
 .places {
   padding: 0;
-  margin: 0.75rem 0 0;
+  margin: 0.5rem 0 0;
   list-style: none;
 
   li + li {
