@@ -973,8 +973,8 @@
     "povezani_car": null,
     "adresa": "Masarikova 2A, Sremska Mitrovica",
     "koordinate": {
-      "lat": 44.967688,
-      "lng": 19.604695
+      "lat": 44.968161,
+      "lng": 19.608354
     },
     "koordinate_izvor": "https://luxaurelius.zavodsm.rs/POI/Details/10",
     "koordinate_sigurne": true,
