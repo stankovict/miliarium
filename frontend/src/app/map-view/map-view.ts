@@ -19,6 +19,7 @@ import { PoiDetail } from '../poi-detail/poi-detail';
 import { ContentService } from '../services/content.service';
 import { formatLatLng } from './coords';
 import { createPoiIcon } from './poi-icon';
+import { Box, pickVisibleLabels } from './label-layout';
 
 /** Centar Sremske Mitrovice (WGS84: geografska širina, dužina). */
 const CENTAR_GRADA: L.LatLngTuple = [44.9764, 19.6123];
@@ -26,7 +27,7 @@ const CENTAR_GRADA: L.LatLngTuple = [44.9764, 19.6123];
 /** Zum na kome se vidi ceo centar grada. */
 const POCETNI_ZUM = 14;
 
-/** Ispod ovog zuma natpisi pored markera se kriju, da se ne preklapaju. */
+/** Ispod ovog zuma svi natpisi pored markera se kriju, da mapa ne bude pretrpana. */
 const ZUM_ZA_NATPISE = 14;
 
 /** Od ove širine ekrana (px) legenda je podrazumevano otvorena. */
@@ -74,6 +75,9 @@ export class MapView implements AfterViewInit, OnDestroy {
   /** Sloj sa markerima svih mesta. */
   private readonly markerLayer = L.layerGroup();
 
+  /** Markeri redom iz `pois.json`; redosled je i prioritet natpisa. */
+  private markers: L.Marker[] = [];
+
   /** Centar trenutnog prikaza mape. */
   private readonly center = signal<L.LatLngTuple>(CENTAR_GRADA);
 
@@ -114,11 +118,11 @@ export class MapView implements AfterViewInit, OnDestroy {
     this.markerLayer.addTo(this.map);
 
     this.map.on('move', () => this.updateCenter());
-    this.map.on('zoomend', () => this.updateLabelVisibility());
+    // Natpisi se raspoređuju kada se mapa zaustavi (posle zuma ili pomeranja)
+    this.map.on('moveend', () => this.updateLabels());
     // Klik na praznu mapu zatvara panel
     this.map.on('click', () => this.clearSelection(false));
     this.updateCenter();
-    this.updateLabelVisibility();
 
     this.loadMarkers();
   }
@@ -152,6 +156,9 @@ export class MapView implements AfterViewInit, OnDestroy {
         next: ({ categories, pois }) => {
           this.showMarkers(categories, pois);
           this.legend.set(buildLegend(categories, pois));
+          this.updateLabels();
+          // Posle uvodne animacije natpisi se pri zumu pojavljuju odmah, bez kašnjenja
+          setTimeout(() => this.mapContainer().nativeElement.classList.add('labels-settled'), 2000);
         },
         error: (err) => console.error('Mesta nisu učitana:', err),
       });
@@ -162,6 +169,7 @@ export class MapView implements AfterViewInit, OnDestroy {
     const categoryById = new Map(categories.map((c) => [c.id, c]));
 
     this.markerLayer.clearLayers();
+    this.markers = [];
     pois.forEach((poi, index) => {
       const category = categoryById.get(poi.categoryId);
       const marker = L.marker([poi.lat, poi.lng], {
@@ -172,6 +180,7 @@ export class MapView implements AfterViewInit, OnDestroy {
       });
       marker.on('click', () => this.select({ poi, category, marker }));
       marker.addTo(this.markerLayer);
+      this.markers.push(marker);
     });
   }
 
@@ -180,6 +189,7 @@ export class MapView implements AfterViewInit, OnDestroy {
     this.selected()?.marker.getElement()?.classList.remove('is-selected');
     selection.marker.getElement()?.classList.add('is-selected');
     this.selected.set(selection);
+    this.updateLabels();
     afterNextRender(() => this.detail()?.focusTitle(), { injector: this.injector });
   }
 
@@ -192,6 +202,7 @@ export class MapView implements AfterViewInit, OnDestroy {
     const element = current.marker.getElement();
     element?.classList.remove('is-selected');
     this.selected.set(undefined);
+    this.updateLabels();
     if (returnFocus) {
       element?.focus();
     }
@@ -205,10 +216,40 @@ export class MapView implements AfterViewInit, OnDestroy {
     }
   }
 
-  /** Krije natpise pored markera kada je mapa previše odzumirana. */
-  private updateLabelVisibility(): void {
-    const hidden = (this.map?.getZoom() ?? POCETNI_ZUM) < ZUM_ZA_NATPISE;
-    this.mapContainer().nativeElement.classList.toggle('labels-hidden', hidden);
+  /**
+   * Raspoređuje natpise pored markera:
+   * ispod zuma 14 krije sve, a iznad prikazuje one koji se ne preklapaju
+   * sa drugim natpisima i tuđim teserama. Prednost ima izabrano mesto,
+   * pa ostala redom iz `pois.json`.
+   */
+  private updateLabels(): void {
+    const container = this.mapContainer().nativeElement;
+    const zoomedOut = (this.map?.getZoom() ?? POCETNI_ZUM) < ZUM_ZA_NATPISE;
+    container.classList.toggle('labels-hidden', zoomedOut);
+    if (zoomedOut) {
+      return;
+    }
+
+    const selectedMarker = this.selected()?.marker;
+    const ordered = selectedMarker
+      ? [selectedMarker, ...this.markers.filter((m) => m !== selectedMarker)]
+      : this.markers;
+
+    const elements = ordered
+      .map((m) => m.getElement())
+      .filter((el): el is HTMLElement => el !== undefined);
+
+    // Prvo vrati sve natpise, da bi mogli da se izmere
+    elements.forEach((el) => el.classList.remove('label-collides'));
+
+    const items = elements.map((el) => ({
+      label: measure(el.querySelector('.poi-label')),
+      // Tesera je romb: uglovi njenog pravougaonika su prazni, pa ga malo smanjimo
+      marker: measure(el.querySelector('.tessera'), 6),
+    }));
+    const visible = pickVisibleLabels(items, selectedMarker !== undefined);
+
+    elements.forEach((el, i) => el.classList.toggle('label-collides', !visible[i]));
   }
 }
 
@@ -220,6 +261,17 @@ export function buildLegend(categories: Category[], pois: Poi[]): LegendItem[] {
       count: pois.filter((p) => p.categoryId === category.id).length,
     }))
     .filter((item) => item.count > 0);
+}
+
+/**
+ * Meri element na ekranu, umanjen za `inset` piksela sa svake strane.
+ * Ako element ne postoji, vraća prazan pravougaonik.
+ */
+function measure(el: Element | null, inset = 0): Box {
+  const r = el?.getBoundingClientRect();
+  return r
+    ? { left: r.left + inset, top: r.top + inset, right: r.right - inset, bottom: r.bottom - inset }
+    : { left: 0, top: 0, right: 0, bottom: 0 };
 }
 
 /** Proverava širinu ekrana; u testovima (bez `matchMedia`) smatra da je ekran širok. */
