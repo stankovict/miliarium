@@ -1,0 +1,71 @@
+/**
+ * Tipovi za sadržaj aplikacije (odeljak 6 specifikacije).
+ * Sadržaj se čuva u JSON datotekama u folderu `public/data`.
+ */
+
+/** Tekst na oba jezika aplikacije. */
+export interface LocalizedText {
+  sr: string;
+  en: string;
+}
+
+/** Kategorija mesta, npr. istorija ili priroda (6.1). */
+export interface Category {
+  /** Jedinstvena oznaka, npr. `istorija`. */
+  id: string;
+  name: LocalizedText;
+  /** Naziv ikone markera. */
+  icon: string;
+  /** Boja markera, npr. `#8b5a2b`. */
+  color: string;
+}
+
+/** Fotografija mesta (6.3). */
+export interface PoiImage {
+  /** Putanja do datoteke, npr. `images/carska-palata.jpg`. */
+  src: string;
+  /** Alternativni tekst za pristupačnost. */
+  alt: LocalizedText;
+  author: string;
+  /** Licenca, npr. `CC BY-SA 4.0`. */
+  license: string;
+  /** Godina nastanka, za prikaz „nekad i sad”. */
+  year?: number;
+}
+
+/** Mesto na mapi (POI, 6.2). Polja sa `?` nisu obavezna. */
+export interface Poi {
+  /** Jedinstvena oznaka, npr. `carska-palata`. */
+  id: string;
+  name: LocalizedText;
+  /** Oznaka kategorije iz `categories.json`. */
+  categoryId: string;
+  /** Geografska širina (WGS84). */
+  lat: number;
+  /** Geografska dužina (WGS84). */
+  lng: number;
+  /** Kratak opis za karticu, do 200 znakova. */
+  shortDescription: LocalizedText;
+  description?: LocalizedText;
+  address?: string;
+  openingHours?: LocalizedText;
+  ticket?: LocalizedText;
+  images?: PoiImage[];
+  website?: string;
+}
+
+/** Tematska tura: mesta redom obilaska (6.4). */
+export interface Tour {
+  /** Jedinstvena oznaka, npr. `rimski-sirmijum`. */
+  id: string;
+  name: LocalizedText;
+  description: LocalizedText;
+  /** Oznake mesta redom obilaska, najmanje dva. */
+  poiIds: string[];
+  /** Procenjeno trajanje u minutima. */
+  durationMin: number;
+  /** Dužina rute u kilometrima. */
+  distanceKm: number;
+  /** Linija rute kao GeoJSON LineString; bez nje se crtaju prave linije između tačaka. */
+  route?: GeoJSON.LineString;
+}
