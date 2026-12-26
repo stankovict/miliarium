@@ -30,11 +30,13 @@ describe('Masthead', () => {
     expect(h1.querySelector('.visually-hidden')?.textContent).toBe('Sirmijum');
   });
 
-  it('prikazuje naziv aplikacije Probus', () => {
-    expect(el.querySelector('.masthead__kicker')?.textContent).toContain('Probus');
+  it('prikazuje naziv aplikacije Miliarium i verziju 1.0 „Probus”', () => {
+    const kicker = el.querySelector('.masthead__kicker')?.textContent;
+    expect(kicker).toContain('Miliarium');
+    expect(el.querySelector('.masthead__version')?.textContent).toBe('1.0 · Probus');
   });
 
-  it('prikazuje logo Probus preko ugla, bez opisa za čitač ekrana (samo ukras)', () => {
+  it('prikazuje logo Miliarium preko ugla, bez opisa za čitač ekrana (samo ukras)', () => {
     const logo = el.querySelector('.masthead__seal') as HTMLImageElement;
     expect(logo.getAttribute('src')).toBe('favicon.svg');
     expect(logo.getAttribute('alt')).toBe('');

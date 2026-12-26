@@ -88,6 +88,15 @@
   color: var(--color-terracotta);
 }
 
+// Verzija pored naziva: sitan kurziv, običnim slovima
+.masthead__version {
+  margin-left: 0.25rem;
+  font-style: italic;
+  font-variant-caps: normal;
+  letter-spacing: 0;
+  color: var(--color-charcoal);
+}
+
 .masthead__title {
   margin: 0.375rem 0 0;
   font-family: var(--font-display);
