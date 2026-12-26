@@ -1,17 +1,22 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
+  DestroyRef,
   ElementRef,
+  afterNextRender,
   computed,
+  effect,
   inject,
   input,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { CoinMark } from '../coin-mark/coin-mark';
 import { LaurelIcon } from '../favorites/laurel-icon';
 import { SheetHandle } from '../sheet-handle/sheet-handle';
+import { attachSheetDrag } from '../sheet-handle/sheet-swipe';
 import { LanguageService } from '../i18n/language.service';
 import { MessageKey } from '../i18n/messages';
 import { Category, Poi } from '../models/content';
@@ -72,6 +77,31 @@ export class NearbyPanel {
 
   protected readonly outlines = OUTLINES;
 
+  /** Element lista; na telefonu je to list koji se skroluje. */
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  private readonly destroyRef = inject(DestroyRef);
+
+  constructor() {
+    // Na telefonu list prati prst: nizak se vuče sa bilo kog mesta, visok se spušta nadole
+    afterNextRender(() => {
+      const stop = attachSheetDrag(this.host.nativeElement, {
+        canDrag: () => true,
+        isExpanded: () => this.expanded(),
+        setExpanded: (expanded) => this.expanded.set(expanded),
+      });
+      this.destroyRef.onDestroy(stop);
+    });
+    // Spušten list se ne skroluje, pa se vraća na vrh, da se vide ručica i naslov
+    effect(() => {
+      if (!this.expanded()) {
+        untracked(() => {
+          this.host.nativeElement.scrollTop = 0;
+        });
+      }
+    });
+  }
+
   /** Mesta sa udaljenošću, poređana za prikaz. */
   protected readonly items = computed(() =>
     nearbyList(this.pois(), this.origin(), this.i18n.lang()),
@@ -97,8 +127,11 @@ export class NearbyPanel {
     return formatMeters(meters, this.i18n.lang());
   }
 
-  /** Stavlja fokus na naslov lista, da čitač ekrana pročita gde je korisnik. */
+  /**
+   * Stavlja fokus na naslov lista, da čitač ekrana pročita gde je korisnik.
+   * List se pri tome ne pomera, da na telefonu ručica i naslov ne odu van ekrana.
+   */
   focusTitle(): void {
-    this.title().nativeElement.focus();
+    this.title().nativeElement.focus({ preventScroll: true });
   }
 }

@@ -50,12 +50,12 @@ describe('PoiDetail', () => {
     expect(el.querySelector('.card__lede')?.textContent).toContain('Kratak opis.');
   });
 
-  it('bez fotografije prikazuje skicu kategorije', async () => {
+  it('bez fotografije nema luka, pa karton počinje nazivom', async () => {
     const el = await render(minimalPoi);
     expect(el.querySelector('img')).toBeNull();
-    expect(el.querySelector('.arch__sketch')).not.toBeNull();
-    expect(el.querySelector('.arch__tag')).toBeNull();
-    expect(el.textContent).toContain('Fotografija ovog mesta još nije dodata.');
+    expect(el.querySelector('app-arch-figure')).toBeNull();
+    expect(el.textContent).not.toContain('Fotografija ovog mesta još nije dodata.');
+    expect(el.querySelector('.card__title')).not.toBeNull();
   });
 
   it('ne prikazuje polja koja mesto nema', async () => {
@@ -69,8 +69,13 @@ describe('PoiDetail', () => {
   it('sliku bez polja kind prikazuje kao fotografiju, sa autorom i licencom', async () => {
     const el = await render({ ...minimalPoi, images: [image('a.jpg')] });
     expect(el.querySelector('.arch img')?.getAttribute('src')).toBe('a.jpg');
-    expect(el.querySelector('.arch__tag')?.textContent).toContain('Fotografija');
+    expect(el.querySelector('.arch__tag')).toBeNull();
     expect(el.querySelector('.arch__sketch')).toBeNull();
+    // Luk je ispod naziva i kratkog opisa
+    const order = [...el.querySelectorAll('.card__title, .card__lede, app-arch-figure')].map(
+      (node) => node.tagName.toLowerCase() + (node.className ? '.' + node.className : ''),
+    );
+    expect(order.at(-1)).toBe('app-arch-figure');
     expect(el.querySelector('.arch__credit')?.textContent).toContain('CC BY 4.0');
   });
 
@@ -85,9 +90,9 @@ describe('PoiDetail', () => {
     expect(drawing.querySelector('.card__tag')?.textContent).toContain('Rekonstrukcija');
   });
 
-  it('ilustracija bez fotografije: skica u luku, ilustracija ispod sa oznakom', async () => {
+  it('ilustracija bez fotografije: bez luka, ilustracija sa oznakom', async () => {
     const el = await render({ ...minimalPoi, images: [image('ilu.png', 'ilustracija')] });
-    expect(el.querySelector('.arch__sketch')).not.toBeNull();
+    expect(el.querySelector('app-arch-figure')).toBeNull();
     expect(el.querySelector('.card__drawing .card__tag')?.textContent).toContain('Ilustracija');
   });
 

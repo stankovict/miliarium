@@ -1,19 +1,23 @@
 import {
   Component,
+  DestroyRef,
   ElementRef,
   Injector,
   afterNextRender,
   computed,
+  effect,
   inject,
   input,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { LanguageService } from '../i18n/language.service';
 import { MessageKey } from '../i18n/messages';
 import { Emperor, Poi, Tour, TourMode } from '../models/content';
 import { SheetHandle } from '../sheet-handle/sheet-handle';
+import { attachSheetDrag } from '../sheet-handle/sheet-swipe';
 import { Treasury } from '../treasury/treasury';
 import { TreasurySummary } from '../treasury/treasury-summary';
 import { TreasuryService } from '../treasury/treasury.service';
@@ -109,6 +113,56 @@ export class TourPanel {
   private readonly treasury = inject(TreasuryService);
   private readonly injector = inject(Injector);
 
+  /** Element lista; na telefonu je to list koji se skroluje. */
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  private readonly destroyRef = inject(DestroyRef);
+
+  constructor() {
+    // Na telefonu list prati prst: nizak se vuče sa bilo kog mesta, visok se spušta nadole.
+    // Uska traka obilaska se ne vuče.
+    afterNextRender(() => {
+      const stop = attachSheetDrag(this.host.nativeElement, {
+        canDrag: () => !this.showStrip(),
+        isExpanded: () => this.expanded(),
+        setExpanded: (expanded) => this.expanded.set(expanded),
+      });
+      this.destroyRef.onDestroy(stop);
+    });
+    // Kad se uska traka ponovo raširi u list, list ponovo izlazi odozdo, kao pri otvaranju
+    let wasStrip: boolean | undefined;
+    effect(() => {
+      const strip = this.showStrip();
+      untracked(() => {
+        if (wasStrip === true && !strip) {
+          const host = this.host.nativeElement;
+          host.classList.remove('is-rising');
+          // Čitanje veličine primorava pregledač da primeni uklanjanje, pa animacija kreće ispočetka
+          void host.offsetWidth;
+          host.classList.add('is-rising');
+        }
+        wasStrip = strip;
+      });
+    });
+    // Kad se promeni sadržaj (lista, tura, riznica), list se prikazuje od vrha
+    effect(() => {
+      this.selected();
+      this.treasuryOpen();
+      untracked(() => this.scrollToTop());
+    });
+    // Spušten list se ne skroluje, pa se vraća na vrh, da se vide ručica i naslov
+    effect(() => {
+      if (!this.expanded()) {
+        untracked(() => this.scrollToTop());
+      }
+    });
+  }
+
+  /** Vraća sadržaj lista na vrh. */
+  private scrollToTop(): void {
+    this.host.nativeElement.scrollTop = 0;
+  }
+
   /** Da li je list na telefonu otvoren do kraja (ručica). */
   protected readonly expanded = signal(false);
 
@@ -191,8 +245,11 @@ export class TourPanel {
     () => (this.stopIndex() ?? 0) >= this.stopList().length - 1,
   );
 
-  /** Stavlja fokus na naslov lista, da čitač ekrana pročita gde je korisnik. */
+  /**
+   * Stavlja fokus na naslov lista, da čitač ekrana pročita gde je korisnik.
+   * List se pri tome ne pomera, da na telefonu ručica i naslov ne odu van ekrana.
+   */
   focusTitle(): void {
-    this.title().nativeElement.focus();
+    this.title().nativeElement.focus({ preventScroll: true });
   }
 }

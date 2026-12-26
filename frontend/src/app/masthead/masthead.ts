@@ -1,5 +1,6 @@
 import {
   Component,
+  DestroyRef,
   computed,
   effect,
   inject,
@@ -11,6 +12,9 @@ import {
 import { LanguageService } from '../i18n/language.service';
 import { Poi } from '../models/content';
 import { PlaceSearch } from '../place-search/place-search';
+
+/** Trajanje sklapanja i rasklapanja kartuše u milisekundama (isto kao u styles.scss), sa malom rezervom. */
+const TRAJANJE_SKLAPANJA = 380;
 
 /**
  * Obrisi kartuše, nacrtani kao ručno ucrtan okvir zaobljenih uglova
@@ -79,12 +83,37 @@ export class Masthead {
   /** Da li je kartuša sklopljena na naslov. */
   protected readonly collapsed = computed(() => this.userChoice() ?? this.folded());
 
+  /**
+   * Da li se sadržaj ispod naslova seče na ivici: dok je sklopljen i dok traje sklapanje
+   * ili rasklapanje. Raširena kartuša ne seče, da spisak pretrage može da izađe ispod nje.
+   */
+  protected readonly clipped = signal(false);
+
+  /** Tajmer koji posle animacije ukida sečenje. */
+  private clipTimer?: ReturnType<typeof setTimeout>;
+
   constructor() {
     // Kad se list otvori ili zatvori, kartuša ponovo prati to, a ne raniji klik na strelicu
     effect(() => {
       this.folded();
       untracked(() => this.userChoice.set(undefined));
     });
+    // Za vreme animacije sadržaj se seče; posle nje samo ako je kartuša sklopljena
+    let previous: boolean | undefined;
+    effect(() => {
+      const collapsed = this.collapsed();
+      untracked(() => {
+        clearTimeout(this.clipTimer);
+        if (previous === undefined || previous === collapsed) {
+          this.clipped.set(collapsed);
+        } else {
+          this.clipped.set(true);
+          this.clipTimer = setTimeout(() => this.clipped.set(this.collapsed()), TRAJANJE_SKLAPANJA);
+        }
+        previous = collapsed;
+      });
+    });
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.clipTimer));
   }
 
   /** Dugme sa strelicom: sklapa ili rasklapa kartušu. */

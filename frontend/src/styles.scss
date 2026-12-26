@@ -48,6 +48,11 @@ body {
   height: 100%;
 }
 
+/* Bez plavog oreola pri dodiru dugmadi na telefonu; fokus tastature ima svoj obeleženi izgled */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
   margin: 0;
   font-family: var(--font-text);
@@ -209,7 +214,7 @@ body {
 .poi-label {
   position: absolute;
   top: 50%;
-  left: 46px;
+  left: 38px;
   transform: translateY(-50%);
   font-family: var(--font-display);
   font-size: 1rem;
@@ -270,7 +275,11 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .poi-marker .coin,
   .poi-label,
-  app-poi-detail {
+  body app-poi-detail[role='dialog'],
+  body app-tour-panel[role='dialog'],
+  body app-nearby-panel[role='dialog'],
+  app-masthead .masthead__more,
+  .masthead__collapse svg {
     animation: none;
     transition: none;
   }
@@ -512,17 +521,44 @@ app-poi-detail .card__dismiss {
     border-radius: 999px;
   }
 
-  app-poi-detail,
-  app-tour-panel,
-  app-nearby-panel {
-    transition: max-height 260ms ease;
+  /*
+   * List je uvek visok do 82dvh (iznad ostaje sklopljena kartuša), a nizak list je samo
+   * pomeren nadole tako da se vidi gornjih 42dvh. Pomera se preko `transform`, pa je
+   * pokret gladak: telefon ne mora da preračunava sadržaj u svakom kadru.
+   * Dok ga prst vuče (`is-dragging`), list prati prst bez animacije; vidi sheet-swipe.ts.
+   */
+  body app-poi-detail[role='dialog'],
+  body app-tour-panel[role='dialog'],
+  body app-nearby-panel[role='dialog'] {
+    max-height: 82dvh;
+    transform: translateY(max(0px, calc(100% - 42dvh)));
+    transition: transform 340ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: sheet-rise 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    will-change: transform;
   }
 
-  /* Otvoren do kraja: skoro ceo ekran, sklopljena kartuša ostaje vidljiva iznad */
-  body app-poi-detail.is-expanded,
-  body app-tour-panel.is-expanded,
-  body app-nearby-panel.is-expanded {
-    max-height: 82dvh;
+  body app-poi-detail.is-expanded[role='dialog'],
+  body app-tour-panel.is-expanded[role='dialog'],
+  body app-nearby-panel.is-expanded[role='dialog'] {
+    transform: translateY(0);
+  }
+
+  body app-poi-detail.is-dragging[role='dialog'],
+  body app-tour-panel.is-dragging[role='dialog'],
+  body app-nearby-panel.is-dragging[role='dialog'] {
+    transition: none;
+  }
+
+  /* Dok prst vuče list, bleđenje donje ivice se ne vidi (inače bi ostalo usred teksta) */
+  body app-poi-detail.is-dragging[role='dialog']::after,
+  body app-tour-panel.is-dragging[role='dialog']::after,
+  body app-nearby-panel.is-dragging[role='dialog']::after {
+    opacity: 0;
+  }
+
+  /* Uska traka se ponovo raširila u list: list opet izlazi odozdo */
+  body app-tour-panel.is-rising[role='dialog'] {
+    animation: sheet-rise-again 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   /* Dok je otvoren list, ključ karte se sklanja, da ne viri iza njega */
@@ -703,14 +739,91 @@ app-poi-detail .card__dismiss {
   }
 
   app-poi-detail app-arch-figure {
-    max-width: 12rem;
-    margin-inline: auto;
+    max-width: 15rem;
+    margin: 1rem auto 0;
   }
 
   app-tour-panel .title,
   app-nearby-panel .title {
     font-size: 1.75rem;
   }
+
+  /*
+   * Nizak list (karton, ture, „U blizini”) se ne skroluje: uvek se vide ručica, zaglavlje i naslov.
+   * Prevlačenje nagore ili dodir ručice otvara ceo list, koji se onda skroluje.
+   */
+  app-poi-detail:not(.is-expanded),
+  app-tour-panel:not(.is-expanded):not(.is-strip),
+  app-nearby-panel:not(.is-expanded) {
+    overflow-y: hidden;
+  }
+
+  /* Donja ivica vidljivog dela niskog lista blago bledi u boju papira, kao znak da ispod ima još */
+  app-poi-detail:not(.is-expanded)::after,
+  app-tour-panel:not(.is-expanded):not(.is-strip)::after,
+  app-nearby-panel:not(.is-expanded)::after {
+    position: absolute;
+    top: min(calc(42dvh - 2.75rem), calc(100% - 2.75rem));
+    right: 0;
+    left: 0;
+    height: 2.75rem;
+    pointer-events: none;
+    content: '';
+    background: linear-gradient(to bottom, rgb(239 226 200 / 0%), #efe2c8 85%);
+  }
+}
+
+/* Potpis ispod fotografije u kartonu: centriran, sitniji, a ako je dug prelazi u drugi red */
+app-poi-detail .arch__credit {
+  margin-inline: 0;
+  font-size: 0.75rem;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Pregled ture: trajanje, dužina, broj stanica i „Kreni” u jednom redu, odmah ispod naslova */
+app-tour-panel .go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem 0.75rem;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+app-tour-panel .go .tags,
+app-tour-panel .go .start {
+  margin: 0;
+}
+
+/*
+ * Sklapanje kartuše: deo ispod naslova glatko klizi (red mreže ide od pune visine do nule),
+ * a sadržaj blago bledi. Okvir kartuše se razvlači zajedno sa njim.
+ */
+app-masthead .masthead__more {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 340ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 220ms ease-out 60ms;
+}
+
+/* Pri sklapanju sadržaj bledi zajedno sa visinom, da ne ostane prazan okvir */
+app-masthead .masthead__more.is-collapsed {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 340ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+app-masthead .masthead__more-inner {
+  min-height: 0;
+}
+
+/* Dok je sklopljena i dok se sklapa, sadržaj se seče na ivici; raširena ne seče, zbog pretrage */
+app-masthead .masthead__more.is-clipped .masthead__more-inner {
+  overflow: hidden;
 }
 
 /* Dugme za sklapanje kartuše: mali krug sa strelicom; kad je sklopljena, strelica gleda nadole */
@@ -734,10 +847,24 @@ app-poi-detail .card__dismiss {
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
-    transition: transform 200ms ease-out;
+    transition: transform 340ms cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   &.is-collapsed svg {
     transform: rotate(180deg);
+  }
+}
+
+/* List na telefonu izlazi odozdo do svog niskog položaja */
+@keyframes sheet-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* Ista animacija pod drugim imenom, da bi mogla ponovo da krene na istom listu */
+@keyframes sheet-rise-again {
+  from {
+    transform: translateY(100%);
   }
 }
