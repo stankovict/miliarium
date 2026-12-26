@@ -34,6 +34,12 @@ describe('Masthead', () => {
     expect(el.querySelector('.masthead__kicker')?.textContent).toContain('Probus');
   });
 
+  it('prikazuje logo Probus preko ugla, bez opisa za čitač ekrana (samo ukras)', () => {
+    const logo = el.querySelector('.masthead__seal') as HTMLImageElement;
+    expect(logo.getAttribute('src')).toBe('favicon.svg');
+    expect(logo.getAttribute('alt')).toBe('');
+  });
+
   it('prikazuje koordinate centra prikaza', () => {
     expect(el.querySelector('.masthead__coords-value')?.textContent).toContain('SGŠ');
   });
