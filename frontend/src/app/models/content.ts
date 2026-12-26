@@ -62,12 +62,17 @@ export interface Poi {
   website?: string;
 }
 
+/** Način obilaska ture: pešice (šetnja po gradu) ili vožnjom (FZ-07). */
+export type TourMode = 'walk' | 'drive';
+
 /** Tematska tura: mesta redom obilaska (6.4). */
 export interface Tour {
   /** Jedinstvena oznaka, npr. `rimski-sirmijum`. */
   id: string;
   name: LocalizedText;
   description: LocalizedText;
+  /** Pešice ili vožnjom. */
+  mode: TourMode;
   /** Oznake mesta redom obilaska, najmanje dva. */
   poiIds: string[];
   /** Procenjeno trajanje u minutima. */

@@ -94,6 +94,37 @@
   color: var(--color-charcoal);
 }
 
+// Dugme „Ture”: zaobljena pločica kao dugmad na mapi; dok je list otvoren, tamna
+.masthead__tours {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.375rem 1rem 0.375rem 0.75rem;
+  margin-top: 0.75rem;
+  font: 500 1rem var(--font-text);
+  color: var(--color-ink);
+  background: linear-gradient(160deg, #fffaf0, #eadcc0);
+  border: 1.2px solid var(--color-ink);
+  border-radius: 999px;
+  box-shadow: 0 2px 5px var(--shadow-warm);
+  cursor: pointer;
+
+  svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+
+  &:hover,
+  &.is-open {
+    color: var(--color-paper);
+    background: var(--color-ink);
+  }
+}
+
 // Logo (novčić sa P) utisnut preko gornjeg desnog ugla kartuše, kao žig
 .masthead__seal {
   position: absolute;

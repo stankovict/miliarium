@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
-import { Category, Poi } from '../models/content';
+import { Category, Poi, Tour } from '../models/content';
 import { ContentService } from '../services/content.service';
 import { MapView, buildLegend } from './map-view';
 
@@ -32,13 +32,29 @@ describe('MapView', () => {
     },
   ];
 
+  const tours: Tour[] = [
+    {
+      id: 'probna',
+      name: { sr: 'Probna tura', en: 'Test tour' },
+      description: { sr: 'Opis ture', en: 'Tour description' },
+      mode: 'walk',
+      poiIds: ['drugo', 'prvo'],
+      durationMin: 30,
+      distanceKm: 1.5,
+    },
+  ];
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [MapView],
       providers: [
         {
           provide: ContentService,
-          useValue: { getCategories: () => of(categories), getPois: () => of(pois) },
+          useValue: {
+            getCategories: () => of(categories),
+            getPois: () => of(pois),
+            getTours: () => of(tours),
+          },
         },
       ],
     }).compileComponents();
@@ -151,6 +167,75 @@ describe('MapView', () => {
     expect(title.textContent).toContain('Prvo mesto');
   });
 
+  describe('ture (FZ-07, FZ-08)', () => {
+    const toursButton = () =>
+      fixture.nativeElement.querySelector('.masthead__tours') as HTMLButtonElement;
+
+    async function render(): Promise<void> {
+      fixture.detectChanges();
+      await fixture.whenStable();
+    }
+
+    async function openFirstTour(): Promise<void> {
+      toursButton().click();
+      await render();
+      (fixture.nativeElement.querySelector('app-tour-panel .tour') as HTMLButtonElement).click();
+      await render();
+    }
+
+    it('dugme „Ture” otvara listu tura', async () => {
+      toursButton().click();
+      await render();
+
+      const panel = fixture.nativeElement.querySelector('app-tour-panel') as HTMLElement;
+      expect(panel.textContent).toContain('Probna tura');
+      expect(toursButton().getAttribute('aria-expanded')).toBe('true');
+    });
+
+    it('izabrana tura dobija liniju i redne brojeve stanica redom obilaska', async () => {
+      await openFirstTour();
+
+      const badges = [...fixture.nativeElement.querySelectorAll('.poi-marker')].map(
+        (m: Element) => m.querySelector('.stop-badge')?.textContent,
+      );
+      // „drugo” je prva stanica, „prvo” druga
+      expect(badges).toEqual(['2', '1']);
+      expect(fixture.nativeElement.querySelector('.leaflet-overlay-pane path')).toBeTruthy();
+      expect(
+        (fixture.nativeElement.querySelector('.map') as HTMLElement).classList.contains(
+          'tour-active',
+        ),
+      ).toBe(true);
+    });
+
+    it('„sve ture” sklanja turu sa mape i vraća listu', async () => {
+      await openFirstTour();
+      (fixture.nativeElement.querySelector('app-tour-panel .link') as HTMLButtonElement).click();
+      await render();
+
+      expect(fixture.nativeElement.querySelector('.stop-badge')).toBeNull();
+      expect(fixture.nativeElement.querySelector('app-tour-panel .tour')).toBeTruthy();
+    });
+
+    it('zatvaranje lista sklanja turu sa mape', async () => {
+      await openFirstTour();
+      (fixture.nativeElement.querySelector('app-tour-panel .pill') as HTMLButtonElement).click();
+      await render();
+
+      expect(fixture.nativeElement.querySelector('app-tour-panel')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.stop-badge')).toBeNull();
+    });
+
+    it('klik na stanicu otvara njen karton, a tura ostaje na mapi', async () => {
+      await openFirstTour();
+      (fixture.nativeElement.querySelector('app-tour-panel .stop') as HTMLButtonElement).click();
+      await render();
+
+      const title = fixture.nativeElement.querySelector('.card__title') as HTMLElement;
+      expect(title.textContent).toContain('Drugo mesto');
+      expect(fixture.nativeElement.querySelectorAll('.stop-badge').length).toBe(2);
+    });
+  });
   describe('lokacija korisnika (FZ-06)', () => {
     let success: PositionCallback | undefined;
     let failure: PositionErrorCallback | undefined | null;

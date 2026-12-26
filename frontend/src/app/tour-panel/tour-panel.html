@@ -1,0 +1,89 @@
+<article class="sheet">
+  <!-- Isti ručno ucrtan list i oker list ispod kao kod kartona; samo izgled -->
+  <svg class="sheet__frame" viewBox="0 0 400 600" preserveAspectRatio="none" aria-hidden="true">
+    <path class="sheet__back" [attr.d]="outlines.back" vector-effect="non-scaling-stroke" />
+    <path class="sheet__paper" [attr.d]="outlines.sheet" vector-effect="non-scaling-stroke" />
+    <path class="sheet__rule" [attr.d]="outlines.rule" vector-effect="non-scaling-stroke" />
+  </svg>
+
+  <!-- Ikonice načina obilaska, definisane jednom: stopala za pešice, rimski točak za vožnju -->
+  <svg class="defs" aria-hidden="true">
+    <symbol id="tour-walk" viewBox="0 0 24 24">
+      <path
+        d="M9 3.5c1.6 0 2.4 1.6 2.2 3.6-.2 2.2-1 3.9-2.6 3.9S6.4 9.2 6.6 7c.2-2 .9-3.5 2.4-3.5zM8.3 13.4c1.2 0 1.8 1 1.6 2.3l-.5 2.5c-.2 1.1-1 1.6-1.8 1.4-.9-.2-1.3-1-1.1-2.1l.4-2.3c.2-1.1.6-1.8 1.4-1.8zM15.5 7c1.5 0 2.2 1.4 2 3.3-.2 2-1 3.5-2.4 3.5s-2-1.6-1.8-3.6c.2-1.8.8-3.2 2.2-3.2zM15.6 16.5c1.1 0 1.6.9 1.5 2l-.4 2c-.2 1-.9 1.4-1.7 1.3-.8-.2-1.2-.9-1-1.9l.3-2c.2-.9.6-1.4 1.3-1.4z"
+      />
+    </symbol>
+    <symbol id="tour-drive" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="12" r="2" />
+      <path
+        d="M12 3.5v6.5M12 14v6.5M3.5 12H10M14 12h6.5M6 6l4.6 4.6M13.4 13.4 18 18M18 6l-4.6 4.6M10.6 13.4 6 18"
+      />
+    </symbol>
+  </svg>
+
+  @if (selected(); as tour) {
+    <header class="head">
+      <p class="kicker">
+        <svg class="icon"><use [attr.href]="'#tour-' + tour.mode" /></svg>
+        {{ tour.mode === 'walk' ? 'Pešačka tura' : 'Tura za vožnju' }}
+      </p>
+      <button type="button" class="pill" (click)="closed.emit()">zatvori</button>
+    </header>
+
+    <h2 #title id="tour-panel-title" class="title" tabindex="-1">{{ tour.name.sr }}</h2>
+    <svg class="brush" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M2 6C75 1 165 9 298 4L296 8C165 13 75 6 4 10Z" />
+    </svg>
+
+    <p class="lede">{{ tour.description.sr }}</p>
+    <ul class="tags">
+      <li>{{ duration(tour.durationMin) }}</li>
+      <li>{{ distance(tour.distanceKm) }}</li>
+      <li>{{ stops(tour.poiIds.length) }}</li>
+    </ul>
+
+    <ol class="stops">
+      @for (poi of stopList(); track poi.id; let i = $index) {
+        <li>
+          <button type="button" class="stop" (click)="stopPicked.emit(poi)">
+            <span class="num" aria-hidden="true">{{ i + 1 }}</span>
+            {{ poi.name.sr }}
+          </button>
+        </li>
+      }
+    </ol>
+
+    <button type="button" class="link" (click)="back.emit()">← sve ture</button>
+  } @else {
+    <header class="head">
+      <p class="kicker">Ture</p>
+      <button type="button" class="pill" (click)="closed.emit()">zatvori</button>
+    </header>
+
+    <h2 #title id="tour-panel-title" class="title" tabindex="-1">Izaberi turu</h2>
+    <svg class="brush" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M2 6C75 1 165 9 298 4L296 8C165 13 75 6 4 10Z" />
+    </svg>
+
+    @for (group of groups(); track group.mode) {
+      <h3 class="group">
+        <svg class="icon"><use [attr.href]="'#tour-' + group.mode" /></svg>
+        {{ group.label }}
+      </h3>
+      <ul class="tours">
+        @for (tour of group.tours; track tour.id) {
+          <li>
+            <button type="button" class="tour" (click)="selectTour.emit(tour)">
+              <span class="coin" aria-hidden="true">{{ roman(tour.poiIds.length) }}</span>
+              <span class="tour__name">{{ tour.name.sr }}</span>
+              <span class="tour__meta">{{ meta(tour) }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    } @empty {
+      <p class="lede">Ture još nisu dodate.</p>
+    }
+  }
+</article>

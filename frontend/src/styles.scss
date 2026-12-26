@@ -287,6 +287,34 @@ body {
   }
 }
 
+/* ---------- Izabrana tura (FZ-08) ---------- */
+
+/* Mesta van ture izblede, da se tura jasno vidi */
+.tour-active .poi-marker:not(.in-tour) {
+  opacity: 0.35;
+  filter: grayscale(0.7);
+}
+
+/* Zlatna značka sa rednim brojem stanice, na ivici novčića */
+.in-tour .coin {
+  position: relative;
+}
+
+.stop-badge {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  font: 700 0.8125rem / 1 var(--font-display);
+  color: var(--color-ink);
+  background: radial-gradient(circle at 35% 30%, #f0c46a, #c48a26 75%);
+  border: 1.5px solid var(--color-ink);
+  border-radius: 50%;
+}
+
 /* ---------- Lokacija korisnika (FZ-06) ---------- */
 
 /* Dugme „Moja lokacija": isti izgled kao zum, a kad je uključeno, ikonica je plava */

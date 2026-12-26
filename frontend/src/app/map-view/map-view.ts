@@ -7,22 +7,25 @@ import {
   OnDestroy,
   afterNextRender,
   computed,
+  effect,
   inject,
   signal,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import * as L from 'leaflet';
-import { forkJoin } from 'rxjs';
+import { catchError, forkJoin, of } from 'rxjs';
 import { MapKey } from '../map-key/map-key';
 import { MaterialDefs } from '../material-defs/material-defs';
 import { Masthead } from '../masthead/masthead';
-import { Category, Poi } from '../models/content';
+import { Category, Poi, Tour } from '../models/content';
 import { PoiDetail } from '../poi-detail/poi-detail';
 import { ContentService } from '../services/content.service';
+import { TourPanel } from '../tour-panel/tour-panel';
 import { formatLatLng } from './coords';
 import { HISTORICAL_LABELS, createHistoricalLabel } from './historical-labels';
 import { createPoiIcon } from './poi-icon';
+import { createRouteLayer, routePoints, setStopBadge } from './tour-route';
 import { Box, pickVisibleLabels } from './label-layout';
 import {
   ROK_ZA_LOKACIJU,
@@ -58,6 +61,9 @@ interface Selection {
   marker: L.Marker;
 }
 
+/** Deo visine ekrana koji na telefonu pokriva list sa turom (isto kao 50dvh u stilu lista). */
+const VISINA_LISTA_TURE = 0.5;
+
 /** Deo visine ekrana koji na telefonu pokriva karton (isto kao 68dvh u stilu kartona). */
 const VISINA_KARTONA = 0.68;
 
@@ -75,9 +81,11 @@ export interface LegendItem {
  * Klik na kategoriju u ključu karte sakriva ili prikazuje njena mesta (FZ-04).
  * Pretraga u zaglavlju pronalazi mesto po nazivu i otvara ga (FZ-05).
  * Dugme „Moja lokacija" prikazuje gde je korisnik, uz njegovu dozvolu (FZ-06).
+ * Dugme „Ture" otvara listu tura (FZ-07); izabrana tura se crta kao linija sa
+ * numerisanim stanicama, a ostala mesta izblede (FZ-08).
  */
 @Component({
-  imports: [MapKey, Masthead, MaterialDefs, PoiDetail],
+  imports: [MapKey, Masthead, MaterialDefs, PoiDetail, TourPanel],
   selector: 'app-map-view',
   styleUrl: './map-view.scss',
   templateUrl: './map-view.html',
@@ -92,6 +100,9 @@ export class MapView implements AfterViewInit, OnDestroy {
 
   /** Panel sa detaljima; postoji samo dok je neko mesto izabrano. */
   private readonly detail = viewChild(PoiDetail);
+
+  /** List sa turama; postoji samo dok je otvoren. */
+  private readonly tourPanel = viewChild(TourPanel);
 
   /** Leaflet mapa; postoji tek kada se šablon prikaže. */
   private map?: L.Map;
@@ -132,6 +143,18 @@ export class MapView implements AfterViewInit, OnDestroy {
   /** Trenutno izabrano mesto; `undefined` kada je panel zatvoren. */
   protected readonly selected = signal<Selection | undefined>(undefined);
 
+  /** Sve ture iz `tours.json`. */
+  protected readonly tours = signal<readonly Tour[]>([]);
+
+  /** Da li je list sa turama otvoren. */
+  protected readonly toursOpen = signal(false);
+
+  /** Tura prikazana na mapi; `undefined` kada nijedna nije izabrana. */
+  protected readonly activeTour = signal<Tour | undefined>(undefined);
+
+  /** Linija izabrane ture na mapi. */
+  private routeLayer?: L.LayerGroup;
+
   /** Poruka kada lokacija nije dostupna (NFZ-06); `undefined` kada nema poruke. */
   protected readonly locationMessage = signal<string | undefined>(undefined);
 
@@ -147,6 +170,14 @@ export class MapView implements AfterViewInit, OnDestroy {
 
   /** Tajmer koji sklanja poruku o lokaciji. */
   private messageTimer?: ReturnType<typeof setTimeout>;
+
+  constructor() {
+    // Dok je otvoren karton ili list sa turama, kontrole na desnoj strani se pomeraju levo od njega
+    effect(() => {
+      const panelOpen = this.selected() !== undefined || this.toursOpen();
+      this.mapContainer().nativeElement.classList.toggle('detail-open', panelOpen);
+    });
+  }
 
   /** Pravi mapu kada je div iz šablona spreman, pa učitava mesta. */
   ngAfterViewInit(): void {
@@ -219,6 +250,99 @@ export class MapView implements AfterViewInit, OnDestroy {
       },
       { enableHighAccuracy: true, timeout: ROK_ZA_LOKACIJU, maximumAge: 10000 },
     );
+  }
+
+  /** Otvara ili zatvara list sa turama (FZ-07); zatvaranje sklanja i turu sa mape. */
+  protected toggleTours(): void {
+    if (this.toursOpen()) {
+      this.closeTours();
+      return;
+    }
+    this.clearSelection(false);
+    this.toursOpen.set(true);
+    this.focusTourPanel();
+  }
+
+  /** Zatvara list sa turama i sklanja izabranu turu sa mape. */
+  protected closeTours(): void {
+    this.clearTour();
+    this.toursOpen.set(false);
+  }
+
+  /**
+   * Prikazuje turu na mapi (FZ-08): linija između stanica, redni brojevi na novčićima,
+   * ostala mesta izblede, a mapa se pomeri tako da se vidi cela tura.
+   */
+  protected selectTour(tour: Tour): void {
+    if (!this.map) {
+      return;
+    }
+    this.clearTour();
+    this.activeTour.set(tour);
+
+    // Stanice moraju da se vide, i kada je njihova kategorija bila isključena
+    const hidden = new Set(this.hiddenCategories());
+    const stopCategories = this.pois()
+      .filter((p) => tour.poiIds.includes(p.id))
+      .map((p) => p.categoryId);
+    if (stopCategories.some((id) => hidden.delete(id))) {
+      this.hiddenCategories.set(hidden);
+      this.applyFilter();
+    }
+
+    const points = routePoints(tour, this.pois());
+    this.routeLayer = createRouteLayer(points).addTo(this.map);
+    this.mapContainer().nativeElement.classList.add('tour-active');
+    this.markTourStops();
+
+    if (points.length > 0) {
+      const size = this.map.getSize();
+      const narrow = isNarrowScreen();
+      // Na telefonu je gore kartuša, a dole list sa turom: tura se smešta između njih
+      const mastheadBottom =
+        this.mapContainer()
+          .nativeElement.parentElement?.querySelector('app-masthead')
+          ?.getBoundingClientRect().bottom ?? 0;
+      this.map.fitBounds(L.latLngBounds(points), {
+        maxZoom: 17,
+        paddingTopLeft: [40, narrow ? mastheadBottom + 24 : 40],
+        // Na širokom ekranu je list desno, pa se tura smešta levo od njega
+        paddingBottomRight: narrow ? [40, size.y * VISINA_LISTA_TURE + 24] : [470, 40],
+      });
+    }
+    this.focusTourPanel();
+  }
+
+  /** Vraća listu svih tura i sklanja izabranu turu sa mape. */
+  protected backToTours(): void {
+    this.clearTour();
+    this.focusTourPanel();
+  }
+
+  /** Sklanja liniju ture, redne brojeve i bleđenje ostalih mesta. */
+  private clearTour(): void {
+    this.routeLayer?.remove();
+    this.routeLayer = undefined;
+    this.activeTour.set(undefined);
+    this.mapContainer().nativeElement.classList.remove('tour-active');
+    this.markTourStops();
+  }
+
+  /**
+   * Stanicama izabrane ture daje značku sa rednim brojem, ostalim markerima je sklanja.
+   * Poziva se i posle filtera, jer Leaflet ponovo pravi element markera kada se vrati na mapu.
+   */
+  private markTourStops(): void {
+    const order = this.activeTour()?.poiIds ?? [];
+    for (const [poiId, entry] of this.entryByPoiId) {
+      const index = order.indexOf(poiId);
+      setStopBadge(entry.marker.getElement(), index >= 0 ? index + 1 : undefined);
+    }
+  }
+
+  /** Posle prikaza stavlja fokus na naslov lista sa turama. */
+  private focusTourPanel(): void {
+    afterNextRender(() => this.tourPanel()?.focusTitle(), { injector: this.injector });
   }
 
   /** Zatvara poruku o lokaciji. */
@@ -334,11 +458,14 @@ export class MapView implements AfterViewInit, OnDestroy {
     forkJoin({
       categories: this.content.getCategories(),
       pois: this.content.getPois(),
+      // Bez tura mapa i dalje radi, samo se dugme „Ture" ne prikazuje
+      tours: this.content.getTours().pipe(catchError(() => of([] as Tour[]))),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: ({ categories, pois }) => {
+        next: ({ categories, pois, tours }) => {
           this.pois.set(pois);
+          this.tours.set(tours);
           this.showMarkers(categories, pois);
           this.legend.set(buildLegend(categories, pois));
           this.updateLabels();
@@ -392,6 +519,7 @@ export class MapView implements AfterViewInit, OnDestroy {
     if (current && !this.markerLayer.hasLayer(current.marker)) {
       this.clearSelection(false);
     }
+    this.markTourStops();
     this.updateLabels();
   }
 
@@ -399,7 +527,6 @@ export class MapView implements AfterViewInit, OnDestroy {
   private select(selection: Selection): void {
     this.selected()?.marker.getElement()?.classList.remove('is-selected');
     selection.marker.getElement()?.classList.add('is-selected');
-    this.mapContainer().nativeElement.classList.add('detail-open');
     this.selected.set(selection);
     this.keepVisibleAboveSheet(selection.poi);
     this.updateLabels();
@@ -414,7 +541,6 @@ export class MapView implements AfterViewInit, OnDestroy {
     }
     const element = current.marker.getElement();
     element?.classList.remove('is-selected');
-    this.mapContainer().nativeElement.classList.remove('detail-open');
     this.selected.set(undefined);
     this.updateLabels();
     if (returnFocus) {
