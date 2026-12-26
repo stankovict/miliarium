@@ -55,4 +55,13 @@ describe('searchPois', () => {
   it('vraća prazan niz kada nema poklapanja', () => {
     expect(ids('beograd')).toEqual([]);
   });
+
+  it('na engleskom traži u engleskom nazivu', () => {
+    const palace = {
+      id: 'p',
+      name: { sr: 'Carska palata', en: 'Imperial Palace' },
+    } as Poi;
+    expect(searchPois([palace], 'imperial', 'en')).toEqual([palace]);
+    expect(searchPois([palace], 'imperial', 'sr')).toEqual([]);
+  });
 });

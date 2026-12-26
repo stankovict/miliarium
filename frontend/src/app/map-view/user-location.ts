@@ -1,4 +1,5 @@
 import * as L from 'leaflet';
+import { MessageKey } from '../i18n/messages';
 
 /** Koliko dugo (ms) se čeka na lokaciju pre nego što se prijavi greška. */
 export const ROK_ZA_LOKACIJU = 15000;
@@ -9,20 +10,20 @@ const NEDOSTUPNO = 2;
 const ISTEKLO_VREME = 3;
 
 /**
- * Poruka za korisnika kada lokacija nije dostupna (NFZ-06).
+ * Poruka za korisnika kada lokacija nije dostupna (NFZ-06), kao ključ teksta u `messages.ts`.
  * `code` je šifra iz `GeolocationPositionError`; `undefined` znači da pregledač
  * uopšte ne podržava lokaciju.
  */
-export function locationErrorMessage(code: number | undefined): string {
+export function locationErrorMessage(code: number | undefined): MessageKey {
   switch (code) {
     case ODBIJENO:
-      return 'Pristup lokaciji je odbijen. Možeš ga dozvoliti u podešavanjima pregledača.';
+      return 'locDenied';
     case NEDOSTUPNO:
-      return 'Lokacija trenutno nije dostupna. Proveri da li je uključen GPS.';
+      return 'locUnavailable';
     case ISTEKLO_VREME:
-      return 'Lokacija se nije učitala na vreme. Pokušaj ponovo.';
+      return 'locTimeout';
     default:
-      return 'Ovaj pregledač ne podržava prikaz lokacije.';
+      return 'locUnsupported';
   }
 }
 
@@ -82,8 +83,6 @@ export function createLocateControl(
     button.href = '#';
     button.setAttribute('role', 'button');
     button.setAttribute('aria-pressed', 'false');
-    button.title = 'Moja lokacija';
-    button.setAttribute('aria-label', 'Prikaži moju lokaciju');
     button.innerHTML = IKONICA;
     // Klik na dugme ne sme da stigne do mape (inače bi zatvorio karton)
     L.DomEvent.disableClickPropagation(bar);
@@ -101,4 +100,16 @@ export function createLocateControl(
 export function setLocateActive(button: HTMLElement | undefined, active: boolean): void {
   button?.classList.toggle('is-active', active);
   button?.setAttribute('aria-pressed', String(active));
+}
+
+/** Upisuje natpise dugmeta „Moja lokacija” na jeziku interfejsa (FZ-10). */
+export function setLocateLabels(
+  button: HTMLElement | undefined,
+  title: string,
+  label: string,
+): void {
+  if (button) {
+    button.title = title;
+    button.setAttribute('aria-label', label);
+  }
 }

@@ -75,6 +75,7 @@
           "defaultConfiguration": "development"
         },
         "test": {
+          "options": { "setupFiles": ["src/test-setup.ts"] },
           "builder": "@angular/build:unit-test"
         }
       }

@@ -1,4 +1,5 @@
-import { Component, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
+import { LanguageService } from '../i18n/language.service';
 import { PoiImage } from '../models/content';
 
 /** Ručno ucrtan obris luka (polje 340 × 255, razvlači se na veličinu luka). */
@@ -16,6 +17,9 @@ const ARCH =
   templateUrl: './arch-figure.html',
 })
 export class ArchFigure {
+  /** Jezik interfejsa (FZ-10). */
+  protected readonly i18n = inject(LanguageService);
+
   /** Fotografija mesta; bez nje se prikazuje skica. */
   readonly photo = input<PoiImage | undefined>();
 

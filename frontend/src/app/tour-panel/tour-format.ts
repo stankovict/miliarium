@@ -1,10 +1,15 @@
+import { Lang } from '../i18n/messages';
 import { Tour } from '../models/content';
 
 /**
  * Reč „stanica" u pravom obliku uz broj:
  * 1 stanica, 2–4 stanice, 5 i više stanica (ali 11–14 stanica, a 21 stanica).
+ * Na engleskom: 1 stop, 2 stops.
  */
-export function stopsLabel(count: number): string {
+export function stopsLabel(count: number, lang: Lang = 'sr'): string {
+  if (lang === 'en') {
+    return count === 1 ? '1 stop' : `${count} stops`;
+  }
   const lastTwo = count % 100;
   const last = count % 10;
   if (last === 1 && lastTwo !== 11) {
@@ -26,17 +31,17 @@ export function formatDuration(minutes: number): string {
   return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
 }
 
-/** Dužina u kilometrima sa decimalnim zarezom, kako se piše na srpskom: „0,4 km". */
-export function formatDistance(km: number): string {
-  return `${String(km).replace('.', ',')} km`;
+/** Dužina u kilometrima: na srpskom sa decimalnim zarezom („0,4 km”), na engleskom sa tačkom. */
+export function formatDistance(km: number, lang: Lang = 'sr'): string {
+  return lang === 'en' ? `${km} km` : `${String(km).replace('.', ',')} km`;
 }
 
 /** Kratak opis ture za listu: „25 min · 0,4 km · 2 stanice". */
-export function tourMeta(tour: Tour): string {
+export function tourMeta(tour: Tour, lang: Lang = 'sr'): string {
   return [
     formatDuration(tour.durationMin),
-    formatDistance(tour.distanceKm),
-    stopsLabel(tour.poiIds.length),
+    formatDistance(tour.distanceKm, lang),
+    stopsLabel(tour.poiIds.length, lang),
   ].join(' · ');
 }
 

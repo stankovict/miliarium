@@ -26,12 +26,12 @@
     <header class="head">
       <p class="kicker">
         <svg class="icon"><use [attr.href]="'#tour-' + tour.mode" /></svg>
-        {{ tour.mode === 'walk' ? 'Pešačka tura' : 'Tura za vožnju' }}
+        {{ i18n.t(tour.mode === 'walk' ? 'walkTour' : 'driveTour') }}
       </p>
-      <button type="button" class="pill" (click)="closed.emit()">zatvori</button>
+      <button type="button" class="pill" (click)="closed.emit()">{{ i18n.t('close') }}</button>
     </header>
 
-    <h2 #title id="tour-panel-title" class="title" tabindex="-1">{{ tour.name.sr }}</h2>
+    <h2 #title id="tour-panel-title" class="title" tabindex="-1">{{ i18n.text(tour.name) }}</h2>
     <svg class="brush" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true">
       <path d="M2 6C75 1 165 9 298 4L296 8C165 13 75 6 4 10Z" />
     </svg>
@@ -39,13 +39,15 @@
     @if (currentStop(); as stop) {
       <!-- Obilazak: jedna stanica i prelazak na sledeću ili prethodnu (FZ-09) -->
       <p class="step" aria-live="polite">
-        Stanica {{ (stopIndex() ?? 0) + 1 }} od {{ stopList().length }}
+        {{ i18n.t('stepOf', { n: (stopIndex() ?? 0) + 1, total: stopList().length }) }}
       </p>
       <section class="current">
         <span class="num num--big" aria-hidden="true">{{ (stopIndex() ?? 0) + 1 }}</span>
-        <h3 class="current__name">{{ stop.name.sr }}</h3>
-        <p class="current__text">{{ stop.shortDescription.sr }}</p>
-        <button type="button" class="link" (click)="stopPicked.emit(stop)">više o mestu →</button>
+        <h3 class="current__name">{{ i18n.text(stop.name) }}</h3>
+        <p class="current__text">{{ i18n.text(stop.shortDescription) }}</p>
+        <button type="button" class="link" (click)="stopPicked.emit(stop)">
+          {{ i18n.t('moreAboutPlace') }}
+        </button>
       </section>
 
       <div class="nav">
@@ -55,11 +57,11 @@
           [disabled]="stopIndex() === 0"
           (click)="stepTo.emit((stopIndex() ?? 0) - 1)"
         >
-          ← prethodna
+          {{ i18n.t('prev') }}
         </button>
         @if (isLastStop()) {
           <button type="button" class="pill pill--dark" (click)="stepTo.emit(undefined)">
-            završi turu
+            {{ i18n.t('finish') }}
           </button>
         } @else {
           <button
@@ -67,14 +69,16 @@
             class="pill pill--dark"
             (click)="stepTo.emit((stopIndex() ?? 0) + 1)"
           >
-            sledeća →
+            {{ i18n.t('next') }}
           </button>
         }
       </div>
 
-      <button type="button" class="link" (click)="stepTo.emit(undefined)">← pregled ture</button>
+      <button type="button" class="link" (click)="stepTo.emit(undefined)">
+        {{ i18n.t('overview') }}
+      </button>
     } @else {
-      <p class="lede">{{ tour.description.sr }}</p>
+      <p class="lede">{{ i18n.text(tour.description) }}</p>
       <ul class="tags">
         <li>{{ duration(tour.durationMin) }}</li>
         <li>{{ distance(tour.distanceKm) }}</li>
@@ -82,7 +86,9 @@
       </ul>
 
       @if (stopList().length > 0) {
-        <button type="button" class="pill pill--dark start" (click)="stepTo.emit(0)">Kreni</button>
+        <button type="button" class="pill pill--dark start" (click)="stepTo.emit(0)">
+          {{ i18n.t('start') }}
+        </button>
       }
 
       <ol class="stops">
@@ -90,21 +96,21 @@
           <li>
             <button type="button" class="stop" (click)="stopPicked.emit(poi)">
               <span class="num" aria-hidden="true">{{ i + 1 }}</span>
-              {{ poi.name.sr }}
+              {{ i18n.text(poi.name) }}
             </button>
           </li>
         }
       </ol>
 
-      <button type="button" class="link" (click)="back.emit()">← sve ture</button>
+      <button type="button" class="link" (click)="back.emit()">{{ i18n.t('allTours') }}</button>
     }
   } @else {
     <header class="head">
-      <p class="kicker">Ture</p>
-      <button type="button" class="pill" (click)="closed.emit()">zatvori</button>
+      <p class="kicker">{{ i18n.t('tours') }}</p>
+      <button type="button" class="pill" (click)="closed.emit()">{{ i18n.t('close') }}</button>
     </header>
 
-    <h2 #title id="tour-panel-title" class="title" tabindex="-1">Izaberi turu</h2>
+    <h2 #title id="tour-panel-title" class="title" tabindex="-1">{{ i18n.t('toursTitle') }}</h2>
     <svg class="brush" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true">
       <path d="M2 6C75 1 165 9 298 4L296 8C165 13 75 6 4 10Z" />
     </svg>
@@ -112,21 +118,21 @@
     @for (group of groups(); track group.mode) {
       <h3 class="group">
         <svg class="icon"><use [attr.href]="'#tour-' + group.mode" /></svg>
-        {{ group.label }}
+        {{ i18n.t(group.label) }}
       </h3>
       <ul class="tours">
         @for (tour of group.tours; track tour.id) {
           <li>
             <button type="button" class="tour" (click)="selectTour.emit(tour)">
               <span class="coin" aria-hidden="true">{{ roman(tour.poiIds.length) }}</span>
-              <span class="tour__name">{{ tour.name.sr }}</span>
+              <span class="tour__name">{{ i18n.text(tour.name) }}</span>
               <span class="tour__meta">{{ meta(tour) }}</span>
             </button>
           </li>
         }
       </ul>
     } @empty {
-      <p class="lede">Ture još nisu dodate.</p>
+      <p class="lede">{{ i18n.t('noTours') }}</p>
     }
   }
 </article>

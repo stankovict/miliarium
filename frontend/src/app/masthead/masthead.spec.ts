@@ -68,4 +68,17 @@ describe('Masthead', () => {
     (el.querySelector('.masthead__tours') as HTMLButtonElement).click();
     expect(clicks).toBe(1);
   });
+
+  it('prekidač SR · EN menja jezik', async () => {
+    const [sr, en] = [...el.querySelectorAll('.masthead__lang button')] as HTMLButtonElement[];
+    expect(sr.getAttribute('aria-pressed')).toBe('true');
+
+    en.click();
+    await fixture.whenStable();
+    expect(en.getAttribute('aria-pressed')).toBe('true');
+    expect(el.querySelector('.visually-hidden')?.textContent).toBe('Sirmium');
+
+    sr.click();
+    await fixture.whenStable();
+  });
 });

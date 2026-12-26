@@ -47,6 +47,37 @@
   stroke-width: 0.7;
 }
 
+.masthead__top {
+  display: flex;
+  align-items: baseline;
+  // Mesto za logo preko gornjeg desnog ugla
+  padding-right: 3rem;
+}
+
+.masthead__lang {
+  display: flex;
+  gap: 0.25rem;
+  margin-left: auto;
+  font-family: var(--font-label);
+  font-size: 0.875rem;
+  color: var(--color-charcoal);
+
+  button {
+    padding: 0 0.125rem;
+    font: inherit;
+    letter-spacing: 0.08em;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  [aria-pressed='true'] {
+    font-weight: 700;
+    color: var(--color-ink);
+  }
+}
+
 .masthead__kicker {
   margin: 0;
   font-family: var(--font-label);

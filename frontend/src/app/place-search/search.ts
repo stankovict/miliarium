@@ -1,3 +1,4 @@
+import { Lang } from '../i18n/messages';
 import { Poi } from '../models/content';
 
 /**
@@ -19,14 +20,15 @@ export function normalize(text: string): string {
  * Prvo idu mesta čiji naziv počinje traženim tekstom, pa ostala, svaka grupa po abecedi.
  * Prazan upit ne vraća ništa.
  */
-export function searchPois(pois: readonly Poi[], query: string): Poi[] {
+export function searchPois(pois: readonly Poi[], query: string, lang: Lang = 'sr'): Poi[] {
   const q = normalize(query);
   if (!q) {
     return [];
   }
 
   const matches = pois
-    .map((poi) => ({ poi, name: normalize(poi.name.sr) }))
+    // Traži se u nazivu na jeziku koji korisnik vidi
+    .map((poi) => ({ poi, name: normalize(poi.name[lang] || poi.name.sr) }))
     .filter((m) => m.name.includes(q));
 
   return matches

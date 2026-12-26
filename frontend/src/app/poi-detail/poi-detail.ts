@@ -1,13 +1,15 @@
-import { Component, ElementRef, computed, input, output, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, inject, input, output, viewChild } from '@angular/core';
 import { ArchFigure } from '../arch-figure/arch-figure';
 import { CoinMark } from '../coin-mark/coin-mark';
+import { LanguageService } from '../i18n/language.service';
+import { MessageKey } from '../i18n/messages';
 import { DRAWINGS } from '../map-view/poi-icon';
 import { Category, ImageKind, Poi } from '../models/content';
 
-/** Natpis na oznaci crteža, po vrsti slike. */
-const DRAWING_LABELS: Record<Exclude<ImageKind, 'fotografija'>, string> = {
-  rekonstrukcija: 'Rekonstrukcija',
-  ilustracija: 'Ilustracija',
+/** Natpis na oznaci crteža, po vrsti slike (ključ teksta u `messages.ts`). */
+const DRAWING_LABELS: Record<Exclude<ImageKind, 'fotografija'>, MessageKey> = {
+  rekonstrukcija: 'reconstruction',
+  ilustracija: 'illustration',
 };
 
 /**
@@ -41,6 +43,9 @@ export const OUTLINES = {
   },
 })
 export class PoiDetail {
+  /** Jezik interfejsa (FZ-10). */
+  protected readonly i18n = inject(LanguageService);
+
   /** Izabrano mesto. */
   readonly poi = input.required<Poi>();
 
@@ -50,8 +55,9 @@ export class PoiDetail {
   /**
    * Natpis na dugmetu za zatvaranje. Kada je karton otvoren iz ture, piše kuda se vraća
    * (npr. „← nazad na turu”), da list ture posle zatvaranja ne bude iznenađenje.
+   * Bez njega piše „zatvori” na jeziku interfejsa.
    */
-  readonly closeLabel = input('zatvori');
+  readonly closeLabel = input<string | undefined>(undefined);
 
   /** Javlja da korisnik želi da zatvori karton (dugme „zatvori” ili taster Esc). */
   readonly closed = output<void>();
