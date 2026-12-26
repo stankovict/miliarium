@@ -7,7 +7,7 @@ export type Lang = 'sr' | 'en';
  * `{n}`, `{total}` i `{q}` se zamenjuju vrednostima pri prikazu.
  */
 const SR = {
-  appTitle: 'Probus · Sirmijum',
+  appTitle: 'Miliarium · Sirmijum',
   cityHidden: 'Sirmijum',
   languageLabel: 'Jezik',
   mapLabel: 'Mapa Sremske Mitrovice',
@@ -70,7 +70,7 @@ const SR = {
 export type MessageKey = keyof typeof SR;
 
 const EN: Record<MessageKey, string> = {
-  appTitle: 'Probus · Sirmium',
+  appTitle: 'Miliarium · Sirmium',
   cityHidden: 'Sirmium',
   languageLabel: 'Language',
   mapLabel: 'Map of Sremska Mitrovica',

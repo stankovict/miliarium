@@ -16,11 +16,11 @@ const CARTOUCHE = {
 };
 
 /**
- * Zaglavlje aplikacije kao kartuša sa starog atlasa: oznaka Probus, naslov SIRMIVM
+ * Zaglavlje aplikacije kao kartuša sa starog atlasa: naziv Miliarium sa verzijom 1.0 „Probus”, naslov SIRMIVM
  * (rimskim slovima, V umesto U), koordinate centra prikaza, pretraga (FZ-05) i dugmad „Ture” (FZ-07) i „U blizini” (FZ-13).
  * Gore desno je izbor jezika SR · EN (FZ-10). Na telefonu kartuša može da se sklopi
  * na gornji red i naslov (iste širine), da se vidi više mape.
- * Preko ugla je logo Probus, rimski novčić sa slovom P, isti kao ikonica aplikacije.
+ * Preko ugla je logo Miliarium, rimski novčić sa slovom M, isti kao ikonica aplikacije.
  */
 @Component({
   imports: [PlaceSearch],
