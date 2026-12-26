@@ -739,8 +739,8 @@ app-poi-detail .card__dismiss {
   }
 
   app-poi-detail app-arch-figure {
-    max-width: 12rem;
-    margin-inline: auto;
+    max-width: 15rem;
+    margin: 1rem auto 0;
   }
 
   app-tour-panel .title,
@@ -771,6 +771,14 @@ app-poi-detail .card__dismiss {
     content: '';
     background: linear-gradient(to bottom, rgb(239 226 200 / 0%), #efe2c8 85%);
   }
+}
+
+/* Potpis ispod fotografije u kartonu: centriran, sitniji, a ako je dug prelazi u drugi red */
+app-poi-detail .arch__credit {
+  margin-inline: 0;
+  font-size: 0.75rem;
+  text-align: center;
+  text-wrap: balance;
 }
 
 /* Pregled ture: trajanje, dužina, broj stanica i „Kreni” u jednom redu, odmah ispod naslova */
