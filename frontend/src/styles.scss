@@ -401,6 +401,11 @@ body {
     padding-right: 0;
   }
 
+  /* Verzija se ne vidi na telefonu, jer gornji red nema mesta za nju */
+  app-masthead .masthead__version {
+    display: none;
+  }
+
   app-masthead .masthead__title {
     font-size: 2.25rem;
   }
