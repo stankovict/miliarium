@@ -25,7 +25,27 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: inherit;
+    // Oblik daje maska po ručno ucrtanom obrisu (vidi arch-figure.ts)
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
+    -webkit-mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    opacity: 0;
+    transition: opacity 180ms ease-out;
+
+    &.is-loaded {
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  // Sa fotografijom niša se ne vidi, pa ne viri pored obrisa
+  &:has(img) {
+    background: none;
+    box-shadow: none;
   }
 }
 

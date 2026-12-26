@@ -1,6 +1,16 @@
 <figure class="arch">
   @if (photo(); as img) {
-    <img [src]="img.src" [alt]="i18n.text(img.alt)" loading="lazy" />
+    <!-- Nova slika je novi element, pa se stara ne vidi dok se nova učitava -->
+    @for (shown of [img]; track shown.src) {
+      <img
+        [src]="shown.src"
+        [alt]="i18n.text(shown.alt)"
+        [style.mask-image]="mask"
+        [style.-webkit-mask-image]="mask"
+        decoding="async"
+        (load)="showLoaded($event)"
+      />
+    }
   } @else {
     <svg class="arch__sketch" viewBox="0 0 24 24" aria-hidden="true">
       <path [attr.d]="sketch()" />
