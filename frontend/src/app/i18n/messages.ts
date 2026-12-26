@@ -64,6 +64,8 @@ const SR = {
   backToList: '← nazad na listu',
   collapseHeader: 'Skloni zaglavlje',
   expandHeader: 'Prikaži zaglavlje',
+  updateReady: 'Dostupna je nova verzija aplikacije.',
+  updateReload: 'osveži',
 };
 
 /** Ključ jednog teksta interfejsa. */
@@ -127,6 +129,8 @@ const EN: Record<MessageKey, string> = {
   backToList: '← back to list',
   collapseHeader: 'Hide header',
   expandHeader: 'Show header',
+  updateReady: 'A new version of the app is available.',
+  updateReload: 'reload',
 };
 
 /** Svi tekstovi interfejsa, po jeziku. */
