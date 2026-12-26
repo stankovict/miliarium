@@ -17,6 +17,16 @@ describe('CoinMark', () => {
     expect(el.querySelector('path')?.getAttribute('d')).toBe(DRAWINGS['tree']);
   });
 
+  it('svaki novčić ima svoj id prelaza boje', async () => {
+    const a = TestBed.createComponent(CoinMark);
+    const b = TestBed.createComponent(CoinMark);
+    await a.whenStable();
+    await b.whenStable();
+    const idOf = (f: typeof a) =>
+      (f.nativeElement as HTMLElement).querySelector('radialGradient')?.getAttribute('id');
+    expect(idOf(a)).not.toBe(idOf(b));
+  });
+
   it('bez kategorije crta kamen sa slovom „i”', async () => {
     const fixture = TestBed.createComponent(CoinMark);
     await fixture.whenStable();

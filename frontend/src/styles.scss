@@ -78,8 +78,9 @@ body {
   box-shadow: 2px 4px 8px var(--shadow-warm) !important;
 }
 
+/* `.leaflet-touch` je Leafletovo jače pravilo za uređaje sa dodirom; bez njega dugme menja veličinu na prelaz miša */
 .leaflet-bar a,
-.leaflet-bar a:hover {
+.leaflet-touch .leaflet-bar a {
   width: 38px;
   height: 38px;
   line-height: 36px;
@@ -255,8 +256,20 @@ body {
 /* Ko je u sistemu isključio animacije, dobija sve odmah, bez pokreta */
 @media (prefers-reduced-motion: reduce) {
   .poi-marker .coin,
-  .poi-label {
+  .poi-label,
+  app-poi-detail {
     animation: none;
     transition: none;
+  }
+}
+
+/* Dok je karton otvoren na širokom ekranu, kontrole sa desne strane se pomeraju levo od njega */
+@media (min-width: 720px) {
+  .leaflet-right {
+    transition: right 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .detail-open .leaflet-right {
+    right: calc(26rem + 1.75rem);
   }
 }

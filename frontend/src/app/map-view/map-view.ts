@@ -46,6 +46,9 @@ interface Selection {
   marker: L.Marker;
 }
 
+/** Deo visine ekrana koji na telefonu pokriva karton (isto kao 68dvh u stilu kartona). */
+const VISINA_KARTONA = 0.68;
+
 /** Red ključa karte: kategorija i broj mesta u njoj. */
 export interface LegendItem {
   category: Category;
@@ -151,6 +154,20 @@ export class MapView implements AfterViewInit, OnDestroy {
   /** Uklanja mapu kada se komponenta uništi, da ne ostane u memoriji. */
   ngOnDestroy(): void {
     this.map?.remove();
+  }
+
+  /**
+   * Na telefonu karton pokriva donji deo ekrana, pa mapu pomera tako da izabrano mesto
+   * bude u vidljivom delu iznad kartona. Na širokom ekranu ne radi ništa.
+   */
+  private keepVisibleAboveSheet(poi: Poi): void {
+    if (!this.map || !isNarrowScreen()) {
+      return;
+    }
+    const height = this.map.getSize().y;
+    const visibleCenterY = (height * (1 - VISINA_KARTONA)) / 2;
+    const point = this.map.latLngToContainerPoint([poi.lat, poi.lng]);
+    this.map.panBy([0, point.y - visibleCenterY]);
   }
 
   /** Zatvara panel i vraća fokus na marker mesta, da korisnik tastature ne izgubi mesto. */
@@ -270,7 +287,9 @@ export class MapView implements AfterViewInit, OnDestroy {
   private select(selection: Selection): void {
     this.selected()?.marker.getElement()?.classList.remove('is-selected');
     selection.marker.getElement()?.classList.add('is-selected');
+    this.mapContainer().nativeElement.classList.add('detail-open');
     this.selected.set(selection);
+    this.keepVisibleAboveSheet(selection.poi);
     this.updateLabels();
     afterNextRender(() => this.detail()?.focusTitle(), { injector: this.injector });
   }
@@ -283,6 +302,7 @@ export class MapView implements AfterViewInit, OnDestroy {
     }
     const element = current.marker.getElement();
     element?.classList.remove('is-selected');
+    this.mapContainer().nativeElement.classList.remove('detail-open');
     this.selected.set(undefined);
     this.updateLabels();
     if (returnFocus) {
@@ -371,6 +391,14 @@ function measure(el: Element | null, inset = 0): Box {
   return r
     ? { left: r.left + inset, top: r.top + inset, right: r.right - inset, bottom: r.bottom - inset }
     : { left: 0, top: 0, right: 0, bottom: 0 };
+}
+
+/** Da li je ekran uzak (telefon); u testovima (bez `matchMedia`) smatra da nije. */
+function isNarrowScreen(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false;
+  }
+  return !window.matchMedia(`(min-width: ${SIROKI_EKRAN}px)`).matches;
 }
 
 /** Proverava širinu ekrana; u testovima (bez `matchMedia`) smatra da je ekran širok. */

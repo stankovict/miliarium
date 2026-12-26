@@ -2,6 +2,9 @@ import { Component, computed, input } from '@angular/core';
 import { DRAWINGS, FALLBACK_COLOR, shade } from '../map-view/poi-icon';
 import { Category } from '../models/content';
 
+/** Brojač za jedinstvene id-jeve prelaza boje. */
+let nextId = 0;
+
 /**
  * Mali novčić kategorije, isti kao marker na mapi (boja, reljef, utisnut crtež).
  * Služi u ključu karte i kartonu mesta, da se kategorija svuda prepozna isto.
@@ -16,7 +19,7 @@ import { Category } from '../models/content';
     focusable="false"
   >
     <defs>
-      <radialGradient [attr.id]="gradientId()" cx="35%" cy="30%" r="75%">
+      <radialGradient [attr.id]="gradientId" cx="35%" cy="30%" r="75%">
         <stop offset="0" [attr.stop-color]="light()" />
         <stop offset="0.55" [attr.stop-color]="color()" />
         <stop offset="1" [attr.stop-color]="dark()" />
@@ -26,7 +29,7 @@ import { Category } from '../models/content';
       cx="20"
       cy="20"
       r="18.5"
-      [attr.fill]="'url(#' + gradientId() + ')'"
+      [attr.fill]="'url(#' + gradientId + ')'"
       [attr.stroke]="edge()"
       stroke-width="1.2"
     />
@@ -65,6 +68,9 @@ export class CoinMark {
   protected readonly drawing = computed(
     () => DRAWINGS[this.category()?.icon ?? 'info'] ?? DRAWINGS['info'],
   );
-  /** Jedinstven id prelaza boje, da se novčići različitih kategorija ne mešaju. */
-  protected readonly gradientId = computed(() => `coin-mark-${this.category()?.id ?? 'x'}`);
+  /**
+   * Jedinstven id prelaza boje za svaki novčić. Isti id na dva mesta bi zbunio pregledač:
+   * novčić bi uzeo prelaz iz drugog, možda skrivenog elementa i ostao bez boje.
+   */
+  protected readonly gradientId = `coin-mark-${nextId++}`;
 }

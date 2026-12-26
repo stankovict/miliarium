@@ -88,7 +88,7 @@ describe('MapView', () => {
     marker.click();
     await fixture.whenStable();
 
-    (fixture.nativeElement.querySelector('.sheet__close') as HTMLButtonElement).click();
+    (fixture.nativeElement.querySelector('.card__close') as HTMLButtonElement).click();
     await fixture.whenStable();
 
     expect(fixture.nativeElement.querySelector('app-poi-detail')).toBeNull();
