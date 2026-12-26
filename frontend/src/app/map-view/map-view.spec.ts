@@ -226,6 +226,24 @@ describe('MapView', () => {
       expect(fixture.nativeElement.querySelector('.stop-badge')).toBeNull();
     });
 
+    it('u obilasku ističe trenutnu stanicu i prelazi na sledeću (FZ-09)', async () => {
+      await openFirstTour();
+      const current = () =>
+        [...fixture.nativeElement.querySelectorAll('.poi-marker.is-current')].map(
+          (m: Element) => m.querySelector('.stop-badge')?.textContent,
+        );
+
+      (fixture.nativeElement.querySelector('app-tour-panel .start') as HTMLButtonElement).click();
+      await render();
+      expect(current()).toEqual(['1']);
+
+      const next = fixture.nativeElement.querySelectorAll('app-tour-panel .nav .pill')[1];
+      (next as HTMLButtonElement).click();
+      await render();
+      expect(current()).toEqual(['2']);
+      expect(fixture.nativeElement.querySelector('.current__name')?.textContent).toBe('Prvo mesto');
+    });
+
     it('klik na stanicu otvara njen karton, a tura ostaje na mapi', async () => {
       await openFirstTour();
       (fixture.nativeElement.querySelector('app-tour-panel .stop') as HTMLButtonElement).click();

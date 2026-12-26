@@ -83,6 +83,7 @@ export interface LegendItem {
  * Dugme „Moja lokacija" prikazuje gde je korisnik, uz njegovu dozvolu (FZ-06).
  * Dugme „Ture" otvara listu tura (FZ-07); izabrana tura se crta kao linija sa
  * numerisanim stanicama, a ostala mesta izblede (FZ-08).
+ * U obilasku ture mapa prati trenutnu stanicu (FZ-09).
  */
 @Component({
   imports: [MapKey, Masthead, MaterialDefs, PoiDetail, TourPanel],
@@ -151,6 +152,9 @@ export class MapView implements AfterViewInit, OnDestroy {
 
   /** Tura prikazana na mapi; `undefined` kada nijedna nije izabrana. */
   protected readonly activeTour = signal<Tour | undefined>(undefined);
+
+  /** Redni broj (od 0) trenutne stanice u obilasku; `undefined` van obilaska. */
+  protected readonly tourStop = signal<number | undefined>(undefined);
 
   /** Linija izabrane ture na mapi. */
   private routeLayer?: L.LayerGroup;
@@ -299,10 +303,7 @@ export class MapView implements AfterViewInit, OnDestroy {
       const size = this.map.getSize();
       const narrow = isNarrowScreen();
       // Na telefonu je gore kartuša, a dole list sa turom: tura se smešta između njih
-      const mastheadBottom =
-        this.mapContainer()
-          .nativeElement.parentElement?.querySelector('app-masthead')
-          ?.getBoundingClientRect().bottom ?? 0;
+      const mastheadBottom = this.mastheadBottom();
       this.map.fitBounds(L.latLngBounds(points), {
         maxZoom: 17,
         paddingTopLeft: [40, narrow ? mastheadBottom + 24 : 40],
@@ -311,6 +312,46 @@ export class MapView implements AfterViewInit, OnDestroy {
       });
     }
     this.focusTourPanel();
+  }
+
+  /**
+   * Prelazi na stanicu obilaska (FZ-09) i pomera mapu do nje, u deo mape koji list ne pokriva.
+   * `undefined` završava obilazak i vraća pregled ture.
+   */
+  protected goToStop(index: number | undefined): void {
+    const tour = this.activeTour();
+    if (!tour || !this.map) {
+      return;
+    }
+    const poiId = index === undefined ? undefined : tour.poiIds[index];
+    const poi = this.pois().find((p) => p.id === poiId);
+    this.tourStop.set(poi ? index : undefined);
+    this.markTourStops();
+    if (!poi) {
+      this.focusTourPanel();
+      return;
+    }
+
+    const zoom = Math.max(this.map.getZoom(), ZUM_ZA_MESTO);
+    const size = this.map.getSize();
+    let offset: L.PointTuple = [235, 0];
+    if (isNarrowScreen()) {
+      // Stanica ide na sredinu pojasa između kartuše i lista sa turom
+      const visibleTop = this.mastheadBottom();
+      const visibleBottom = size.y * (1 - VISINA_LISTA_TURE);
+      offset = [0, size.y / 2 - (visibleTop + visibleBottom) / 2];
+    }
+    const center = this.map.project([poi.lat, poi.lng], zoom).add(offset);
+    this.map.setView(this.map.unproject(center, zoom), zoom);
+  }
+
+  /** Donja ivica kartuše na ekranu (px), za smeštanje sadržaja ispod nje na telefonu. */
+  private mastheadBottom(): number {
+    return (
+      this.mapContainer()
+        .nativeElement.parentElement?.querySelector('app-masthead')
+        ?.getBoundingClientRect().bottom ?? 0
+    );
   }
 
   /** Vraća listu svih tura i sklanja izabranu turu sa mape. */
@@ -324,6 +365,7 @@ export class MapView implements AfterViewInit, OnDestroy {
     this.routeLayer?.remove();
     this.routeLayer = undefined;
     this.activeTour.set(undefined);
+    this.tourStop.set(undefined);
     this.mapContainer().nativeElement.classList.remove('tour-active');
     this.markTourStops();
   }
@@ -334,9 +376,13 @@ export class MapView implements AfterViewInit, OnDestroy {
    */
   private markTourStops(): void {
     const order = this.activeTour()?.poiIds ?? [];
+    const current = this.tourStop();
     for (const [poiId, entry] of this.entryByPoiId) {
       const index = order.indexOf(poiId);
-      setStopBadge(entry.marker.getElement(), index >= 0 ? index + 1 : undefined);
+      const element = entry.marker.getElement();
+      setStopBadge(element, index >= 0 ? index + 1 : undefined);
+      // Trenutna stanica obilaska je istaknuta
+      element?.classList.toggle('is-current', current !== undefined && index === current);
     }
   }
 

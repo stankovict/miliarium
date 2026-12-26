@@ -36,25 +36,68 @@
       <path d="M2 6C75 1 165 9 298 4L296 8C165 13 75 6 4 10Z" />
     </svg>
 
-    <p class="lede">{{ tour.description.sr }}</p>
-    <ul class="tags">
-      <li>{{ duration(tour.durationMin) }}</li>
-      <li>{{ distance(tour.distanceKm) }}</li>
-      <li>{{ stops(tour.poiIds.length) }}</li>
-    </ul>
+    @if (currentStop(); as stop) {
+      <!-- Obilazak: jedna stanica i prelazak na sledeću ili prethodnu (FZ-09) -->
+      <p class="step" aria-live="polite">
+        Stanica {{ (stopIndex() ?? 0) + 1 }} od {{ stopList().length }}
+      </p>
+      <section class="current">
+        <span class="num num--big" aria-hidden="true">{{ (stopIndex() ?? 0) + 1 }}</span>
+        <h3 class="current__name">{{ stop.name.sr }}</h3>
+        <p class="current__text">{{ stop.shortDescription.sr }}</p>
+        <button type="button" class="link" (click)="stopPicked.emit(stop)">više o mestu →</button>
+      </section>
 
-    <ol class="stops">
-      @for (poi of stopList(); track poi.id; let i = $index) {
-        <li>
-          <button type="button" class="stop" (click)="stopPicked.emit(poi)">
-            <span class="num" aria-hidden="true">{{ i + 1 }}</span>
-            {{ poi.name.sr }}
+      <div class="nav">
+        <button
+          type="button"
+          class="pill"
+          [disabled]="stopIndex() === 0"
+          (click)="stepTo.emit((stopIndex() ?? 0) - 1)"
+        >
+          ← prethodna
+        </button>
+        @if (isLastStop()) {
+          <button type="button" class="pill pill--dark" (click)="stepTo.emit(undefined)">
+            završi turu
           </button>
-        </li>
-      }
-    </ol>
+        } @else {
+          <button
+            type="button"
+            class="pill pill--dark"
+            (click)="stepTo.emit((stopIndex() ?? 0) + 1)"
+          >
+            sledeća →
+          </button>
+        }
+      </div>
 
-    <button type="button" class="link" (click)="back.emit()">← sve ture</button>
+      <button type="button" class="link" (click)="stepTo.emit(undefined)">← pregled ture</button>
+    } @else {
+      <p class="lede">{{ tour.description.sr }}</p>
+      <ul class="tags">
+        <li>{{ duration(tour.durationMin) }}</li>
+        <li>{{ distance(tour.distanceKm) }}</li>
+        <li>{{ stops(tour.poiIds.length) }}</li>
+      </ul>
+
+      @if (stopList().length > 0) {
+        <button type="button" class="pill pill--dark start" (click)="stepTo.emit(0)">Kreni</button>
+      }
+
+      <ol class="stops">
+        @for (poi of stopList(); track poi.id; let i = $index) {
+          <li>
+            <button type="button" class="stop" (click)="stopPicked.emit(poi)">
+              <span class="num" aria-hidden="true">{{ i + 1 }}</span>
+              {{ poi.name.sr }}
+            </button>
+          </li>
+        }
+      </ol>
+
+      <button type="button" class="link" (click)="back.emit()">← sve ture</button>
+    }
   } @else {
     <header class="head">
       <p class="kicker">Ture</p>
