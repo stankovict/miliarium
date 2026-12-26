@@ -20,6 +20,24 @@
 
   <app-place-search [pois]="pois()" (picked)="picked.emit($event)" />
 
+  @if (toursAvailable()) {
+    <!-- Otvara i zatvara list sa turama (FZ-07) -->
+    <button
+      type="button"
+      class="masthead__tours"
+      [class.is-open]="toursOpen()"
+      [attr.aria-expanded]="toursOpen()"
+      (click)="toursToggle.emit()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 17.5c3-1 4-5.5 7-5.5s5 3 7 2" />
+        <circle cx="5" cy="17.5" r="1.8" />
+        <circle cx="19" cy="14" r="1.8" />
+      </svg>
+      Ture
+    </button>
+  }
+
   <!-- Logo Probus (isti novčić kao ikonica aplikacije), utisnut preko ugla kao žig -->
   <img class="masthead__seal" src="favicon.svg" alt="" width="68" height="68" />
 </header>

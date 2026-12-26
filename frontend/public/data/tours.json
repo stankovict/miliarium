@@ -1,1 +1,26 @@
-[]
+[
+  {
+    "id": "tura-cara-proba",
+    "name": { "sr": "Tura cara Proba", "en": "Emperor Probus Tour" },
+    "description": {
+      "sr": "Kratka šetnja od ostataka carske palate do muzeja u kome se čuvaju nalazi iz antičkog Sirmijuma.",
+      "en": "A short walk from the remains of the imperial palace to the museum that keeps finds from ancient Sirmium."
+    },
+    "mode": "walk",
+    "poiIds": ["carska-palata", "muzej-srema"],
+    "durationMin": 25,
+    "distanceKm": 0.4
+  },
+  {
+    "id": "tura-cara-gracijana",
+    "name": { "sr": "Tura cara Gracijana", "en": "Emperor Gratian Tour" },
+    "description": {
+      "sr": "Od Muzeja Srema do Specijalnog rezervata prirode Zasavica, kolima ili biciklom.",
+      "en": "From the Museum of Srem to the Zasavica Special Nature Reserve, by car or bike."
+    },
+    "mode": "drive",
+    "poiIds": ["muzej-srema", "zasavica"],
+    "durationMin": 20,
+    "distanceKm": 12
+  }
+]

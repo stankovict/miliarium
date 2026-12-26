@@ -57,4 +57,15 @@ describe('Masthead', () => {
 
     expect(picked.map((p) => p.id)).toEqual(['palata']);
   });
+
+  it('dugme „Ture” se prikazuje samo kada ture postoje i javlja klik', () => {
+    expect(el.querySelector('.masthead__tours')).toBeNull();
+
+    fixture.componentRef.setInput('toursAvailable', true);
+    fixture.detectChanges();
+    let clicks = 0;
+    fixture.componentInstance.toursToggle.subscribe(() => clicks++);
+    (el.querySelector('.masthead__tours') as HTMLButtonElement).click();
+    expect(clicks).toBe(1);
+  });
 });

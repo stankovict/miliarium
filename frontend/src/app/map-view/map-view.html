@@ -4,7 +4,14 @@
 
   <!-- Zrno papira preko mape; samo izgled, ne prima klikove -->
   <div class="grain" aria-hidden="true"></div>
-  <app-masthead [pois]="pois()" [coords]="centerLabel()" (picked)="goToPoi($event)" />
+  <app-masthead
+    [pois]="pois()"
+    [coords]="centerLabel()"
+    [toursAvailable]="tours().length > 0"
+    [toursOpen]="toursOpen()"
+    (picked)="goToPoi($event)"
+    (toursToggle)="toggleTours()"
+  />
 
   @if (legend().length > 0) {
     <app-map-key
@@ -29,7 +36,18 @@
     }
   </div>
 
+  <!-- Karton mesta ima prednost; kada se zatvori, vraća se list sa turama ako je bio otvoren -->
   @if (selected(); as sel) {
     <app-poi-detail [poi]="sel.poi" [category]="sel.category" (closed)="closeDetail()" />
+  } @else if (toursOpen()) {
+    <app-tour-panel
+      [tours]="tours()"
+      [pois]="pois()"
+      [selected]="activeTour()"
+      (selectTour)="selectTour($event)"
+      (back)="backToTours()"
+      (closed)="closeTours()"
+      (stopPicked)="goToPoi($event)"
+    />
   }
 </div>
