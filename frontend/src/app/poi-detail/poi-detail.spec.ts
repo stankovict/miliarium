@@ -69,8 +69,13 @@ describe('PoiDetail', () => {
   it('sliku bez polja kind prikazuje kao fotografiju, sa autorom i licencom', async () => {
     const el = await render({ ...minimalPoi, images: [image('a.jpg')] });
     expect(el.querySelector('.arch img')?.getAttribute('src')).toBe('a.jpg');
-    expect(el.querySelector('.arch__tag')?.textContent).toContain('Fotografija');
+    expect(el.querySelector('.arch__tag')).toBeNull();
     expect(el.querySelector('.arch__sketch')).toBeNull();
+    // Luk je ispod naziva i kratkog opisa
+    const order = [...el.querySelectorAll('.card__title, .card__lede, app-arch-figure')].map(
+      (node) => node.tagName.toLowerCase() + (node.className ? '.' + node.className : ''),
+    );
+    expect(order.at(-1)).toBe('app-arch-figure');
     expect(el.querySelector('.arch__credit')?.textContent).toContain('CC BY 4.0');
   });
 

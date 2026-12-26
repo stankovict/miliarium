@@ -29,7 +29,8 @@ describe('ArchFigure', () => {
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('img')?.getAttribute('alt')).toBe('Pogled');
-    expect(el.querySelector('.arch__tag')?.textContent).toContain('Fotografija');
+    // Prava fotografija nema natpis o vrsti
+    expect(el.querySelector('.arch__tag')).toBeNull();
     expect(el.querySelector('.arch__sketch')).toBeNull();
     expect(el.querySelector('.arch__credit')?.textContent).toContain('CC BY 4.0');
     expect(el.querySelector('.arch__credit')?.textContent).toContain('2024');

@@ -14,7 +14,19 @@
       "en": "The palace was built in the late 3rd or early 4th century beside the Sava, when Sirmium was one of the capitals of the Roman Empire. Emperors such as Galerius, Maximian and Constantine the Great resided here. Excavations uncovered about 350 m² of mosaic floors, frescoes and underfloor heating (hypocaust). Today the remains can be visited in a visitor centre with panels and models."
     },
     "address": "Pivarska 2, Sremska Mitrovica",
-    "website": "https://carskapalata.rs/"
+    "website": "https://carskapalata.rs/",
+    "images": [
+      {
+        "src": "images/carska-palata.jpg",
+        "alt": {
+          "sr": "Ostaci zidova carske palate pod zaštitnim krovom",
+          "en": "Remains of the imperial palace walls under the protective roof"
+        },
+        "author": "Vanilica (Wikimedia Commons)",
+        "license": "CC BY-SA 4.0",
+        "year": 2018
+      }
+    ]
   },
   {
     "id": "muzej-srema",

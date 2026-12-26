@@ -28,7 +28,20 @@
     }
   </header>
 
-  <!-- Luk sa fotografijom; dok mesto nema fotografiju, karton počinje nazivom -->
+  <h2 #title id="poi-detail-title" class="card__title" tabindex="-1">
+    {{ i18n.text(poi().name) }}
+  </h2>
+  <!-- Potez četkom u boji kategorije, kao ispod naslova u kartuši -->
+  <svg class="card__brush" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M2 6C75 1 165 9 298 4L296 8C165 13 75 6 4 10Z" />
+  </svg>
+
+  <p class="card__lede">{{ i18n.text(poi().shortDescription) }}</p>
+
+  <!--
+    Luk sa fotografijom, ispod naziva i kratkog opisa: na telefonu se naziv uvek vidi u niskom kartonu.
+    Dok mesto nema fotografiju, luka nema.
+  -->
   @if (photo(); as image) {
     <app-arch-figure [photo]="image" [sketch]="sketch()" />
   }
@@ -46,16 +59,6 @@
       </figcaption>
     </figure>
   }
-
-  <h2 #title id="poi-detail-title" class="card__title" tabindex="-1">
-    {{ i18n.text(poi().name) }}
-  </h2>
-  <!-- Potez četkom u boji kategorije, kao ispod naslova u kartuši -->
-  <svg class="card__brush" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M2 6C75 1 165 9 298 4L296 8C165 13 75 6 4 10Z" />
-  </svg>
-
-  <p class="card__lede">{{ i18n.text(poi().shortDescription) }}</p>
 
   @if (poi().description; as description) {
     <p class="card__body">{{ i18n.text(description) }}</p>
