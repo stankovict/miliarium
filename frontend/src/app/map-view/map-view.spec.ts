@@ -305,6 +305,29 @@ describe('MapView', () => {
       expect(fixture.nativeElement.querySelector('.stop-badge')).toBeNull();
     });
 
+    it('„×” na kartonu iz ture zatvara karton, a tura ostaje kao uska traka', async () => {
+      await openFirstTour();
+      (fixture.nativeElement.querySelector('app-tour-panel .stop') as HTMLButtonElement).click();
+      await render();
+      (fixture.nativeElement.querySelector('.card__dismiss') as HTMLButtonElement).click();
+      await render();
+
+      expect(fixture.nativeElement.querySelector('app-poi-detail')).toBeNull();
+      const panel = fixture.nativeElement.querySelector('app-tour-panel') as HTMLElement;
+      expect(panel.classList.contains('is-strip')).toBe(true);
+      expect(fixture.nativeElement.querySelectorAll('.stop-badge').length).toBe(2);
+    });
+
+    it('u obilasku list ture ima usku traku sa stanicom', async () => {
+      await openFirstTour();
+      (fixture.nativeElement.querySelector('app-tour-panel .start') as HTMLButtonElement).click();
+      await render();
+
+      const panel = fixture.nativeElement.querySelector('app-tour-panel') as HTMLElement;
+      expect(panel.classList.contains('is-strip')).toBe(true);
+      expect(panel.querySelector('.walk-strip__name')?.textContent).toContain('Drugo mesto');
+    });
+
     it('u obilasku ističe trenutnu stanicu i prelazi na sledeću (FZ-09)', async () => {
       await openFirstTour();
       const current = () =>
@@ -333,7 +356,7 @@ describe('MapView', () => {
       expect(fixture.nativeElement.querySelectorAll('.stop-badge').length).toBe(2);
       // Dugme kaže kuda vodi, da povratak na turu ne bude iznenađenje
       const close = fixture.nativeElement.querySelector('.card__close') as HTMLButtonElement;
-      expect(close.textContent?.trim()).toBe('← nazad na turu');
+      expect(close.textContent?.trim()).toBe('← tura');
 
       close.click();
       await render();
@@ -395,7 +418,7 @@ describe('MapView', () => {
       await fixture.whenStable();
 
       const close = fixture.nativeElement.querySelector('.card__close') as HTMLButtonElement;
-      expect(close.textContent?.trim()).toBe('← nazad na listu');
+      expect(close.textContent?.trim()).toBe('← lista');
       close.click();
       fixture.detectChanges();
       await fixture.whenStable();

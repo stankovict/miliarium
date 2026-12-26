@@ -1,4 +1,13 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import { LanguageService } from '../i18n/language.service';
 import { Poi } from '../models/content';
 import { PlaceSearch } from '../place-search/place-search';
@@ -58,6 +67,28 @@ export class Masthead {
 
   protected readonly cartouche = CARTOUCHE;
 
-  /** Da li je kartuša sklopljena na naslov (samo na telefonu postoji dugme za to). */
-  protected readonly collapsed = signal(false);
+  /**
+   * Da li kartušu treba sklopiti sama od sebe: na telefonu, dok je otvoren neki list,
+   * da mapa dobije više mesta. Kad se list zatvori, kartuša se opet raširi.
+   */
+  readonly folded = input(false);
+
+  /** Izbor korisnika (dugme sa strelicom); `undefined` znači da odlučuje `folded`. */
+  private readonly userChoice = signal<boolean | undefined>(undefined);
+
+  /** Da li je kartuša sklopljena na naslov. */
+  protected readonly collapsed = computed(() => this.userChoice() ?? this.folded());
+
+  constructor() {
+    // Kad se list otvori ili zatvori, kartuša ponovo prati to, a ne raniji klik na strelicu
+    effect(() => {
+      this.folded();
+      untracked(() => this.userChoice.set(undefined));
+    });
+  }
+
+  /** Dugme sa strelicom: sklapa ili rasklapa kartušu. */
+  protected toggleCollapsed(): void {
+    this.userChoice.set(!this.collapsed());
+  }
 }

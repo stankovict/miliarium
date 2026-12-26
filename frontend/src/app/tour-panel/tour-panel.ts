@@ -13,6 +13,7 @@ import {
 import { LanguageService } from '../i18n/language.service';
 import { MessageKey } from '../i18n/messages';
 import { Emperor, Poi, Tour, TourMode } from '../models/content';
+import { SheetHandle } from '../sheet-handle/sheet-handle';
 import { Treasury } from '../treasury/treasury';
 import { TreasurySummary } from '../treasury/treasury-summary';
 import { TreasuryService } from '../treasury/treasury.service';
@@ -40,11 +41,13 @@ const GROUPS: { mode: TourMode; label: MessageKey }[] = [
  * sledeću ili prethodnu (FZ-09).
  */
 @Component({
-  imports: [Treasury, TreasurySummary],
+  imports: [SheetHandle, Treasury, TreasurySummary],
   selector: 'app-tour-panel',
   styleUrl: './tour-panel.scss',
   templateUrl: './tour-panel.html',
   host: {
+    '[class.is-expanded]': 'expanded()',
+    '[class.is-strip]': 'showStrip()',
     role: 'dialog',
     'aria-modal': 'false',
     '[attr.aria-labelledby]': '"tour-panel-title"',
@@ -63,6 +66,12 @@ export class TourPanel {
 
   /** Izabrana tura; `undefined` znači da se prikazuje lista. */
   readonly selected = input<Tour | undefined>();
+
+  /**
+   * Da li je tura na telefonu smanjena na usku traku (posle „×” na kartonu).
+   * U obilasku je traka uvek tu; ovo važi za pregled ture.
+   */
+  readonly minimized = input(false);
 
   /** Carevi čiji se novčići skupljaju na turama (FZ-18); bez njih nema riznice. */
   readonly emperors = input<readonly Emperor[]>([]);
@@ -85,6 +94,9 @@ export class TourPanel {
    */
   readonly stepTo = output<number | undefined>();
 
+  /** Javlja da traku treba ponovo raširiti u ceo list (pregled ture). */
+  readonly restored = output<void>();
+
   /** Javlja stanicu na koju je korisnik kliknuo, da se otvori njen karton. */
   readonly stopPicked = output<Poi>();
 
@@ -96,6 +108,17 @@ export class TourPanel {
 
   private readonly treasury = inject(TreasuryService);
   private readonly injector = inject(Injector);
+
+  /** Da li je list na telefonu otvoren do kraja (ručica). */
+  protected readonly expanded = signal(false);
+
+  /**
+   * Da li se na telefonu prikazuje uska traka umesto lista: u obilasku ture
+   * ili kad je tura smanjena. Na računaru traka je sakrivena stilom.
+   */
+  protected readonly showStrip = computed(
+    () => this.selected() !== undefined && (this.stopIndex() !== undefined || this.minimized()),
+  );
 
   /** Da li je otvoren album riznice (FZ-19). */
   protected readonly treasuryOpen = signal(false);

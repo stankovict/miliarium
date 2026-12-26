@@ -6,12 +6,26 @@
     <path class="card__rule" [attr.d]="outlines.rule" vector-effect="non-scaling-stroke" />
   </svg>
 
+  <!-- Ručica: na telefonu otvara ceo karton ili ga spušta da se vidi mapa -->
+  <app-sheet-handle [(expanded)]="expanded" />
+
   <header class="card__head">
     <app-coin-mark [category]="category()" [size]="44" />
     <p class="card__kicker">{{ category() ? i18n.text(category()?.name) : i18n.t('place') }}</p>
     <button type="button" class="card__close" (click)="closed.emit()">
       {{ closeLabel() ?? i18n.t('close') }}
     </button>
+    @if (dismissible()) {
+      <button
+        type="button"
+        class="card__dismiss"
+        [attr.aria-label]="i18n.t('dismiss')"
+        [title]="i18n.t('dismiss')"
+        (click)="dismissed.emit()"
+      >
+        ×
+      </button>
+    }
   </header>
 
   <!-- Luk: stvarna fotografija, ili skica kategorije dok fotografije nema -->

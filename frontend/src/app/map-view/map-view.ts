@@ -90,11 +90,17 @@ interface Selection {
   marker: L.Marker;
 }
 
-/** Deo visine ekrana koji na telefonu pokriva list sa turom (isto kao 50dvh u stilu lista). */
-const VISINA_LISTA_TURE = 0.5;
+/** Deo visine ekrana koji na telefonu pokriva nizak list (isto kao 42dvh u stilovima listova). */
+const VISINA_LISTA_TURE = 0.42;
 
-/** Deo visine ekrana koji na telefonu pokriva karton (isto kao 68dvh u stilu kartona). */
-const VISINA_KARTONA = 0.68;
+/** Deo visine ekrana koji na telefonu pokriva nizak karton (isto kao 42dvh u stilu kartona). */
+const VISINA_KARTONA = 0.42;
+
+/** Približna donja ivica sklopljene kartuše na telefonu (px), dok je otvoren list. */
+const VISINA_SKLOPLJENE_KARTUSE = 130;
+
+/** Približna visina uske trake obilaska na telefonu (px), sa razmakom. */
+const VISINA_TRAKE = 120;
 
 /** Red ključa karte: kategorija i broj mesta u njoj. */
 export interface LegendItem {
@@ -238,6 +244,27 @@ export class MapView implements AfterViewInit, OnDestroy {
   /** Redni broj (od 0) trenutne stanice u obilasku; `undefined` van obilaska. */
   protected readonly tourStop = signal<number | undefined>(undefined);
 
+  /** Da li je ekran uzak (telefon); prati promenu veličine prozora. */
+  protected readonly narrow = signal(isNarrowScreen());
+
+  /** Da li je otvoren neki list: karton, ture ili „U blizini”. */
+  protected readonly panelOpen = computed(
+    () => this.selected() !== undefined || this.toursOpen() || this.nearbyOpen(),
+  );
+
+  /** Da li je tura na telefonu smanjena na usku traku (posle „×” na kartonu). */
+  protected readonly tourMinimized = signal(false);
+
+  /** Da li karton ima i „×”: kad je otvoren iz ture ili liste „U blizini”. */
+  protected readonly detailDismissible = computed(() => this.toursOpen() || this.nearbyOpen());
+
+  /** Prati prelazak između telefona i šireg ekrana. */
+  private readonly narrowQuery =
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia(`(max-width: ${SIROKI_EKRAN - 1}px)`)
+      : undefined;
+  private readonly onNarrowChange = (event: MediaQueryListEvent) => this.narrow.set(event.matches);
+
   /** Linija izabrane ture na mapi. */
   private routeLayer?: L.LayerGroup;
 
@@ -266,6 +293,7 @@ export class MapView implements AfterViewInit, OnDestroy {
       const panelOpen = this.selected() !== undefined || this.toursOpen() || this.nearbyOpen();
       this.mapContainer().nativeElement.classList.toggle('detail-open', panelOpen);
     });
+    this.narrowQuery?.addEventListener('change', this.onNarrowChange);
     // Kada se osvoji novčić, značke stanica izabrane ture se osvežavaju (otisak postaje novčić)
     effect(() => {
       this.treasury.earned();
@@ -369,6 +397,7 @@ export class MapView implements AfterViewInit, OnDestroy {
 
   /** Uklanja mapu kada se komponenta uništi, da ne ostane u memoriji. */
   ngOnDestroy(): void {
+    this.narrowQuery?.removeEventListener('change', this.onNarrowChange);
     this.stopLocation();
     clearTimeout(this.messageTimer);
     clearTimeout(this.coinToastTimer);
@@ -415,8 +444,23 @@ export class MapView implements AfterViewInit, OnDestroy {
     }
     this.clearSelection(false);
     this.nearbyOpen.set(false);
+    this.tourMinimized.set(false);
     this.toursOpen.set(true);
     this.focusTourPanel();
+  }
+
+  /**
+   * „×” na kartonu: zatvara karton i ostavlja mapu. Ako je izabrana tura, ostaje na mapi
+   * kao uska traka (FZ-08/09); inače se zatvara i list sa koga je karton otvoren.
+   */
+  protected dismissDetail(): void {
+    this.clearSelection(false);
+    if (this.toursOpen() && this.activeTour()) {
+      this.tourMinimized.set(true);
+      return;
+    }
+    this.closeTours();
+    this.nearbyOpen.set(false);
   }
 
   /**
@@ -475,6 +519,7 @@ export class MapView implements AfterViewInit, OnDestroy {
   /** Zatvara list sa turama i sklanja izabranu turu sa mape. */
   protected closeTours(): void {
     this.clearTour();
+    this.tourMinimized.set(false);
     this.toursOpen.set(false);
   }
 
@@ -487,6 +532,7 @@ export class MapView implements AfterViewInit, OnDestroy {
       return;
     }
     this.clearTour();
+    this.tourMinimized.set(false);
     this.activeTour.set(tour);
 
     // Stanice moraju da se vide, i kada je njihova kategorija bila isključena
@@ -508,10 +554,10 @@ export class MapView implements AfterViewInit, OnDestroy {
       const size = this.map.getSize();
       const narrow = isNarrowScreen();
       // Na telefonu je gore kartuša, a dole list sa turom: tura se smešta između njih
-      const mastheadBottom = this.mastheadBottom();
       this.map.fitBounds(L.latLngBounds(points), {
         maxZoom: 17,
-        paddingTopLeft: [40, narrow ? mastheadBottom + 24 : 40],
+        // Na telefonu je kartuša sklopljena dok je list otvoren
+        paddingTopLeft: [40, narrow ? VISINA_SKLOPLJENE_KARTUSE : 40],
         // Na širokom ekranu je list desno, pa se tura smešta levo od njega
         paddingBottomRight: narrow ? [40, size.y * VISINA_LISTA_TURE + 24] : [470, 40],
       });
@@ -531,6 +577,7 @@ export class MapView implements AfterViewInit, OnDestroy {
     const poiId = index === undefined ? undefined : tour.poiIds[index];
     const poi = this.pois().find((p) => p.id === poiId);
     this.tourStop.set(poi ? index : undefined);
+    this.tourMinimized.set(false);
     this.markTourStops();
     if (!poi) {
       this.focusTourPanel();
@@ -541,22 +588,13 @@ export class MapView implements AfterViewInit, OnDestroy {
     const size = this.map.getSize();
     let offset: L.PointTuple = [235, 0];
     if (isNarrowScreen()) {
-      // Stanica ide na sredinu pojasa između kartuše i lista sa turom
-      const visibleTop = this.mastheadBottom();
-      const visibleBottom = size.y * (1 - VISINA_LISTA_TURE);
+      // Stanica ide na sredinu pojasa između sklopljene kartuše i uske trake obilaska
+      const visibleTop = VISINA_SKLOPLJENE_KARTUSE;
+      const visibleBottom = size.y - VISINA_TRAKE;
       offset = [0, size.y / 2 - (visibleTop + visibleBottom) / 2];
     }
     const center = this.map.project([poi.lat, poi.lng], zoom).add(offset);
     this.map.setView(this.map.unproject(center, zoom), zoom);
-  }
-
-  /** Donja ivica kartuše na ekranu (px), za smeštanje sadržaja ispod nje na telefonu. */
-  private mastheadBottom(): number {
-    return (
-      this.mapContainer()
-        .nativeElement.parentElement?.querySelector('app-masthead')
-        ?.getBoundingClientRect().bottom ?? 0
-    );
   }
 
   /** Vraća listu svih tura i sklanja izabranu turu sa mape. */
@@ -708,7 +746,8 @@ export class MapView implements AfterViewInit, OnDestroy {
       return;
     }
     const height = this.map.getSize().y;
-    const visibleCenterY = (height * (1 - VISINA_KARTONA)) / 2;
+    // Sredina pojasa između sklopljene kartuše i niskog kartona
+    const visibleCenterY = (VISINA_SKLOPLJENE_KARTUSE + height * (1 - VISINA_KARTONA)) / 2;
     const point = this.map.latLngToContainerPoint([poi.lat, poi.lng]);
     this.map.panBy([0, point.y - visibleCenterY]);
   }

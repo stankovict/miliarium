@@ -463,6 +463,157 @@ app-poi-detail .card__links .card__link--save {
   color: #b07d1e;
 }
 
+/* ---------- Ručica, uska traka i „×” (telefon) ---------- */
+
+/* Na računaru nema ručice ni uske trake; list je uvek ceo */
+app-sheet-handle,
+.walk-strip {
+  display: none;
+}
+
+/* „×” na kartonu otvorenom iz ture ili liste: zatvara karton, mapa ostaje */
+app-poi-detail .card__dismiss {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin-left: 0.375rem;
+  font: 1.25rem/1 var(--font-text);
+  color: var(--color-ink);
+  cursor: pointer;
+  background: #fff8ea;
+  border: 1.3px solid var(--color-ink);
+  border-radius: 50%;
+}
+
+@media (max-width: 719px) {
+  /* Ručica na vrhu lista: dodir ili povlačenje otvara ceo list ili ga spušta */
+  app-sheet-handle {
+    display: block;
+    margin: -0.75rem -0.5rem 0.25rem;
+  }
+
+  .sheet-handle {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 1.5rem;
+    padding: 0;
+    cursor: grab;
+    touch-action: none;
+    background: none;
+    border: 0;
+  }
+
+  .sheet-handle__bar {
+    width: 2.75rem;
+    height: 0.3125rem;
+    background: rgb(74 46 31 / 35%);
+    border-radius: 999px;
+  }
+
+  app-poi-detail,
+  app-tour-panel,
+  app-nearby-panel {
+    transition: max-height 260ms ease;
+  }
+
+  /* Otvoren do kraja: skoro ceo ekran, sklopljena kartuša ostaje vidljiva iznad */
+  body app-poi-detail.is-expanded,
+  body app-tour-panel.is-expanded,
+  body app-nearby-panel.is-expanded {
+    max-height: 82dvh;
+  }
+
+  /* Dok je otvoren list, ključ karte se sklanja, da ne viri iza njega */
+  app-map-key.is-hidden-mobile {
+    display: none;
+  }
+
+  /* Uska traka obilaska: od lista ture ostaje samo jedan red, mapa je skoro ceo ekran */
+  body app-tour-panel.is-strip {
+    max-height: none;
+  }
+
+  app-tour-panel.is-strip .sheet {
+    padding: 0.75rem 0.875rem;
+  }
+
+  app-tour-panel.is-strip .sheet > :not(.walk-strip) {
+    display: none;
+  }
+
+  app-tour-panel.is-strip .walk-strip {
+    display: flex;
+  }
+
+  .walk-strip {
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  app-tour-panel .walk-strip .walk-strip__arrow {
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    font: 1.25rem/1 var(--font-text);
+    color: var(--color-ink);
+    cursor: pointer;
+    background: #fff8ea;
+    border: 1.3px solid var(--color-ink);
+    border-radius: 50% 46% 52% 48%;
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.35;
+    }
+  }
+
+  app-tour-panel .walk-strip .walk-strip__arrow--dark {
+    color: var(--color-paper);
+    background: var(--color-ink);
+  }
+
+  /* Naziv stanice: dodir otvara njen karton */
+  app-tour-panel .walk-strip .walk-strip__info {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    padding: 0.125rem 0.25rem;
+    font: inherit;
+    color: var(--color-ink);
+    text-align: left;
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+
+  .walk-strip__step {
+    font-size: 0.8125rem;
+    font-style: italic;
+    color: var(--color-charcoal);
+  }
+
+  .walk-strip__name {
+    overflow: hidden;
+    font-size: 1.125rem;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  app-tour-panel .walk-strip .walk-strip__start {
+    flex: none;
+    padding: 0.5rem 1.125rem;
+    font: italic 1rem var(--font-text);
+    color: var(--color-paper);
+    cursor: pointer;
+    background: var(--color-ink);
+    border: 0;
+    border-radius: 999px;
+  }
+}
+
 /* ---------- Telefon (do 719 px) ---------- */
 
 @media (min-width: 720px) {
@@ -478,8 +629,17 @@ app-poi-detail .card__links .card__link--save {
     padding: 0.875rem 1rem 0.875rem;
   }
 
-  app-masthead .masthead__top {
-    padding-right: 0;
+  /* Jači selektor od stila kartuše, koji gornjem redu ostavlja mesta za logo */
+  app-masthead .masthead .masthead__top {
+    padding-right: 2.25rem;
+  }
+
+  /* Dugme za sklapanje stoji u samom gornjem desnom uglu kartuše */
+  app-masthead .masthead .masthead__collapse {
+    position: absolute;
+    top: 0.625rem;
+    right: 0.625rem;
+    margin: 0;
   }
 
   /* Verzija se ne vidi na telefonu, jer gornji red nema mesta za nju */
