@@ -10,11 +10,14 @@ import {
   effect,
   inject,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import * as L from 'leaflet';
 import { catchError, forkJoin, of } from 'rxjs';
+import { LanguageService } from '../i18n/language.service';
+import { MessageKey } from '../i18n/messages';
 import { MapKey } from '../map-key/map-key';
 import { MaterialDefs } from '../material-defs/material-defs';
 import { Masthead } from '../masthead/masthead';
@@ -34,6 +37,7 @@ import {
   createUserMarker,
   locationErrorMessage,
   setLocateActive,
+  setLocateLabels,
 } from './user-location';
 
 /** Centar Sremske Mitrovice (WGS84: geografska širina, dužina). */
@@ -84,6 +88,7 @@ export interface LegendItem {
  * Dugme „Ture" otvara listu tura (FZ-07); izabrana tura se crta kao linija sa
  * numerisanim stanicama, a ostala mesta izblede (FZ-08).
  * U obilasku ture mapa prati trenutnu stanicu (FZ-09).
+ * Svi natpisi, i oni koje crta Leaflet, prate izabrani jezik (FZ-10).
  */
 @Component({
   imports: [MapKey, Masthead, MaterialDefs, PoiDetail, TourPanel],
@@ -95,6 +100,8 @@ export class MapView implements AfterViewInit, OnDestroy {
   private readonly content = inject(ContentService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
+  /** Jezik interfejsa (FZ-10). */
+  protected readonly i18n = inject(LanguageService);
 
   /** Div iz šablona u koji Leaflet crta mapu. */
   private readonly mapContainer = viewChild.required<ElementRef<HTMLDivElement>>('mapContainer');
@@ -129,7 +136,7 @@ export class MapView implements AfterViewInit, OnDestroy {
   /** Centar prikaza zapisan u stepenima, minutima i sekundama. */
   protected readonly centerLabel = computed(() => {
     const [lat, lng] = this.center();
-    return formatLatLng(lat, lng);
+    return formatLatLng(lat, lng, this.i18n.lang());
   });
 
   /** Kategorije koje imaju bar jedno mesto, redom iz `categories.json`. */
@@ -159,9 +166,9 @@ export class MapView implements AfterViewInit, OnDestroy {
    */
   protected readonly detailCloseLabel = computed(() => {
     if (!this.toursOpen()) {
-      return 'zatvori';
+      return this.i18n.t('close');
     }
-    return this.activeTour() ? '← nazad na turu' : '← nazad na ture';
+    return this.i18n.t(this.activeTour() ? 'backToTour' : 'backToTours');
   });
 
   /** Redni broj (od 0) trenutne stanice u obilasku; `undefined` van obilaska. */
@@ -171,7 +178,10 @@ export class MapView implements AfterViewInit, OnDestroy {
   private routeLayer?: L.LayerGroup;
 
   /** Poruka kada lokacija nije dostupna (NFZ-06); `undefined` kada nema poruke. */
-  protected readonly locationMessage = signal<string | undefined>(undefined);
+  protected readonly locationMessage = signal<MessageKey | undefined>(undefined);
+
+  /** Atribucija podloge koja je trenutno na mapi (menja se sa jezikom). */
+  private attribution = osmAttribution('saradnici');
 
   /** Dugme „Moja lokacija" na mapi. */
   private locateControl?: ReturnType<typeof createLocateControl>;
@@ -192,6 +202,61 @@ export class MapView implements AfterViewInit, OnDestroy {
       const panelOpen = this.selected() !== undefined || this.toursOpen();
       this.mapContainer().nativeElement.classList.toggle('detail-open', panelOpen);
     });
+    // Kada se promeni jezik, prevode se i natpisi koje je nacrtao Leaflet
+    effect(() => {
+      this.i18n.lang();
+      untracked(() => this.applyLanguage());
+    });
+  }
+
+  /**
+   * Prevodi natpise koje Angular ne vidi, jer ih crta Leaflet:
+   * dugmad za zum i lokaciju, atribuciju podloge i nazive pored novčića.
+   */
+  private applyLanguage(): void {
+    if (!this.map) {
+      return;
+    }
+    const container = this.mapContainer().nativeElement;
+    for (const [selector, key] of [
+      ['.leaflet-control-zoom-in', 'zoomIn'],
+      ['.leaflet-control-zoom-out', 'zoomOut'],
+    ] as const) {
+      const button = container.querySelector(selector);
+      button?.setAttribute('title', this.i18n.t(key));
+      button?.setAttribute('aria-label', this.i18n.t(key));
+    }
+    setLocateLabels(
+      this.locateControl?.button,
+      this.i18n.t('locateTitle'),
+      this.i18n.t('locateLabel'),
+    );
+
+    const attribution = osmAttribution(this.i18n.t('attribution'));
+    if (attribution !== this.attribution) {
+      this.map.attributionControl.removeAttribution(this.attribution).addAttribution(attribution);
+      this.attribution = attribution;
+    }
+
+    // Natpis pored novčića: nova ikonica za buduće crtanje i odmah novi tekst na mapi
+    const byId = new Map(this.pois().map((p) => [p.id, p]));
+    for (const [poiId, entry] of this.entryByPoiId) {
+      const poi = byId.get(poiId);
+      if (!poi) {
+        continue;
+      }
+      const name = this.i18n.text(poi.name);
+      const index = this.markers.indexOf(entry.marker);
+      entry.marker.options.icon = createPoiIcon(entry.category, { label: name, index });
+      entry.marker.options.title = name;
+      const element = entry.marker.getElement();
+      const label = element?.querySelector('.poi-label');
+      if (label) {
+        label.textContent = name;
+      }
+      element?.setAttribute('title', name);
+    }
+    this.updateLabels();
   }
 
   /** Pravi mapu kada je div iz šablona spreman, pa učitava mesta. */
@@ -204,15 +269,13 @@ export class MapView implements AfterViewInit, OnDestroy {
 
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> saradnici',
+      attribution: this.attribution,
     }).addTo(this.map);
 
-    L.control
-      .zoom({ position: 'topright', zoomInTitle: 'Uvećaj', zoomOutTitle: 'Umanji' })
-      .addTo(this.map);
+    L.control.zoom({ position: 'topright' }).addTo(this.map);
     this.locateControl = createLocateControl(() => this.toggleLocation());
     this.locateControl.addTo(this.map);
+    this.applyLanguage();
     L.control.scale({ position: 'bottomleft', imperial: false, maxWidth: 140 }).addTo(this.map);
 
     this.drawHistoricalLabels();
@@ -443,7 +506,7 @@ export class MapView implements AfterViewInit, OnDestroy {
   }
 
   /** Prikazuje poruku o lokaciji, koja sama nestaje posle nekoliko sekundi. */
-  private showLocationMessage(message: string): void {
+  private showLocationMessage(message: MessageKey): void {
     clearTimeout(this.messageTimer);
     this.locationMessage.set(message);
     this.messageTimer = setTimeout(() => this.locationMessage.set(undefined), TRAJANJE_PORUKE);
@@ -525,7 +588,7 @@ export class MapView implements AfterViewInit, OnDestroy {
           this.tours.set(tours);
           this.showMarkers(categories, pois);
           this.legend.set(buildLegend(categories, pois));
-          this.updateLabels();
+          this.applyLanguage();
           // Posle uvodne animacije natpisi se pri zumu pojavljuju odmah, bez kašnjenja
           setTimeout(() => this.mapContainer().nativeElement.classList.add('labels-settled'), 2000);
         },
@@ -544,9 +607,9 @@ export class MapView implements AfterViewInit, OnDestroy {
     pois.forEach((poi, index) => {
       const category = categoryById.get(poi.categoryId);
       const marker = L.marker([poi.lat, poi.lng], {
-        icon: createPoiIcon(category, { label: poi.name.sr, index }),
-        title: poi.name.sr,
-        alt: poi.name.sr,
+        icon: createPoiIcon(category, { label: this.i18n.text(poi.name), index }),
+        title: this.i18n.text(poi.name),
+        alt: this.i18n.text(poi.name),
         keyboard: true,
       });
       marker.on('click', () => this.select({ poi, category, marker }));
@@ -665,6 +728,11 @@ export class MapView implements AfterViewInit, OnDestroy {
 
     elements.forEach((el, i) => el.classList.toggle('label-collides', !visible[i]));
   }
+}
+
+/** Atribucija OpenStreetMap podloge; `contributors` je reč „saradnici” na jeziku interfejsa. */
+function osmAttribution(contributors: string): string {
+  return `&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> ${contributors}`;
 }
 
 /** Pravi redove ključa karte: samo kategorije koje imaju bar jedno mesto. */

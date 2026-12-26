@@ -1,4 +1,6 @@
-import { Component, ElementRef, computed, input, output, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, inject, input, output, viewChild } from '@angular/core';
+import { LanguageService } from '../i18n/language.service';
+import { MessageKey } from '../i18n/messages';
 import { Poi, Tour, TourMode } from '../models/content';
 import { OUTLINES } from '../poi-detail/poi-detail';
 import { formatDistance, formatDuration, stopsLabel, toRoman, tourMeta } from './tour-format';
@@ -6,14 +8,14 @@ import { formatDistance, formatDuration, stopsLabel, toRoman, tourMeta } from '.
 /** Grupa u listi tura: naslov i ture tog načina obilaska. */
 interface TourGroup {
   mode: TourMode;
-  label: string;
+  label: MessageKey;
   tours: Tour[];
 }
 
-/** Naslovi grupa, redom kojim se prikazuju. */
-const GROUPS: { mode: TourMode; label: string }[] = [
-  { mode: 'walk', label: 'Pešice' },
-  { mode: 'drive', label: 'Vožnjom' },
+/** Naslovi grupa (ključevi tekstova), redom kojim se prikazuju. */
+const GROUPS: { mode: TourMode; label: MessageKey }[] = [
+  { mode: 'walk', label: 'walk' },
+  { mode: 'drive', label: 'drive' },
 ];
 
 /**
@@ -35,6 +37,9 @@ const GROUPS: { mode: TourMode; label: string }[] = [
   },
 })
 export class TourPanel {
+  /** Jezik interfejsa (FZ-10). */
+  protected readonly i18n = inject(LanguageService);
+
   /** Sve ture iz `tours.json`. */
   readonly tours = input.required<readonly Tour[]>();
 
@@ -68,11 +73,23 @@ export class TourPanel {
   private readonly title = viewChild.required<ElementRef<HTMLHeadingElement>>('title');
 
   protected readonly outlines = OUTLINES;
-  protected readonly meta = tourMeta;
   protected readonly roman = toRoman;
   protected readonly duration = formatDuration;
-  protected readonly distance = formatDistance;
-  protected readonly stops = stopsLabel;
+
+  /** Opis ture za listu, na jeziku interfejsa. */
+  protected meta(tour: Tour): string {
+    return tourMeta(tour, this.i18n.lang());
+  }
+
+  /** Dužina ture, na jeziku interfejsa. */
+  protected distance(km: number): string {
+    return formatDistance(km, this.i18n.lang());
+  }
+
+  /** Broj stanica, na jeziku interfejsa. */
+  protected stops(count: number): string {
+    return stopsLabel(count, this.i18n.lang());
+  }
 
   /** Ture podeljene po načinu obilaska; prazne grupe se ne prikazuju. */
   protected readonly groups = computed<TourGroup[]>(() =>

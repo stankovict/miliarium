@@ -1,4 +1,5 @@
-import { Component, input, output } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
+import { LanguageService } from '../i18n/language.service';
 import { Poi } from '../models/content';
 import { PlaceSearch } from '../place-search/place-search';
 
@@ -17,6 +18,7 @@ const CARTOUCHE = {
 /**
  * Zaglavlje aplikacije kao kartuša sa starog atlasa: oznaka Probus, naslov SIRMIVM
  * (rimskim slovima, V umesto U), koordinate centra prikaza, pretraga (FZ-05) i dugme „Ture” (FZ-07).
+ * Gore desno je izbor jezika SR · EN (FZ-10).
  * Preko ugla je logo Probus, rimski novčić sa slovom P, isti kao ikonica aplikacije.
  */
 @Component({
@@ -26,6 +28,9 @@ const CARTOUCHE = {
   templateUrl: './masthead.html',
 })
 export class Masthead {
+  /** Jezik interfejsa i izbor jezika (FZ-10). */
+  protected readonly i18n = inject(LanguageService);
+
   /** Sva mesta, za pretragu. */
   readonly pois = input.required<readonly Poi[]>();
 

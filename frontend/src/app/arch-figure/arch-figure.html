@@ -1,7 +1,7 @@
 <figure class="arch">
   @if (photo(); as img) {
-    <img [src]="img.src" [alt]="img.alt.sr" loading="lazy" />
-    <span class="arch__tag">Fotografija</span>
+    <img [src]="img.src" [alt]="i18n.text(img.alt)" loading="lazy" />
+    <span class="arch__tag">{{ i18n.t('photo') }}</span>
   } @else {
     <svg class="arch__sketch" viewBox="0 0 24 24" aria-hidden="true">
       <path [attr.d]="sketch()" />
@@ -18,6 +18,6 @@
       · {{ img.year }}.
     }
   } @else {
-    Fotografija ovog mesta još nije dodata.
+    {{ i18n.t('noPhoto') }}
   }
 </p>

@@ -1,3 +1,5 @@
+import { Lang } from '../i18n/messages';
+
 /**
  * Pretvara decimalni stepen u stepene, minute i sekunde, npr. 44.9764 → 44°58′35″.
  * Sekunde se zaokružuju; 60″ prelazi u sledeći minut.
@@ -24,9 +26,12 @@ export function toDms(value: number): string {
 /**
  * Formatira tačku kao u srpskoj kartografiji:
  * „44°58′35″ SGŠ · 19°36′44″ IGD” (severne geografske širine, istočne geografske dužine).
+ * Na engleskom: „44°58′35″ N · 19°36′44″ E”.
  */
-export function formatLatLng(lat: number, lng: number): string {
-  const latLabel = lat >= 0 ? 'SGŠ' : 'JGŠ';
-  const lngLabel = lng >= 0 ? 'IGD' : 'ZGD';
+export function formatLatLng(lat: number, lng: number, lang: Lang = 'sr'): string {
+  const [north, south, east, west] =
+    lang === 'en' ? ['N', 'S', 'E', 'W'] : ['SGŠ', 'JGŠ', 'IGD', 'ZGD'];
+  const latLabel = lat >= 0 ? north : south;
+  const lngLabel = lng >= 0 ? east : west;
   return `${toDms(lat)} ${latLabel} · ${toDms(lng)} ${lngLabel}`;
 }

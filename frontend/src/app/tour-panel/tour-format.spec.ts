@@ -34,4 +34,10 @@ describe('tour-format', () => {
     expect(toRoman(9)).toBe('IX');
     expect(toRoman(14)).toBe('XIV');
   });
+
+  it('na engleskom piše stops i decimalnu tačku', () => {
+    expect(stopsLabel(1, 'en')).toBe('1 stop');
+    expect(stopsLabel(3, 'en')).toBe('3 stops');
+    expect(formatDistance(0.4, 'en')).toBe('0.4 km');
+  });
 });

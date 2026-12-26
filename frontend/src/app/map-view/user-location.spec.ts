@@ -5,23 +5,15 @@ import {
   createUserMarker,
   locationErrorMessage,
   setLocateActive,
+  setLocateLabels,
 } from './user-location';
 
 describe('locationErrorMessage', () => {
-  it('objašnjava odbijenu dozvolu', () => {
-    expect(locationErrorMessage(1)).toContain('odbijen');
-  });
-
-  it('objašnjava nedostupnu lokaciju', () => {
-    expect(locationErrorMessage(2)).toContain('nije dostupna');
-  });
-
-  it('objašnjava isteklo vreme', () => {
-    expect(locationErrorMessage(3)).toContain('na vreme');
-  });
-
-  it('javlja kada pregledač ne podržava lokaciju', () => {
-    expect(locationErrorMessage(undefined)).toContain('ne podržava');
+  it('za svaku šifru greške bira svoju poruku', () => {
+    expect(locationErrorMessage(1)).toBe('locDenied');
+    expect(locationErrorMessage(2)).toBe('locUnavailable');
+    expect(locationErrorMessage(3)).toBe('locTimeout');
+    expect(locationErrorMessage(undefined)).toBe('locUnsupported');
   });
 });
 
@@ -62,6 +54,7 @@ describe('dugme „Moja lokacija”', () => {
   it('ima naziv za čitač ekrana i stanje uključeno/isključeno', () => {
     const control = createLocateControl(() => undefined).addTo(map);
     const button = control.button!;
+    setLocateLabels(button, 'Moja lokacija', 'Prikaži moju lokaciju');
     expect(button.getAttribute('aria-label')).toBe('Prikaži moju lokaciju');
     expect(button.getAttribute('aria-pressed')).toBe('false');
 

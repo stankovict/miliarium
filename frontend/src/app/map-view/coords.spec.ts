@@ -16,4 +16,8 @@ describe('coords', () => {
   it('koristi južnu širinu i zapadnu dužinu za negativne vrednosti', () => {
     expect(formatLatLng(-1, -1)).toBe('1°00′00″ JGŠ · 1°00′00″ ZGD');
   });
+
+  it('na engleskom piše N i E', () => {
+    expect(formatLatLng(44.9764, 19.6123, 'en')).toBe('44°58′35″ N · 19°36′44″ E');
+  });
 });

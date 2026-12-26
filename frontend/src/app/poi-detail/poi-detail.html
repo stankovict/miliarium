@@ -8,8 +8,10 @@
 
   <header class="card__head">
     <app-coin-mark [category]="category()" [size]="44" />
-    <p class="card__kicker">{{ category()?.name?.sr ?? 'Mesto' }}</p>
-    <button type="button" class="card__close" (click)="closed.emit()">{{ closeLabel() }}</button>
+    <p class="card__kicker">{{ category() ? i18n.text(category()?.name) : i18n.t('place') }}</p>
+    <button type="button" class="card__close" (click)="closed.emit()">
+      {{ closeLabel() ?? i18n.t('close') }}
+    </button>
   </header>
 
   <!-- Luk: stvarna fotografija, ili skica kategorije dok fotografije nema -->
@@ -18,8 +20,8 @@
   <!-- Rekonstrukcije i ilustracije: odvojene od fotografija i jasno označene -->
   @for (drawing of drawings(); track drawing.img.src) {
     <figure class="card__drawing">
-      <span class="card__tag card__tag--sketch">{{ drawing.label }}</span>
-      <img [src]="drawing.img.src" [alt]="drawing.img.alt.sr" loading="lazy" />
+      <span class="card__tag card__tag--sketch">{{ i18n.t(drawing.label) }}</span>
+      <img [src]="drawing.img.src" [alt]="i18n.text(drawing.img.alt)" loading="lazy" />
       <figcaption>
         {{ drawing.img.author }} · {{ drawing.img.license }}
         @if (drawing.img.year) {
@@ -29,16 +31,18 @@
     </figure>
   }
 
-  <h2 #title id="poi-detail-title" class="card__title" tabindex="-1">{{ poi().name.sr }}</h2>
+  <h2 #title id="poi-detail-title" class="card__title" tabindex="-1">
+    {{ i18n.text(poi().name) }}
+  </h2>
   <!-- Potez četkom u boji kategorije, kao ispod naslova u kartuši -->
   <svg class="card__brush" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true">
     <path d="M2 6C75 1 165 9 298 4L296 8C165 13 75 6 4 10Z" />
   </svg>
 
-  <p class="card__lede">{{ poi().shortDescription.sr }}</p>
+  <p class="card__lede">{{ i18n.text(poi().shortDescription) }}</p>
 
   @if (poi().description; as description) {
-    <p class="card__body">{{ description.sr }}</p>
+    <p class="card__body">{{ i18n.text(description) }}</p>
   }
 
   @if (hasFacts()) {
@@ -47,26 +51,28 @@
     <dl class="card__facts">
       @if (poi().address; as address) {
         <div class="card__fact">
-          <dt>Adresa</dt>
+          <dt>{{ i18n.t('address') }}</dt>
           <dd>{{ address }}</dd>
         </div>
       }
       @if (poi().openingHours; as hours) {
         <div class="card__fact">
-          <dt>Radno vreme</dt>
-          <dd>{{ hours.sr }}</dd>
+          <dt>{{ i18n.t('hours') }}</dt>
+          <dd>{{ i18n.text(hours) }}</dd>
         </div>
       }
       @if (poi().ticket; as ticket) {
         <div class="card__fact">
-          <dt>Ulaznica</dt>
-          <dd>{{ ticket.sr }}</dd>
+          <dt>{{ i18n.t('ticket') }}</dt>
+          <dd>{{ i18n.text(ticket) }}</dd>
         </div>
       }
     </dl>
   }
 
   @if (poi().website; as website) {
-    <a class="card__link" [href]="website" target="_blank" rel="noopener">Zvanični sajt ↗</a>
+    <a class="card__link" [href]="website" target="_blank" rel="noopener">{{
+      i18n.t('website')
+    }}</a>
   }
 </article>

@@ -6,10 +6,32 @@
     <path class="masthead__rule" [attr.d]="cartouche.inner" vector-effect="non-scaling-stroke" />
   </svg>
 
-  <p class="masthead__kicker">Probus</p>
+  <div class="masthead__top">
+    <p class="masthead__kicker">Probus</p>
+    <!-- Izbor jezika; aktivni jezik je podebljan -->
+    <div class="masthead__lang" role="group" [attr.aria-label]="i18n.t('languageLabel')">
+      <button
+        type="button"
+        lang="sr"
+        [attr.aria-pressed]="i18n.lang() === 'sr'"
+        (click)="i18n.setLang('sr')"
+      >
+        SR
+      </button>
+      <span aria-hidden="true">·</span>
+      <button
+        type="button"
+        lang="en"
+        [attr.aria-pressed]="i18n.lang() === 'en'"
+        (click)="i18n.setLang('en')"
+      >
+        EN
+      </button>
+    </div>
+  </div>
   <h1 class="masthead__title">
     <span aria-hidden="true">SIRMIVM</span>
-    <span class="visually-hidden">Sirmijum</span>
+    <span class="visually-hidden">{{ i18n.t('cityHidden') }}</span>
   </h1>
   <!-- Potez četkom ispod naslova -->
   <svg class="masthead__brush" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true">
@@ -34,7 +56,7 @@
         <circle cx="5" cy="17.5" r="1.8" />
         <circle cx="19" cy="14" r="1.8" />
       </svg>
-      Ture
+      {{ i18n.t('tours') }}
     </button>
   }
 

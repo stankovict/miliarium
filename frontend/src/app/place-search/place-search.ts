@@ -1,4 +1,5 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { LanguageService } from '../i18n/language.service';
 import { Poi } from '../models/content';
 import { searchPois } from './search';
 
@@ -18,6 +19,9 @@ const MAX_REZULTATA = 8;
   templateUrl: './place-search.html',
 })
 export class PlaceSearch {
+  /** Jezik interfejsa (FZ-10). */
+  protected readonly i18n = inject(LanguageService);
+
   /** Sva mesta među kojima se traži. */
   readonly pois = input.required<readonly Poi[]>();
 
@@ -32,7 +36,7 @@ export class PlaceSearch {
 
   /** Mesta čiji naziv sadrži uneti tekst. */
   protected readonly results = computed(() =>
-    searchPois(this.pois(), this.query()).slice(0, MAX_REZULTATA),
+    searchPois(this.pois(), this.query(), this.i18n.lang()).slice(0, MAX_REZULTATA),
   );
 
   /** Lista je otvorena kada u polju ima teksta. */

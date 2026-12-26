@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { Category, Poi, Tour } from '../models/content';
+import { LanguageService } from '../i18n/language.service';
 import { ContentService } from '../services/content.service';
 import { MapView, buildLegend } from './map-view';
 
@@ -165,6 +166,28 @@ describe('MapView', () => {
     expect(fixture.nativeElement.querySelectorAll('.poi-marker').length).toBe(2);
     const title = fixture.nativeElement.querySelector('app-poi-detail h2') as HTMLElement;
     expect(title.textContent).toContain('Prvo mesto');
+  });
+
+  it('na engleskom prevodi natpise pored novčića, dugmad i koordinate (FZ-10)', async () => {
+    const i18n = TestBed.inject(LanguageService);
+    i18n.setLang('en');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const label = fixture.nativeElement.querySelector('.poi-label') as HTMLElement;
+    expect(label.textContent).toBe('First place');
+    expect(
+      fixture.nativeElement.querySelector('.leaflet-control-zoom-in')?.getAttribute('title'),
+    ).toBe('Zoom in');
+    expect(fixture.nativeElement.querySelector('.masthead__coords')?.textContent).toContain(
+      ' N · ',
+    );
+    expect(
+      fixture.nativeElement.querySelector('.leaflet-control-attribution')?.textContent,
+    ).toContain('contributors');
+
+    i18n.setLang('sr');
+    await fixture.whenStable();
   });
 
   describe('ture (FZ-07, FZ-08)', () => {

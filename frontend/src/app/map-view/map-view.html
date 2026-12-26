@@ -1,6 +1,6 @@
 <div class="stage">
   <app-material-defs />
-  <div #mapContainer class="map" role="application" aria-label="Mapa Sremske Mitrovice"></div>
+  <div #mapContainer class="map" role="application" [attr.aria-label]="i18n.t('mapLabel')"></div>
 
   <!-- Zrno papira preko mape; samo izgled, ne prima klikove -->
   <div class="grain" aria-hidden="true"></div>
@@ -28,9 +28,9 @@
   <div class="map-notice-slot" role="status">
     @if (locationMessage(); as message) {
       <div class="map-notice">
-        <p>{{ message }}</p>
+        <p>{{ i18n.t(message) }}</p>
         <button type="button" class="map-notice__close" (click)="dismissLocationMessage()">
-          u redu
+          {{ i18n.t('ok') }}
         </button>
       </div>
     }

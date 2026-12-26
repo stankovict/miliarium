@@ -1,5 +1,6 @@
-import { Component, input, output } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { CoinMark } from '../coin-mark/coin-mark';
+import { LanguageService } from '../i18n/language.service';
 import { Category } from '../models/content';
 
 /** Red ključa: kategorija i broj mesta u njoj. */
@@ -24,6 +25,9 @@ const KEY_FRAME =
   templateUrl: './map-key.html',
 })
 export class MapKey {
+  /** Jezik interfejsa (FZ-10). */
+  protected readonly i18n = inject(LanguageService);
+
   /** Kategorije koje imaju bar jedno mesto. */
   readonly items = input.required<readonly KeyItem[]>();
 
