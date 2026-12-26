@@ -46,7 +46,7 @@ describe('createPoiIcon', () => {
   });
 
   it('postavlja središte novčića na tačku na mapi', () => {
-    expect(createPoiIcon(istorija, options).options.iconAnchor).toEqual([20, 20]);
+    expect(createPoiIcon(istorija, options).options.iconAnchor).toEqual([16, 16]);
   });
 });
 

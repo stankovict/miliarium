@@ -85,7 +85,7 @@ export function laurelBadgeSvg(): string {
     )
     .join('');
   return (
-    '<svg class="laurel-badge" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">' +
+    '<svg class="laurel-badge" viewBox="0 0 48 48" width="38" height="38" aria-hidden="true">' +
     `<path class="laurel-badge__stem" d="${stems}"/>` +
     `<g class="laurel-badge__leaves">${leafMarkup}</g></svg>`
   );

@@ -28,7 +28,7 @@ export const FALLBACK_COLOR = '#6f675b';
 const FALLBACK_DRAWING = 'info';
 
 /** Prečnik novčića u pikselima. */
-const SIZE = 40;
+const SIZE = 32;
 
 /** Dodatni podaci za marker. */
 export interface PoiIconOptions {
