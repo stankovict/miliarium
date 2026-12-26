@@ -17,7 +17,7 @@ const CARTOUCHE = {
 /**
  * Zaglavlje aplikacije kao kartuša sa starog atlasa: oznaka Probus, naslov SIRMIVM
  * (rimskim slovima, V umesto U), podnaslov, koordinate centra prikaza i pretraga (FZ-05).
- * Pečat SIRM u uglu je oznaka kojom je kovnica Sirmijuma obeležavala novac.
+ * Preko ugla je logo Probus, rimski novčić sa slovom P, isti kao ikonica aplikacije.
  */
 @Component({
   imports: [PlaceSearch],
@@ -36,10 +36,4 @@ export class Masthead {
   readonly picked = output<Poi>();
 
   protected readonly cartouche = CARTOUCHE;
-
-  /** Tačkice po obodu pečata, kao na rimskom novcu. */
-  protected readonly sealDots = Array.from({ length: 34 }, (_, i) => {
-    const a = (2 * Math.PI * i) / 34;
-    return { x: 40 + 31 * Math.cos(a), y: 40 + 31 * Math.sin(a) };
-  });
 }

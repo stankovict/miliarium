@@ -1,5 +1,5 @@
 // Zaglavlje kao kartuša sa starog atlasa: ručno ucrtan okvir, list ispod,
-// naslov SIRMIVM sa potezom četkom i pečat kovnice. Boje i fontovi su u src/styles.scss.
+// naslov SIRMIVM sa potezom četkom i logo Probus preko ugla. Boje i fontovi su u src/styles.scss.
 
 :host {
   position: absolute;
@@ -116,7 +116,7 @@
   color: var(--color-ink);
 }
 
-// Pečat kovnice: utisnut preko gornjeg desnog ugla kartuše, kao žig
+// Logo (novčić sa P) utisnut preko gornjeg desnog ugla kartuše, kao žig
 .masthead__seal {
   position: absolute;
   top: -0.875rem;
@@ -124,39 +124,8 @@
   width: 4.25rem;
   height: 4.25rem;
   transform: rotate(-10deg);
-  filter: drop-shadow(0.5px 1.5px 1px rgb(58 42 24 / 35%));
+  filter: drop-shadow(1px 3px 2px rgb(58 42 24 / 40%));
   pointer-events: none;
-}
-
-.masthead__seal-ring {
-  fill: var(--color-paper);
-  stroke: var(--color-terracotta);
-  stroke-width: 2;
-}
-
-.masthead__seal-dot {
-  fill: var(--color-terracotta);
-}
-
-.masthead__seal-line {
-  stroke: var(--color-terracotta);
-  stroke-width: 1.2;
-}
-
-.masthead__seal-small {
-  font-family: var(--font-mono);
-  font-size: 7.5px;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  fill: var(--color-terracotta);
-}
-
-.masthead__seal-mark {
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: 0.2em;
-  fill: var(--color-terracotta);
 }
 
 .visually-hidden {
@@ -168,7 +137,7 @@
   white-space: nowrap;
 }
 
-// Uski ekrani: manja kartuša, bez pečata (nema mesta)
+// Uski ekrani: manja kartuša, bez loga u uglu (nema mesta)
 @media (max-width: 719px) {
   :host {
     top: 0.5rem;

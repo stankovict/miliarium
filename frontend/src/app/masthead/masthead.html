@@ -24,14 +24,6 @@
 
   <app-place-search [pois]="pois()" (picked)="picked.emit($event)" />
 
-  <!-- Pečat kovnice SIRM -->
-  <svg class="masthead__seal" viewBox="0 0 80 80" aria-hidden="true">
-    <circle cx="40" cy="40" r="36" class="masthead__seal-ring" />
-    @for (dot of sealDots; track $index) {
-      <circle [attr.cx]="dot.x" [attr.cy]="dot.y" r="1.1" class="masthead__seal-dot" />
-    }
-    <line x1="20" y1="44" x2="60" y2="44" class="masthead__seal-line" />
-    <text x="40" y="36" text-anchor="middle" class="masthead__seal-small">kovnica</text>
-    <text x="40" y="60" text-anchor="middle" class="masthead__seal-mark">SIRM</text>
-  </svg>
+  <!-- Logo Probus (isti novčić kao ikonica aplikacije), utisnut preko ugla kao žig -->
+  <img class="masthead__seal" src="favicon.svg" alt="" width="68" height="68" />
 </header>
