@@ -1,29 +1,40 @@
 import { Category } from '../models/content';
-import { createPoiIcon, escapeHtml } from './poi-icon';
+import { DRAWINGS, FALLBACK_COLOR, createPoiIcon, escapeHtml, shade } from './poi-icon';
 
 describe('createPoiIcon', () => {
   const istorija: Category = {
     id: 'istorija',
     name: { sr: 'Istorija', en: 'History' },
     icon: 'columns',
-    color: '#a4472a',
+    color: '#b4492b',
   };
   const options = { label: 'Carska palata', index: 0 };
 
-  const htmlOf = (category: Category | undefined, label = options.label) =>
-    createPoiIcon(category, { ...options, label }).options.html as string;
+  const htmlOf = (category: Category | undefined, label = options.label, index = 0) =>
+    createPoiIcon(category, { label, index }).options.html as string;
 
-  it('boji teseru bojom kategorije', () => {
-    expect(htmlOf(istorija)).toContain('fill="#a4472a"');
+  it('boji novčić bojom kategorije', () => {
+    expect(htmlOf(istorija)).toContain('stop-color="#b4492b"');
   });
 
-  it('koristi boju kamena kada kategorija ne postoji', () => {
-    expect(htmlOf(undefined)).toContain('fill="#6f675b"');
+  it('utiskuje crtež kategorije', () => {
+    expect(htmlOf(istorija)).toContain(`d="${DRAWINGS['columns']}"`);
   });
 
-  it('koristi ikonu „info” kada ikona kategorije nije poznata', () => {
-    const nepoznata = htmlOf({ ...istorija, icon: 'nepostojeca' });
-    expect(nepoznata.replace('#a4472a', '#6f675b')).toBe(htmlOf(undefined));
+  it('koristi boju kamena i slovo „i” kada kategorija ne postoji', () => {
+    expect(htmlOf(undefined)).toContain(`stop-color="${FALLBACK_COLOR}"`);
+    expect(htmlOf(undefined)).toContain(`d="${DRAWINGS['info']}"`);
+  });
+
+  it('koristi boju kamena kada boja kategorije nije ispravna', () => {
+    expect(htmlOf({ ...istorija, color: 'red" onload="x' })).toContain(
+      `stop-color="${FALLBACK_COLOR}"`,
+    );
+  });
+
+  it('svaki novčić ima svoj prelaz boje', () => {
+    expect(htmlOf(istorija, 'a', 3)).toContain('id="coin-3"');
+    expect(htmlOf(istorija, 'a', 3)).toContain('url(#coin-3)');
   });
 
   it('prikazuje naziv mesta kao natpis', () => {
@@ -34,8 +45,15 @@ describe('createPoiIcon', () => {
     expect(htmlOf(istorija, '<b>x</b>')).toContain('&lt;b&gt;x&lt;/b&gt;');
   });
 
-  it('postavlja središte tesere na tačku na mapi', () => {
-    expect(createPoiIcon(istorija, options).options.iconAnchor).toEqual([17, 17]);
+  it('postavlja središte novčića na tačku na mapi', () => {
+    expect(createPoiIcon(istorija, options).options.iconAnchor).toEqual([20, 20]);
+  });
+});
+
+describe('shade', () => {
+  it('posvetljava i potamnjuje boju', () => {
+    expect(shade('#808080', 0.5)).toBe('#c0c0c0');
+    expect(shade('#808080', -0.5)).toBe('#404040');
   });
 });
 
