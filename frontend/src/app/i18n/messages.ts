@@ -69,6 +69,10 @@ const SR = {
   share: 'Podeli',
   shareCopied: 'Link je kopiran ✓',
   shareText: 'Pogledaj „{name}” na mapi Miliarium',
+  save: 'Sačuvaj',
+  saved: 'Sačuvano',
+  savedGroup: 'Sačuvana',
+  otherGroup: 'Ostala mesta',
 };
 
 /** Ključ jednog teksta interfejsa. */
@@ -137,6 +141,10 @@ const EN: Record<MessageKey, string> = {
   share: 'Share',
   shareCopied: 'Link copied ✓',
   shareText: 'Take a look at “{name}” on the Miliarium map',
+  save: 'Save',
+  saved: 'Saved',
+  savedGroup: 'Saved',
+  otherGroup: 'Other places',
 };
 
 /** Svi tekstovi interfejsa, po jeziku. */

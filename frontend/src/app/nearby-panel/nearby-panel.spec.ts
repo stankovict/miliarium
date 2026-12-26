@@ -65,4 +65,20 @@ describe('NearbyPanel', () => {
     (el.querySelector('.place') as HTMLButtonElement).click();
     expect(picked?.id).toBe('blizu');
   });
+
+  it('sačuvana mesta su na vrhu, u posebnom delu (FZ-14)', async () => {
+    fixture.componentRef.setInput('origin', { lat: 44.9764, lng: 19.6123 });
+    fixture.componentRef.setInput('favoriteIds', new Set(['daleko']));
+    await fixture.whenStable();
+
+    const groups = [...el.querySelectorAll('.group')].map((g) => g.textContent?.trim());
+    expect(groups).toEqual(['Sačuvana', 'Ostala mesta']);
+    expect(names()).toEqual(['Zasavica', 'Muzej']);
+    expect(el.querySelectorAll('.place__laurel').length).toBe(1);
+  });
+
+  it('bez sačuvanih mesta lista nema naslove delova', async () => {
+    await fixture.whenStable();
+    expect(el.querySelector('.group')).toBeNull();
+  });
 });

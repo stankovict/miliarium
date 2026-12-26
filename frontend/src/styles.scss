@@ -397,6 +397,57 @@ app-poi-detail .card__links .card__link--share {
   cursor: pointer;
 }
 
+/* Dugme „Sačuvaj” (FZ-14): kao „Podeli”, a kad je mesto sačuvano, zlatno kao venac */
+app-poi-detail .card__links .card__link--save {
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+  font: inherit;
+  font-style: italic;
+  color: var(--color-ink);
+  background: #fff8ea;
+  border: 1.3px solid var(--color-ink);
+  cursor: pointer;
+
+  &.is-saved {
+    background: linear-gradient(160deg, #f0c46a, #c48a26);
+  }
+}
+
+/* ---------- Omiljena mesta na mapi (FZ-14) ---------- */
+
+.is-favorite .coin {
+  position: relative;
+}
+
+/* Zlatan lovorov venac oko donje polovine novčića, iza njega */
+.laurel-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  overflow: visible;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.laurel-badge__stem {
+  fill: none;
+  stroke: #7a5418;
+  stroke-width: 1.2;
+}
+
+.laurel-badge__leaves {
+  fill: #d9a43a;
+  stroke: var(--color-ink);
+  stroke-width: 0.6;
+}
+
+/* Mali venac uz naziv sačuvanog mesta u listi „U blizini” */
+.place__laurel {
+  color: #b07d1e;
+}
+
 /* ---------- Telefon (do 719 px) ---------- */
 
 @media (min-width: 720px) {

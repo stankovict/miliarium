@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Category, Poi, PoiImage } from '../models/content';
+import { FavoritesService } from '../favorites/favorites.service';
 import { PoiDetail } from './poi-detail';
 
 describe('PoiDetail', () => {
@@ -178,5 +179,22 @@ describe('PoiDetail', () => {
       expect(writeText).toHaveBeenCalledWith(`${location.origin}/mesto/${minimalPoi.id}`);
       expect(button.textContent?.trim()).toBe('Link je kopiran ✓');
     });
+  });
+
+  it('dugme „Sačuvaj” čuva mesto među omiljenima i menja natpis (FZ-14)', async () => {
+    const el = await render(minimalPoi);
+    const button = el.querySelector('.card__link--save') as HTMLButtonElement;
+    expect(button.textContent?.trim()).toBe('Sačuvaj');
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+
+    button.click();
+    await fixture.whenStable();
+    expect(button.textContent?.trim()).toBe('Sačuvano');
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    expect(TestBed.inject(FavoritesService).has(minimalPoi.id)).toBe(true);
+
+    button.click();
+    await fixture.whenStable();
+    expect(TestBed.inject(FavoritesService).has(minimalPoi.id)).toBe(false);
   });
 });

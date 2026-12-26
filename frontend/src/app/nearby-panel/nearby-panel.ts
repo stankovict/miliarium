@@ -1,5 +1,7 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, ElementRef, computed, inject, input, output, viewChild } from '@angular/core';
 import { CoinMark } from '../coin-mark/coin-mark';
+import { LaurelIcon } from '../favorites/laurel-icon';
 import { LanguageService } from '../i18n/language.service';
 import { MessageKey } from '../i18n/messages';
 import { Category, Poi } from '../models/content';
@@ -10,9 +12,10 @@ import { LatLng, formatMeters, nearbyList } from './nearby';
  * List „U blizini” (FZ-13, SK-03): sva mesta poređana od najbližeg korisniku.
  * Dok se lokacija traži, to piše; ako lokacija nije dostupna, prikazuje poruku
  * i mesta po nazivu. Klik na mesto otvara njegov karton.
+ * Sačuvana mesta (FZ-14) su na vrhu, u posebnom delu.
  */
 @Component({
-  imports: [CoinMark],
+  imports: [CoinMark, LaurelIcon, NgTemplateOutlet],
   selector: 'app-nearby-panel',
   styleUrl: './nearby-panel.scss',
   templateUrl: './nearby-panel.html',
@@ -42,6 +45,9 @@ export class NearbyPanel {
   /** Razlog zašto lokacija nije dostupna (ključ teksta); `undefined` kada nema greške. */
   readonly error = input<MessageKey | undefined>();
 
+  /** Oznake sačuvanih mesta (FZ-14). */
+  readonly favoriteIds = input<ReadonlySet<string>>(new Set());
+
   /** Javlja mesto izabrano u listi. */
   readonly picked = output<Poi>();
 
@@ -55,6 +61,16 @@ export class NearbyPanel {
   /** Mesta sa udaljenošću, poređana za prikaz. */
   protected readonly items = computed(() =>
     nearbyList(this.pois(), this.origin(), this.i18n.lang()),
+  );
+
+  /** Sačuvana mesta, istim redosledom kao cela lista. */
+  protected readonly savedItems = computed(() =>
+    this.items().filter((item) => this.favoriteIds().has(item.poi.id)),
+  );
+
+  /** Mesta koja nisu sačuvana. */
+  protected readonly otherItems = computed(() =>
+    this.items().filter((item) => !this.favoriteIds().has(item.poi.id)),
   );
 
   /** Kategorije po oznaci, za brz pristup u šablonu. */
