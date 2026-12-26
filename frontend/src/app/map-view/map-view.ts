@@ -51,6 +51,7 @@ export interface LegendItem {
  * i mesta kao tesere u boji svoje kategorije (FZ-02), uz legendu kategorija
  * i živo očitavanje koordinata centra prikaza.
  * Klik na marker otvara panel sa detaljima mesta (FZ-03).
+ * Klik na sloj u legendi sakriva ili prikazuje mesta te kategorije (FZ-04).
  */
 @Component({
   imports: [PoiDetail],
@@ -78,6 +79,9 @@ export class MapView implements AfterViewInit, OnDestroy {
   /** Markeri redom iz `pois.json`; redosled je i prioritet natpisa. */
   private markers: L.Marker[] = [];
 
+  /** Kategorija svakog markera, za filter. */
+  private readonly markerCategory = new Map<L.Marker, string>();
+
   /** Centar trenutnog prikaza mape. */
   private readonly center = signal<L.LatLngTuple>(CENTAR_GRADA);
 
@@ -92,6 +96,9 @@ export class MapView implements AfterViewInit, OnDestroy {
 
   /** Da li je legenda otvorena; na uskim ekranima je podrazumevano zatvorena. */
   protected readonly legendOpen = signal(isWideScreen());
+
+  /** Oznake kategorija koje je korisnik isključio u legendi (FZ-04). */
+  protected readonly hiddenCategories = signal<ReadonlySet<string>>(new Set());
 
   /** Trenutno izabrano mesto; `undefined` kada je panel zatvoren. */
   protected readonly selected = signal<Selection | undefined>(undefined);
@@ -137,6 +144,24 @@ export class MapView implements AfterViewInit, OnDestroy {
     this.clearSelection(true);
   }
 
+  /** Uključuje ili isključuje prikaz mesta jedne kategorije (FZ-04). */
+  protected toggleCategory(categoryId: string): void {
+    const hidden = new Set(this.hiddenCategories());
+    if (hidden.has(categoryId)) {
+      hidden.delete(categoryId);
+    } else {
+      hidden.add(categoryId);
+    }
+    this.hiddenCategories.set(hidden);
+    this.applyFilter();
+  }
+
+  /** Ponovo prikazuje mesta svih kategorija. */
+  protected showAllCategories(): void {
+    this.hiddenCategories.set(new Set());
+    this.applyFilter();
+  }
+
   /** Pamti da li je korisnik otvorio ili zatvorio legendu. */
   protected onLegendToggle(event: Event): void {
     this.legendOpen.set((event.target as HTMLDetailsElement).open);
@@ -170,6 +195,7 @@ export class MapView implements AfterViewInit, OnDestroy {
 
     this.markerLayer.clearLayers();
     this.markers = [];
+    this.markerCategory.clear();
     pois.forEach((poi, index) => {
       const category = categoryById.get(poi.categoryId);
       const marker = L.marker([poi.lat, poi.lng], {
@@ -179,9 +205,32 @@ export class MapView implements AfterViewInit, OnDestroy {
         keyboard: true,
       });
       marker.on('click', () => this.select({ poi, category, marker }));
-      marker.addTo(this.markerLayer);
       this.markers.push(marker);
+      this.markerCategory.set(marker, poi.categoryId);
     });
+    this.applyFilter();
+  }
+
+  /**
+   * Na mapi ostavlja samo markere kategorija koje nisu isključene.
+   * Ako je izabrano mesto sakriveno, zatvara se i njegov panel.
+   */
+  private applyFilter(): void {
+    const hidden = this.hiddenCategories();
+    for (const marker of this.markers) {
+      const visible = !hidden.has(this.markerCategory.get(marker) ?? '');
+      if (visible && !this.markerLayer.hasLayer(marker)) {
+        this.markerLayer.addLayer(marker);
+      } else if (!visible && this.markerLayer.hasLayer(marker)) {
+        this.markerLayer.removeLayer(marker);
+      }
+    }
+
+    const current = this.selected();
+    if (current && !this.markerLayer.hasLayer(current.marker)) {
+      this.clearSelection(false);
+    }
+    this.updateLabels();
   }
 
   /** Otvara panel za izabrano mesto, ističe njegov marker i stavlja fokus na naslov panela. */
@@ -237,7 +286,8 @@ export class MapView implements AfterViewInit, OnDestroy {
 
     const elements = ordered
       .map((m) => m.getElement())
-      .filter((el): el is HTMLElement => el !== undefined);
+      // Sakriveni markeri (filter) nemaju element na mapi
+      .filter((el): el is HTMLElement => Boolean(el));
 
     // Prvo vrati sve natpise, da bi mogli da se izmere
     elements.forEach((el) => el.classList.remove('label-collides'));
