@@ -24,6 +24,14 @@ import { formatLatLng } from './coords';
 import { HISTORICAL_LABELS, createHistoricalLabel } from './historical-labels';
 import { createPoiIcon } from './poi-icon';
 import { Box, pickVisibleLabels } from './label-layout';
+import {
+  ROK_ZA_LOKACIJU,
+  createAccuracyCircle,
+  createLocateControl,
+  createUserMarker,
+  locationErrorMessage,
+  setLocateActive,
+} from './user-location';
 
 /** Centar Sremske Mitrovice (WGS84: geografska širina, dužina). */
 const CENTAR_GRADA: L.LatLngTuple = [44.9764, 19.6123];
@@ -36,6 +44,9 @@ const ZUM_ZA_MESTO = 16;
 
 /** Ispod ovog zuma svi natpisi pored markera se kriju, da mapa ne bude pretrpana. */
 const ZUM_ZA_NATPISE = 14;
+
+/** Posle koliko milisekundi poruka o lokaciji sama nestaje. */
+const TRAJANJE_PORUKE = 8000;
 
 /** Od ove širine ekrana (px) ključ karte je podrazumevano otvoren. */
 const SIROKI_EKRAN = 720;
@@ -63,6 +74,7 @@ export interface LegendItem {
  * Klik na marker otvara panel sa detaljima mesta (FZ-03).
  * Klik na kategoriju u ključu karte sakriva ili prikazuje njena mesta (FZ-04).
  * Pretraga u zaglavlju pronalazi mesto po nazivu i otvara ga (FZ-05).
+ * Dugme „Moja lokacija" prikazuje gde je korisnik, uz njegovu dozvolu (FZ-06).
  */
 @Component({
   imports: [MapKey, Masthead, MaterialDefs, PoiDetail],
@@ -120,6 +132,22 @@ export class MapView implements AfterViewInit, OnDestroy {
   /** Trenutno izabrano mesto; `undefined` kada je panel zatvoren. */
   protected readonly selected = signal<Selection | undefined>(undefined);
 
+  /** Poruka kada lokacija nije dostupna (NFZ-06); `undefined` kada nema poruke. */
+  protected readonly locationMessage = signal<string | undefined>(undefined);
+
+  /** Dugme „Moja lokacija" na mapi. */
+  private locateControl?: ReturnType<typeof createLocateControl>;
+
+  /** Broj praćenja lokacije iz `watchPosition`; `undefined` kada je praćenje isključeno. */
+  private watchId?: number;
+
+  /** Tačka „ovde si" i krug preciznosti; postoje dok je praćenje uključeno. */
+  private userMarker?: L.Marker;
+  private accuracyCircle?: L.Circle;
+
+  /** Tajmer koji sklanja poruku o lokaciji. */
+  private messageTimer?: ReturnType<typeof setTimeout>;
+
   /** Pravi mapu kada je div iz šablona spreman, pa učitava mesta. */
   ngAfterViewInit(): void {
     this.map = L.map(this.mapContainer().nativeElement, {
@@ -137,6 +165,8 @@ export class MapView implements AfterViewInit, OnDestroy {
     L.control
       .zoom({ position: 'topright', zoomInTitle: 'Uvećaj', zoomOutTitle: 'Umanji' })
       .addTo(this.map);
+    this.locateControl = createLocateControl(() => this.toggleLocation());
+    this.locateControl.addTo(this.map);
     L.control.scale({ position: 'bottomleft', imperial: false, maxWidth: 140 }).addTo(this.map);
 
     this.drawHistoricalLabels();
@@ -154,7 +184,88 @@ export class MapView implements AfterViewInit, OnDestroy {
 
   /** Uklanja mapu kada se komponenta uništi, da ne ostane u memoriji. */
   ngOnDestroy(): void {
+    this.stopLocation();
+    clearTimeout(this.messageTimer);
     this.map?.remove();
+  }
+
+  /**
+   * Uključuje ili isključuje prikaz lokacije korisnika (FZ-06).
+   * Pregledač pita za dozvolu tek na prvi klik, nikad sam od sebe.
+   * Lokacija se ne šalje nigde i ne čuva se: koristi se samo za tačku na mapi.
+   */
+  protected toggleLocation(): void {
+    if (this.watchId !== undefined) {
+      this.stopLocation();
+      return;
+    }
+    const geolocation = typeof navigator === 'undefined' ? undefined : navigator.geolocation;
+    if (!geolocation) {
+      this.showLocationMessage(locationErrorMessage(undefined));
+      return;
+    }
+
+    this.locationMessage.set(undefined);
+    setLocateActive(this.locateControl?.button, true);
+    let firstFix = true;
+    this.watchId = geolocation.watchPosition(
+      (position) => {
+        this.showUserPosition(position, firstFix);
+        firstFix = false;
+      },
+      (error) => {
+        this.stopLocation();
+        this.showLocationMessage(locationErrorMessage(error.code));
+      },
+      { enableHighAccuracy: true, timeout: ROK_ZA_LOKACIJU, maximumAge: 10000 },
+    );
+  }
+
+  /** Zatvara poruku o lokaciji. */
+  protected dismissLocationMessage(): void {
+    clearTimeout(this.messageTimer);
+    this.locationMessage.set(undefined);
+  }
+
+  /**
+   * Crta ili pomera tačku „ovde si" i krug preciznosti.
+   * Na prvo očitavanje mapa se pomera do korisnika; posle toga ne, da ne ometa razgledanje.
+   */
+  private showUserPosition(position: GeolocationPosition, centerOnUser: boolean): void {
+    if (!this.map) {
+      return;
+    }
+    const latlng: L.LatLngTuple = [position.coords.latitude, position.coords.longitude];
+    if (this.userMarker && this.accuracyCircle) {
+      this.userMarker.setLatLng(latlng);
+      this.accuracyCircle.setLatLng(latlng).setRadius(position.coords.accuracy);
+    } else {
+      this.accuracyCircle = createAccuracyCircle(latlng, position.coords.accuracy).addTo(this.map);
+      this.userMarker = createUserMarker(latlng).addTo(this.map);
+    }
+    if (centerOnUser) {
+      this.map.setView(latlng, Math.max(this.map.getZoom(), ZUM_ZA_MESTO));
+    }
+  }
+
+  /** Prekida praćenje lokacije i sklanja tačku sa mape. */
+  private stopLocation(): void {
+    if (this.watchId !== undefined) {
+      navigator.geolocation?.clearWatch(this.watchId);
+      this.watchId = undefined;
+    }
+    this.userMarker?.remove();
+    this.accuracyCircle?.remove();
+    this.userMarker = undefined;
+    this.accuracyCircle = undefined;
+    setLocateActive(this.locateControl?.button, false);
+  }
+
+  /** Prikazuje poruku o lokaciji, koja sama nestaje posle nekoliko sekundi. */
+  private showLocationMessage(message: string): void {
+    clearTimeout(this.messageTimer);
+    this.locationMessage.set(message);
+    this.messageTimer = setTimeout(() => this.locationMessage.set(undefined), TRAJANJE_PORUKE);
   }
 
   /**

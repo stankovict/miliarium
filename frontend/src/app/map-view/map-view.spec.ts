@@ -150,6 +150,84 @@ describe('MapView', () => {
     const title = fixture.nativeElement.querySelector('app-poi-detail h2') as HTMLElement;
     expect(title.textContent).toContain('Prvo mesto');
   });
+
+  describe('lokacija korisnika (FZ-06)', () => {
+    let success: PositionCallback | undefined;
+    let failure: PositionErrorCallback | undefined | null;
+    const clearWatch = vi.fn();
+
+    const locateButton = () =>
+      fixture.nativeElement.querySelector('.locate__button') as HTMLAnchorElement;
+
+    beforeEach(() => {
+      success = undefined;
+      failure = undefined;
+      clearWatch.mockClear();
+      Object.defineProperty(navigator, 'geolocation', {
+        configurable: true,
+        value: {
+          watchPosition: (ok: PositionCallback, err?: PositionErrorCallback | null) => {
+            success = ok;
+            failure = err;
+            return 7;
+          },
+          clearWatch,
+        },
+      });
+    });
+
+    afterEach(() => {
+      Object.defineProperty(navigator, 'geolocation', { configurable: true, value: undefined });
+    });
+
+    it('ne traži lokaciju dok korisnik ne klikne dugme', () => {
+      expect(success).toBeUndefined();
+    });
+
+    it('posle klika prikazuje tačku na mestu korisnika', () => {
+      locateButton().click();
+      success?.({
+        coords: { latitude: 44.97, longitude: 19.61, accuracy: 20 },
+      } as GeolocationPosition);
+
+      expect(fixture.nativeElement.querySelector('.user-location')).toBeTruthy();
+      expect(locateButton().getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('drugi klik prekida praćenje i sklanja tačku', () => {
+      locateButton().click();
+      success?.({
+        coords: { latitude: 44.97, longitude: 19.61, accuracy: 20 },
+      } as GeolocationPosition);
+      locateButton().click();
+
+      expect(clearWatch).toHaveBeenCalledWith(7);
+      expect(fixture.nativeElement.querySelector('.user-location')).toBeNull();
+    });
+
+    it('kada je dozvola odbijena, prikazuje poruku i mapa i dalje radi', async () => {
+      locateButton().click();
+      failure?.({ code: 1 } as GeolocationPositionError);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const notice = fixture.nativeElement.querySelector('.map-notice') as HTMLElement;
+      expect(notice.textContent).toContain('odbijen');
+      expect(fixture.nativeElement.querySelectorAll('.poi-marker').length).toBe(2);
+    });
+
+    it('dugme „u redu” zatvara poruku', async () => {
+      locateButton().click();
+      failure?.({ code: 2 } as GeolocationPositionError);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      (fixture.nativeElement.querySelector('.map-notice__close') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(fixture.nativeElement.querySelector('.map-notice')).toBeNull();
+    });
+  });
 });
 
 describe('buildLegend', () => {
