@@ -1,6 +1,6 @@
 # Miliarium
 
-_Miliarium Sirmiense_ · version 1.1 “Probus”
+_Miliarium Sirmiense_ · version 1.2 “Probus”
 
 An interactive tourist map of Sremska Mitrovica and ancient **Sirmium**, one of the capitals of the Roman Empire, drawn like a page from an old history atlas.
 
@@ -72,7 +72,7 @@ All places, categories and tours live in plain JSON files, so content can be add
 | `frontend/public/data/emperors.json`   | Emperors born in Sirmium: name, reign, coin metal and legend                                    |
 | `docs/katalog-mesta.json`              | Research catalog: sources, notes and verified coordinates for every place (not read by the app) |
 
-The map has 23 researched places and 7 tours: one for each of the five emperors and two walks through the town. Photos are being added step by step.
+The map has 22 researched places and 7 tours: one for each of the five emperors and two walks through the town. Photos are being added step by step.
 
 ## Project structure
 
