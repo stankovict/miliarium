@@ -113,6 +113,9 @@ body {
   border: 0;
 }
 
+.poi-marker .tessera svg {
+  display: block;
+}
 .poi-marker .tessera {
   display: block;
   transition: transform 160ms ease-out;
@@ -177,7 +180,6 @@ body {
   }
 }
 
-
 /* Izabrano mesto: tesera malo veća, sa prstenom od mastila */
 .poi-marker.is-selected .tessera {
   transform: scale(1.2);
@@ -185,4 +187,14 @@ body {
 
 .poi-marker.is-selected .tessera svg {
   filter: drop-shadow(0 0 0 var(--color-ink)) drop-shadow(0 0 1.5px var(--color-ink));
+}
+
+/* Natpis koji bi se preklopio sa drugim natpisom ili teserom se krije */
+.poi-marker.label-collides .poi-label {
+  display: none;
+}
+
+/* Posle uvodne animacije natpis se pojavljuje odmah kada se zumira */
+.labels-settled .poi-label {
+  animation: none;
 }
