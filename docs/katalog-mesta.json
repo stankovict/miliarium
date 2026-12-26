@@ -169,26 +169,26 @@
   {
     "id": "muzej-srema",
     "naziv": {
-      "sr": "Muzej Srema sa lapidarijumom",
-      "en": "Museum of Srem with Lapidarium"
+      "sr": "Muzej Srema (glavna zgrada i lapidarijum)",
+      "en": "Museum of Srem (main building and lapidarium)"
     },
     "kategorija": "muzej",
     "kratak_opis": {
-      "sr": "Gradski muzej sa antičkom zbirkom Sirmijuma i lapidarijumom u dvorištu.",
-      "en": "City museum with Sirmium's Roman collection and a lapidarium in the courtyard."
+      "sr": "Glavna zgrada muzeja sa antičkom zbirkom Sirmijuma i lapidarijumom u dvorištu.",
+      "en": "The museum's main building, with Sirmium's Roman collection and a lapidarium in the courtyard."
     },
     "opis": {
-      "sr": "Muzej je osnovan 1946. da čuva nalaze iz Sirmijuma i nalazi se u dve zgrade iz 18. veka, među njima i u kući porodice Bajić. Stalna postavka obuhvata mozaike, sarkofage, žrtvenike i skulpture, među njima torzo Minerve iz carske palate. U dvorišnom lapidarijumu su kameni spomenici i ostaci luksuzne gradske vile. Postavka „Srem kroz vekove“ prati region od srednjeg veka do 20. veka. Jedna od zgrada je nekadašnji štab vojnokrajiške brigade iz 18. veka, sa kipovima Minerve i Justicije na pročelju.",
-      "en": "Founded in 1946 to preserve finds from Sirmium, the museum occupies two 18th-century buildings, including the Bajić family house. The permanent display includes mosaics, sarcophagi, altars and sculptures, among them a torso of Minerva from the imperial palace. The courtyard lapidarium holds stone monuments and the remains of a luxurious town villa. The exhibition 'Srem through the Centuries' covers the region from the Middle Ages to the 20th century. One of its buildings is the former Military Frontier brigade headquarters from the 18th century, with statues of Minerva and Justitia on the façade."
+      "sr": "Muzej je osnovan 1946. da čuva nalaze iz Sirmijuma. Glavna zgrada iz 18. veka, kuća porodice Bajić, čuva stalnu postavku: mozaike, sarkofage, žrtvenike i skulpture, među njima torzo Minerve iz carske palate. U dvorišnom lapidarijumu su kameni spomenici i ostaci luksuzne gradske vile. Postavka „Srem kroz vekove“ prati region od srednjeg veka do 20. veka. Muzej ima i drugu zgradu, nekadašnji štab brigade kod Gradskog parka.",
+      "en": "Founded in 1946 to preserve finds from Sirmium, the museum keeps its permanent display in its main 18th-century building, the Bajić family house: mosaics, sarcophagi, altars and sculptures, among them a torso of Minerva from the imperial palace. The courtyard lapidarium holds stone monuments and the remains of a luxurious town villa. The exhibition 'Srem through the Centuries' covers the region from the Middle Ages to the 20th century. The museum also has a second building, the former brigade headquarters by the City Park."
     },
     "period": "osnovan 1946.",
     "povezani_car": null,
     "adresa": "Trg Svetog Stefana 15, Sremska Mitrovica",
     "koordinate": {
-      "lat": 44.96747,
-      "lng": 19.60618
+      "lat": 44.967447,
+      "lng": 19.605836
     },
-    "koordinate_izvor": "https://luxaurelius.zavodsm.rs/POI/Details/4",
+    "koordinate_izvor": "Ručna provera na OSM-u (Teodora, 26. 12. 2026)",
     "koordinate_sigurne": true,
     "radno_vreme": "Pon–pet 08–15, vikend 09–17",
     "ulaznica": null,
@@ -196,10 +196,9 @@
     "zastita": null,
     "fotografija": {
       "url": "images/muzej-srema.jpg",
-      "stranica": "https://commons.wikimedia.org/wiki/File:Sremska_Mitrovica_-_Museum_of_Srem_-_2022.jpg",
-      "autor": "Patrik Kunec (Wikimedia Commons)",
-      "licenca": "CC BY-SA 4.0",
-      "godina": 2022
+      "stranica": "https://commons.wikimedia.org/wiki/File:Lapidarijum,_Sremska_Mitrovica_01.jpg",
+      "autor": "Nikolina Šepić (Wikimedia Commons)",
+      "licenca": "CC BY-SA 4.0"
     },
     "stara_fotografija": null,
     "izvori": [
@@ -208,7 +207,49 @@
       "https://www.danas.rs/zivot/sirmijum-grad-u-kome-je-rodjeno-sest-rimskih-careva/",
       "https://vojvodina.travel/en/military-frontier-brigade-headquarters-sremska-mitrovica/"
     ],
-    "napomene": "Spojene stavke „Muzej Srema“, „Lapidarijum“ i „Galerijski prostor“. Dve adrese su objašnjene: muzej ima dve zgrade. Trg Svetog Stefana 15 je glavna adresa (Zavod), a Vuka Karadžića 3 je nekadašnji štab brigade, predat muzeju posle izgradnje novog suda početkom 1980-ih (vojvodina.travel). Na mapi ostaje jedna tačka, na glavnoj adresi. Koordinate sa Zavodove stranice POI/Details/4 su precizne; druga Zavodova stranica (POI/Details/3) ima grube koordinate (44.976, 19.612), koje su odbačene. Radno vreme je sa Zavodove festivalske stranice (2025), proveriti na sajtu muzeja. Turistička organizacija navodi i jedinice muzeja van ove zgrade: Muzej crkvene umetnosti u „Maloj crkvi“ i postavku u Spomen-parku. PAŽNJA: Zavodove koordinate muzeja su samo 6 m od pravoslavne crkve Sv. Dimitrija (isti trg); verovatno pokazuju na trg, a ne na zgradu. Obavezno proveriti na OSM-u. Tačka potvrđena na OSM-u (26. 12. 2026). Stavka „Trg narodnih heroja“ je izbačena: to je prostor muzeja sa lapidarijumom, pa nije posebno mesto (odluka autorke, 26. 12. 2026)."
+    "napomene": "Spojene stavke „Muzej Srema“, „Lapidarijum“ i „Galerijski prostor“. Dve adrese su objašnjene: muzej ima dve zgrade. Trg Svetog Stefana 15 je glavna adresa (Zavod), a Vuka Karadžića 3 je nekadašnji štab brigade, predat muzeju posle izgradnje novog suda početkom 1980-ih (vojvodina.travel). Na mapi ostaje jedna tačka, na glavnoj adresi. Koordinate sa Zavodove stranice POI/Details/4 su precizne; druga Zavodova stranica (POI/Details/3) ima grube koordinate (44.976, 19.612), koje su odbačene. Radno vreme je sa Zavodove festivalske stranice (2025), proveriti na sajtu muzeja. Turistička organizacija navodi i jedinice muzeja van ove zgrade: Muzej crkvene umetnosti u „Maloj crkvi“ i postavku u Spomen-parku. PAŽNJA: Zavodove koordinate muzeja su samo 6 m od pravoslavne crkve Sv. Dimitrija (isti trg); verovatno pokazuju na trg, a ne na zgradu. Obavezno proveriti na OSM-u. Tačka potvrđena na OSM-u (26. 12. 2026). Stavka „Trg narodnih heroja“ je izbačena: to je prostor muzeja sa lapidarijumom, pa nije posebno mesto (odluka autorke, 26. 12. 2026). Ispravka 26. 12. 2026: muzej ima dve zgrade na dve lokacije. Ova stavka je glavna zgrada sa lapidarijumom (Trg Svetog Stefana 15); zgrada štaba brigade kod parka je posebna stavka „muzej-srema-stab-brigade“, i na nju se odnosi fotografija Patrika Kuneca. Id „muzej-srema“ je zadržan jer je stanica tura sa novčićima. Fotografija glavne zgrade: „Lapidarijum, Sremska Mitrovica 01“ (Nikolina Šepić)."
+  },
+  {
+    "id": "muzej-srema-stab-brigade",
+    "naziv": {
+      "sr": "Muzej Srema – zgrada štaba brigade",
+      "en": "Museum of Srem – Brigade Headquarters"
+    },
+    "kategorija": "muzej",
+    "kratak_opis": {
+      "sr": "Zgrada vojnokrajiškog štaba iz 18. veka, danas deo Muzeja Srema.",
+      "en": "An 18th-century Military Frontier headquarters, now part of the Museum of Srem."
+    },
+    "opis": {
+      "sr": "Zgrada je podignuta u 18. veku kao štab brigade Vojne krajine. Na pročelju su kipovi Minerve i Justicije. Muzeju Srema predata je početkom 1980-ih, kad je sud dobio novu zgradu, i danas je jedna od dve muzejske zgrade. Stoji uz Gradski park.",
+      "en": "The building was raised in the 18th century as the headquarters of a Military Frontier brigade. Statues of Minerva and Justitia stand on its façade. It was handed over to the Museum of Srem in the early 1980s, when the court moved to a new building, and is now one of the museum's two buildings. It stands by the City Park."
+    },
+    "period": "18. vek; muzejska zgrada od početka 1980-ih",
+    "povezani_car": null,
+    "adresa": "Vuka Karadžića 3, Sremska Mitrovica",
+    "koordinate": {
+      "lat": 44.967253,
+      "lng": 19.609001
+    },
+    "koordinate_izvor": "Ručna provera na OSM-u (Teodora, 26. 12. 2026)",
+    "koordinate_sigurne": true,
+    "radno_vreme": null,
+    "ulaznica": null,
+    "sajt": "https://www.muzejsrema.com/",
+    "zastita": null,
+    "fotografija": {
+      "url": "images/muzej-srema-stab-brigade.jpg",
+      "stranica": "https://commons.wikimedia.org/wiki/File:Sremska_Mitrovica_-_Museum_of_Srem_-_2022.jpg",
+      "autor": "Patrik Kunec (Wikimedia Commons)",
+      "licenca": "CC BY-SA 4.0",
+      "godina": 2022
+    },
+    "stara_fotografija": null,
+    "izvori": [
+      "https://vojvodina.travel/en/military-frontier-brigade-headquarters-sremska-mitrovica/",
+      "https://www.muzejsrema.com/"
+    ],
+    "napomene": "Nova stavka (26. 12. 2026), izdvojena iz „Muzej Srema“: druga muzejska zgrada, kod Gradskog parka. Adresa Vuka Karadžića 3 je iz napomene stavke „Muzej Srema“ (vojvodina.travel); proveriti da li odgovara tački kod parka. Radno vreme nije poznato."
   },
   {
     "id": "crkva-svetog-stefana",
