@@ -40,8 +40,9 @@ describe('Masthead', () => {
     expect(logo.getAttribute('alt')).toBe('');
   });
 
-  it('prikazuje koordinate centra prikaza', () => {
-    expect(el.querySelector('.masthead__coords-value')?.textContent).toContain('SGŠ');
+  it('ispod naslova prikazuje koordinate centra prikaza', () => {
+    expect(el.querySelector('.masthead__coords')?.textContent).toContain('SGŠ');
+    expect(el.textContent).not.toContain('Sremska Mitrovica');
   });
 
   it('javlja mesto izabrano u pretrazi', async () => {

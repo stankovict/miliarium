@@ -23,11 +23,11 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-  filter: drop-shadow(2px 6px 7px rgb(58 42 24 / 28%));
+  filter: drop-shadow(0 1px 1px rgb(40 25 10 / 35%)) drop-shadow(4px 12px 14px rgb(40 25 10 / 24%));
 }
 
 .masthead__sheet {
-  fill: var(--color-ochre);
+  fill: url(#ochre-fill);
   stroke: var(--color-ink);
   stroke-width: 1.1;
   transform: translate(7px, 8px) rotate(1.2deg);
@@ -35,7 +35,8 @@
 }
 
 .masthead__paper {
-  fill: var(--color-paper);
+  fill: url(#paper-fill);
+  filter: url(#paper-grain);
   stroke: var(--color-ink);
   stroke-width: 1.6;
 }
@@ -48,11 +49,11 @@
 
 .masthead__kicker {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-family: var(--font-label);
+  font-size: 0.875rem;
   font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-variant-caps: all-small-caps;
   color: var(--color-terracotta);
 }
 
@@ -68,52 +69,29 @@
   line-height: 0.88;
   letter-spacing: 0.005em;
   color: var(--color-ink);
+  // Utisnuto mastilo, kao u knjigoveznici: svetla ivica ispod, tamna iznad
+  text-shadow:
+    0 1px 0 rgb(255 255 255 / 70%),
+    0 -1px 0 rgb(40 25 10 / 18%);
 }
 
 .masthead__brush {
   display: block;
   width: 78%;
-  height: 0.75rem;
-  margin-top: 0.125rem;
-  fill: var(--color-terracotta);
+  height: 0.5rem;
+  margin-top: 0.25rem;
+  // Tamnija terakota, kao tamna strana novčića na karti, da potez ne upada u oči
+  fill: color-mix(in srgb, var(--color-terracotta) 70%, #2a1a10);
 }
 
-.masthead__lede {
-  margin: 0.625rem 0 0;
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-style: italic;
-  font-variation-settings:
-    'opsz' 30,
-    'SOFT' 100,
-    'WONK' 1;
-  color: var(--color-ink);
-}
-
-.masthead__river {
-  font-weight: 600;
-  color: var(--color-blue);
-}
-
+// Koordinate centra prikaza: sitan kurziv, knjiški brojevi iste širine (da ne poskakuju)
 .masthead__coords {
-  display: grid;
-  gap: 0.125rem;
-  margin: 0.875rem 0 0;
-}
-
-.masthead__coords-label {
-  font-family: var(--font-mono);
-  font-size: 0.625rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  margin: 0.5rem 0 0;
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-style: italic;
+  font-variant-numeric: oldstyle-nums tabular-nums;
   color: var(--color-charcoal);
-}
-
-.masthead__coords-value {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-ink);
 }
 
 // Logo (novčić sa P) utisnut preko gornjeg desnog ugla kartuše, kao žig
@@ -147,10 +125,6 @@
 
   .masthead {
     padding: 1rem 1.125rem 1rem 1.125rem;
-  }
-
-  .masthead__lede {
-    font-size: 1rem;
   }
 
   .masthead__seal {

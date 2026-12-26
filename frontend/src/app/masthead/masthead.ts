@@ -16,7 +16,7 @@ const CARTOUCHE = {
 
 /**
  * Zaglavlje aplikacije kao kartuša sa starog atlasa: oznaka Probus, naslov SIRMIVM
- * (rimskim slovima, V umesto U), podnaslov, koordinate centra prikaza i pretraga (FZ-05).
+ * (rimskim slovima, V umesto U), koordinate centra prikaza i pretraga (FZ-05).
  * Preko ugla je logo Probus, rimski novčić sa slovom P, isti kao ikonica aplikacije.
  */
 @Component({
@@ -29,7 +29,7 @@ export class Masthead {
   /** Sva mesta, za pretragu. */
   readonly pois = input.required<readonly Poi[]>();
 
-  /** Koordinate centra prikaza, već zapisane u stepenima, minutima i sekundama. */
+  /** Koordinate centra prikaza, već formatirane (npr. 44°58′35″ SGŠ · 19°36′44″ IGD). */
   readonly coords = input('');
 
   /** Javlja mesto izabrano u pretrazi. */

@@ -63,7 +63,7 @@ describe('MapView', () => {
   });
 
   it('prikazuje koordinate centra grada u zaglavlju', () => {
-    const coords = fixture.nativeElement.querySelector('.masthead__coords-value') as HTMLElement;
+    const coords = fixture.nativeElement.querySelector('.masthead__coords') as HTMLElement;
     expect(coords.textContent).toContain('44°58′35″ SGŠ');
   });
 
