@@ -1,6 +1,6 @@
 # Miliarium
 
-_Miliarium Sirmiense_ · version 1.0 “Probus”
+_Miliarium Sirmiense_ · version 1.1 “Probus”
 
 An interactive tourist map of Sremska Mitrovica and ancient **Sirmium**, one of the capitals of the Roman Empire, drawn like a page from an old history atlas.
 
@@ -64,14 +64,15 @@ Then open http://localhost:4200.
 
 All places, categories and tours live in plain JSON files, so content can be added without touching the code:
 
-| File                                   | Contents                                                             |
-| -------------------------------------- | -------------------------------------------------------------------- |
-| `frontend/public/data/categories.json` | Categories with name, color and icon                                 |
-| `frontend/public/data/pois.json`       | Places: coordinates, texts in Serbian and English, details, images   |
-| `frontend/public/data/tours.json`      | Tours: stops in order, duration, length, on foot or driving, emperor |
-| `frontend/public/data/emperors.json`   | Emperors born in Sirmium: name, reign, coin metal and legend         |
+| File                                   | Contents                                                                                        |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `frontend/public/data/categories.json` | Categories with name, color and icon                                                            |
+| `frontend/public/data/pois.json`       | Places: coordinates, texts in Serbian and English, details, images                              |
+| `frontend/public/data/tours.json`      | Tours: stops in order, duration, length, on foot or driving, emperor                            |
+| `frontend/public/data/emperors.json`   | Emperors born in Sirmium: name, reign, coin metal and legend                                    |
+| `docs/katalog-mesta.json`              | Research catalog: sources, notes and verified coordinates for every place (not read by the app) |
 
-The places and tours in this version are **sample content**; real content is being added step by step.
+The map has 24 researched places and 7 tours: one for each of the five emperors and two walks through the town. Photos are being added step by step.
 
 ## Project structure
 
