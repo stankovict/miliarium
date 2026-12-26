@@ -1,0 +1,53 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Poi } from '../models/content';
+import { Masthead } from './masthead';
+
+describe('Masthead', () => {
+  let fixture: ComponentFixture<Masthead>;
+  let el: HTMLElement;
+
+  const poi: Poi = {
+    id: 'palata',
+    name: { sr: 'Carska palata', en: 'Imperial Palace' },
+    categoryId: 'istorija',
+    lat: 0,
+    lng: 0,
+    shortDescription: { sr: '', en: '' },
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({ imports: [Masthead] }).compileComponents();
+    fixture = TestBed.createComponent(Masthead);
+    fixture.componentRef.setInput('pois', [poi]);
+    fixture.componentRef.setInput('coords', '44°58′35″ SGŠ · 19°36′44″ IGD');
+    await fixture.whenStable();
+    el = fixture.nativeElement;
+  });
+
+  it('prikazuje naslov SIRMIVM, a čitaču ekrana kaže „Sirmijum”', () => {
+    const h1 = el.querySelector('h1') as HTMLElement;
+    expect(h1.textContent).toContain('SIRMIVM');
+    expect(h1.querySelector('.visually-hidden')?.textContent).toBe('Sirmijum');
+  });
+
+  it('prikazuje naziv aplikacije Probus', () => {
+    expect(el.querySelector('.masthead__kicker')?.textContent).toContain('Probus');
+  });
+
+  it('prikazuje koordinate centra prikaza', () => {
+    expect(el.querySelector('.masthead__coords-value')?.textContent).toContain('SGŠ');
+  });
+
+  it('javlja mesto izabrano u pretrazi', async () => {
+    const picked: Poi[] = [];
+    fixture.componentInstance.picked.subscribe((p) => picked.push(p));
+
+    const input = el.querySelector('input') as HTMLInputElement;
+    input.value = 'palata';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    (el.querySelector('.search__option') as HTMLElement).click();
+
+    expect(picked.map((p) => p.id)).toEqual(['palata']);
+  });
+});

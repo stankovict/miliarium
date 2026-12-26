@@ -3,16 +3,7 @@
 
   <!-- Zrno papira preko mape; samo izgled, ne prima klikove -->
   <div class="grain" aria-hidden="true"></div>
-  <header class="masthead">
-    <p class="masthead__kicker">Sremska Mitrovica</p>
-    <h1 class="masthead__title">SIRMIUM</h1>
-    <p class="masthead__lede">Carski grad na Savi</p>
-    <p class="masthead__coords" aria-live="off">
-      <span class="masthead__coords-label">Centar prikaza</span>
-            <span class="masthead__coords-value">{{ centerLabel() }}</span>
-    </p>
-    <app-place-search [pois]="pois()" (picked)="goToPoi($event)" />
-  </header>
+  <app-masthead [pois]="pois()" [coords]="centerLabel()" (picked)="goToPoi($event)" />
 
   @if (legend().length > 0) {
     <details class="legend" [open]="legendOpen()" (toggle)="onLegendToggle($event)">

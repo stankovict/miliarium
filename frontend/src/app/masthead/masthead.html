@@ -1,0 +1,37 @@
+<header class="masthead">
+  <!-- Kartuša: drugi list ispod i ručno ucrtan okvir; samo izgled -->
+  <svg class="masthead__frame" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
+    <path class="masthead__sheet" [attr.d]="cartouche.back" vector-effect="non-scaling-stroke" />
+    <path class="masthead__paper" [attr.d]="cartouche.front" vector-effect="non-scaling-stroke" />
+    <path class="masthead__rule" [attr.d]="cartouche.inner" vector-effect="non-scaling-stroke" />
+  </svg>
+
+  <p class="masthead__kicker">Probus · Sremska Mitrovica</p>
+  <h1 class="masthead__title">
+    <span aria-hidden="true">SIRMIVM</span>
+    <span class="visually-hidden">Sirmijum</span>
+  </h1>
+  <!-- Potez četkom ispod naslova -->
+  <svg class="masthead__brush" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M2 6C75 1 165 9 298 4L296 8C165 13 75 6 4 10Z" />
+  </svg>
+  <p class="masthead__lede">Carski grad na <span class="masthead__river">Savi</span></p>
+
+  <p class="masthead__coords">
+    <span class="masthead__coords-label">Centar prikaza</span>
+    <span class="masthead__coords-value">{{ coords() }}</span>
+  </p>
+
+  <app-place-search [pois]="pois()" (picked)="picked.emit($event)" />
+
+  <!-- Pečat kovnice SIRM -->
+  <svg class="masthead__seal" viewBox="0 0 80 80" aria-hidden="true">
+    <circle cx="40" cy="40" r="36" class="masthead__seal-ring" />
+    @for (dot of sealDots; track $index) {
+      <circle [attr.cx]="dot.x" [attr.cy]="dot.y" r="1.1" class="masthead__seal-dot" />
+    }
+    <line x1="20" y1="44" x2="60" y2="44" class="masthead__seal-line" />
+    <text x="40" y="36" text-anchor="middle" class="masthead__seal-small">kovnica</text>
+    <text x="40" y="60" text-anchor="middle" class="masthead__seal-mark">SIRM</text>
+  </svg>
+</header>

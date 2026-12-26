@@ -14,11 +14,12 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import * as L from 'leaflet';
 import { forkJoin } from 'rxjs';
+import { Masthead } from '../masthead/masthead';
 import { Category, Poi } from '../models/content';
-import { PlaceSearch } from '../place-search/place-search';
 import { PoiDetail } from '../poi-detail/poi-detail';
 import { ContentService } from '../services/content.service';
 import { formatLatLng } from './coords';
+import { HISTORICAL_LABELS, createHistoricalLabel } from './historical-labels';
 import { createPoiIcon } from './poi-icon';
 import { Box, pickVisibleLabels } from './label-layout';
 
@@ -59,7 +60,7 @@ export interface LegendItem {
  * Pretraga u zaglavlju pronalazi mesto po nazivu i otvara ga (FZ-05).
  */
 @Component({
-  imports: [PlaceSearch, PoiDetail],
+  imports: [Masthead, PoiDetail],
   selector: 'app-map-view',
   styleUrl: './map-view.scss',
   templateUrl: './map-view.html',
@@ -133,6 +134,7 @@ export class MapView implements AfterViewInit, OnDestroy {
       .addTo(this.map);
     L.control.scale({ position: 'bottomleft', imperial: false, maxWidth: 140 }).addTo(this.map);
 
+    this.drawHistoricalLabels();
     this.markerLayer.addTo(this.map);
 
     this.map.on('move', () => this.updateCenter());
@@ -292,6 +294,22 @@ export class MapView implements AfterViewInit, OnDestroy {
     }
   }
 
+  /**
+   * Ispisuje antičke nazive (SAVVS, SIRMIVM) u posebnom sloju između podloga i oznaka,
+   * da se odmah vidi šta je istorija, a šta današnji grad. Natpisi ne primaju klikove.
+   */
+  private drawHistoricalLabels(): void {
+    if (!this.map) {
+      return;
+    }
+    const pane = this.map.createPane('historical');
+    pane.style.zIndex = '450';
+    pane.style.pointerEvents = 'none';
+    for (const label of HISTORICAL_LABELS) {
+      createHistoricalLabel(label).addTo(this.map);
+    }
+  }
+
   /** Upisuje trenutni centar mape, za očitavanje koordinata. */
   private updateCenter(): void {
     const c = this.map?.getCenter();
@@ -329,8 +347,8 @@ export class MapView implements AfterViewInit, OnDestroy {
 
     const items = elements.map((el) => ({
       label: measure(el.querySelector('.poi-label')),
-      // Tesera je romb: uglovi njenog pravougaonika su prazni, pa ga malo smanjimo
-      marker: measure(el.querySelector('.tessera'), 6),
+      // Novčić je krug: uglovi njegovog pravougaonika su prazni, pa ga malo smanjimo
+      marker: measure(el.querySelector('.coin'), 5),
     }));
     const visible = pickVisibleLabels(items, selectedMarker !== undefined);
 
