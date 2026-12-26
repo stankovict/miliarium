@@ -7,8 +7,12 @@ describe('TourPanel', () => {
   let el: HTMLElement;
 
   const pois = [
-    { id: 'a', name: { sr: 'Prva stanica', en: 'First' } },
-    { id: 'b', name: { sr: 'Druga stanica', en: 'Second' } },
+    { id: 'a', name: { sr: 'Prva stanica', en: 'First' }, shortDescription: { sr: 'A', en: 'A' } },
+    {
+      id: 'b',
+      name: { sr: 'Druga stanica', en: 'Second' },
+      shortDescription: { sr: 'B', en: 'B' },
+    },
   ] as Poi[];
 
   const walk: Tour = {
@@ -60,5 +64,52 @@ describe('TourPanel', () => {
     fixture.componentRef.setInput('tours', []);
     fixture.detectChanges();
     expect(el.textContent).toContain('Ture još nisu dodate.');
+  });
+
+  describe('obilazak (FZ-09)', () => {
+    beforeEach(() => {
+      fixture.componentRef.setInput('selected', walk);
+      fixture.detectChanges();
+    });
+
+    function walkTo(index: number): void {
+      fixture.componentRef.setInput('stopIndex', index);
+      fixture.detectChanges();
+    }
+
+    it('dugme „Kreni” počinje od prve stanice', () => {
+      let step: number | undefined = -1;
+      fixture.componentInstance.stepTo.subscribe((s) => (step = s));
+      (el.querySelector('.start') as HTMLButtonElement).click();
+      expect(step).toBe(0);
+    });
+
+    it('prikazuje trenutnu stanicu i koliko ih ima', () => {
+      walkTo(0);
+      expect(el.querySelector('.step')?.textContent?.trim()).toBe('Stanica 1 od 2');
+      expect(el.querySelector('.current__name')?.textContent).toBe('Druga stanica');
+    });
+
+    it('na prvoj stanici je „prethodna” isključena, a „sledeća” vodi dalje', () => {
+      walkTo(0);
+      const [prev, next] = [...el.querySelectorAll('.nav .pill')] as HTMLButtonElement[];
+      expect(prev.disabled).toBe(true);
+
+      let step: number | undefined;
+      fixture.componentInstance.stepTo.subscribe((s) => (step = s));
+      next.click();
+      expect(step).toBe(1);
+    });
+
+    it('na poslednjoj stanici umesto „sledeća” piše „završi turu”', () => {
+      walkTo(1);
+      const finish = el.querySelectorAll('.nav .pill')[1] as HTMLButtonElement;
+      expect(finish.textContent?.trim()).toBe('završi turu');
+
+      let step: number | undefined = 5;
+      fixture.componentInstance.stepTo.subscribe((s) => (step = s));
+      finish.click();
+      expect(step).toBeUndefined();
+    });
   });
 });

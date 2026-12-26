@@ -295,6 +295,11 @@ body {
   filter: grayscale(0.7);
 }
 
+/* Trenutna stanica obilaska: novčić veći, kao izabrano mesto (FZ-09) */
+.poi-marker.is-current .coin {
+  transform: scale(1.18);
+}
+
 /* Zlatna značka sa rednim brojem stanice, na ivici novčića */
 .in-tour .coin {
   position: relative;

@@ -20,6 +20,8 @@ const GROUPS: { mode: TourMode; label: string }[] = [
  * List sa turama (FZ-07), na istom mestu i u istom izgledu kao karton mesta.
  * Bez izabrane ture prikazuje listu podeljenu na pešačke i ture za vožnju;
  * sa izabranom turom prikazuje njen opis i stanice redom obilaska (FZ-08).
+ * Dugme „Kreni” uključuje obilazak: jedna stanica u listu i prelazak na
+ * sledeću ili prethodnu (FZ-09).
  */
 @Component({
   selector: 'app-tour-panel',
@@ -42,6 +44,9 @@ export class TourPanel {
   /** Izabrana tura; `undefined` znači da se prikazuje lista. */
   readonly selected = input<Tour | undefined>();
 
+  /** Redni broj (od 0) stanice u obilasku; `undefined` znači da obilazak nije počeo. */
+  readonly stopIndex = input<number | undefined>();
+
   /** Javlja turu izabranu u listi. */
   readonly selectTour = output<Tour>();
 
@@ -50,6 +55,12 @@ export class TourPanel {
 
   /** Javlja zatvaranje lista (dugme „zatvori" ili taster Esc). */
   readonly closed = output<void>();
+
+  /**
+   * Javlja prelazak na stanicu obilaska (redni broj od 0),
+   * ili `undefined` za povratak na pregled ture.
+   */
+  readonly stepTo = output<number | undefined>();
 
   /** Javlja stanicu na koju je korisnik kliknuo, da se otvori njen karton. */
   readonly stopPicked = output<Poi>();
@@ -77,6 +88,17 @@ export class TourPanel {
       .map((id) => byId.get(id))
       .filter((p): p is Poi => p !== undefined);
   });
+
+  /** Trenutna stanica obilaska; `undefined` van obilaska ili ako broj nije ispravan. */
+  protected readonly currentStop = computed(() => {
+    const index = this.stopIndex();
+    return index === undefined ? undefined : this.stopList()[index];
+  });
+
+  /** Da li je trenutna stanica poslednja u turi. */
+  protected readonly isLastStop = computed(
+    () => (this.stopIndex() ?? 0) >= this.stopList().length - 1,
+  );
 
   /** Stavlja fokus na naslov lista, da čitač ekrana pročita gde je korisnik. */
   focusTitle(): void {

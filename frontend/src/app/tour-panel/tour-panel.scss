@@ -96,9 +96,65 @@ button {
   border: 1.3px solid var(--color-ink);
   border-radius: 999px;
 
-  &:hover {
+  &:hover:not(:disabled),
+  &--dark {
     color: var(--color-paper);
     background: var(--color-ink);
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.4;
+  }
+}
+
+.start {
+  margin: 1rem 0 0;
+}
+
+.step {
+  margin: 1rem 0 0;
+  font-style: italic;
+  color: var(--color-charcoal);
+}
+
+.current {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.875rem;
+  align-items: center;
+  margin-top: 0.5rem;
+
+  .current__text,
+  .link {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+.current__name {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.current__text {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.num--big {
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.25rem;
+}
+
+.nav {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1.25rem;
+
+  .pill {
+    margin: 0;
   }
 }
 
@@ -166,7 +222,6 @@ ol {
 
   &:hover {
     border-color: var(--color-ink);
-    box-shadow: inset 3px 0 0 var(--color-terracotta);
   }
 }
 
@@ -180,7 +235,6 @@ ol {
   color: #fbf0dc;
   background: radial-gradient(circle at 35% 30%, #d9a77f, #8c5a34 70%, #5e3a20);
   border-radius: 50%;
-  box-shadow: 0 2px 4px rgb(40 25 10 / 40%);
 }
 
 .tour__name {

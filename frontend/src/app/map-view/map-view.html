@@ -44,8 +44,10 @@
       [tours]="tours()"
       [pois]="pois()"
       [selected]="activeTour()"
+      [stopIndex]="tourStop()"
       (selectTour)="selectTour($event)"
       (back)="backToTours()"
+      (stepTo)="goToStop($event)"
       (closed)="closeTours()"
       (stopPicked)="goToPoi($event)"
     />
