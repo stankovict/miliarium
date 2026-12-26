@@ -1,51 +1,64 @@
-<article class="sheet" [style.--category-color]="category()?.color ?? '#6f675b'">
-  <header class="sheet__header">
-    <p class="sheet__kicker">
-      <span class="sheet__tessera" aria-hidden="true"></span>
-      {{ category()?.name?.sr ?? 'Mesto' }}
-    </p>
-    <button type="button" class="sheet__close" (click)="closed.emit()">
-      Zatvori <span aria-hidden="true">×</span>
-    </button>
+<article class="card" [style.--c]="category()?.color ?? '#6f675b'">
+  <!-- Ručno ucrtan list i oker list ispod; samo izgled -->
+  <svg class="card__frame" viewBox="0 0 400 600" preserveAspectRatio="none" aria-hidden="true">
+    <path class="card__back" [attr.d]="outlines.back" vector-effect="non-scaling-stroke" />
+    <path class="card__sheet" [attr.d]="outlines.sheet" vector-effect="non-scaling-stroke" />
+    <path class="card__rule" [attr.d]="outlines.rule" vector-effect="non-scaling-stroke" />
+  </svg>
+
+  <header class="card__head">
+    <app-coin-mark [category]="category()" [size]="44" />
+    <p class="card__kicker">{{ category()?.name?.sr ?? 'Mesto' }}</p>
+    <button type="button" class="card__close" (click)="closed.emit()">zatvori</button>
   </header>
 
-  <h2 #title id="poi-detail-title" class="sheet__title" tabindex="-1">{{ poi().name.sr }}</h2>
-  <p class="sheet__coords">{{ coords() }}</p>
+  <!-- Luk: stvarna fotografija, ili skica kategorije dok fotografije nema -->
+  <app-arch-figure [photo]="photo()" [sketch]="sketch()" />
 
-  @if (image(); as img) {
-    <figure class="sheet__figure">
-      <img [src]="img.src" [alt]="img.alt.sr" loading="lazy" />
+  <!-- Rekonstrukcije i ilustracije: odvojene od fotografija i jasno označene -->
+  @for (drawing of drawings(); track drawing.img.src) {
+    <figure class="card__drawing">
+      <span class="card__tag card__tag--sketch">{{ drawing.label }}</span>
+      <img [src]="drawing.img.src" [alt]="drawing.img.alt.sr" loading="lazy" />
       <figcaption>
-        {{ img.author }} · {{ img.license }}
-        @if (img.year) {
-          · {{ img.year }}.
+        {{ drawing.img.author }} · {{ drawing.img.license }}
+        @if (drawing.img.year) {
+          · {{ drawing.img.year }}.
         }
       </figcaption>
     </figure>
   }
 
-  <p class="sheet__lede">{{ poi().shortDescription.sr }}</p>
+  <h2 #title id="poi-detail-title" class="card__title" tabindex="-1">{{ poi().name.sr }}</h2>
+  <!-- Potez četkom u boji kategorije, kao ispod naslova u kartuši -->
+  <svg class="card__brush" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M2 6C75 1 165 9 298 4L296 8C165 13 75 6 4 10Z" />
+  </svg>
+
+  <p class="card__lede">{{ poi().shortDescription.sr }}</p>
 
   @if (poi().description; as description) {
-    <p class="sheet__body">{{ description.sr }}</p>
+    <p class="card__body">{{ description.sr }}</p>
   }
 
   @if (hasFacts()) {
-    <dl class="sheet__facts">
+    <!-- Niz tačkica, kao obod rimskog novčića -->
+    <div class="card__beads" aria-hidden="true"></div>
+    <dl class="card__facts">
       @if (poi().address; as address) {
-        <div class="sheet__fact">
+        <div class="card__fact">
           <dt>Adresa</dt>
           <dd>{{ address }}</dd>
         </div>
       }
       @if (poi().openingHours; as hours) {
-        <div class="sheet__fact">
+        <div class="card__fact">
           <dt>Radno vreme</dt>
           <dd>{{ hours.sr }}</dd>
         </div>
       }
       @if (poi().ticket; as ticket) {
-        <div class="sheet__fact">
+        <div class="card__fact">
           <dt>Ulaznica</dt>
           <dd>{{ ticket.sr }}</dd>
         </div>
@@ -54,6 +67,6 @@
   }
 
   @if (poi().website; as website) {
-    <a class="sheet__link" [href]="website" target="_blank" rel="noopener">Zvanični sajt ↗</a>
+    <a class="card__link" [href]="website" target="_blank" rel="noopener">Zvanični sajt ↗</a>
   }
 </article>

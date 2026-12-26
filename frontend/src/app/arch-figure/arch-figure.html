@@ -1,0 +1,23 @@
+<figure class="arch">
+  @if (photo(); as img) {
+    <img [src]="img.src" [alt]="img.alt.sr" loading="lazy" />
+    <span class="arch__tag">Fotografija</span>
+  } @else {
+    <svg class="arch__sketch" viewBox="0 0 24 24" aria-hidden="true">
+      <path [attr.d]="sketch()" />
+    </svg>
+  }
+  <svg class="arch__line" viewBox="0 0 340 255" preserveAspectRatio="none" aria-hidden="true">
+    <path [attr.d]="arch" vector-effect="non-scaling-stroke" />
+  </svg>
+</figure>
+<p class="arch__credit">
+  @if (photo(); as img) {
+    {{ img.author }} · {{ img.license }}
+    @if (img.year) {
+      · {{ img.year }}.
+    }
+  } @else {
+    Fotografija ovog mesta još nije dodata.
+  }
+</p>

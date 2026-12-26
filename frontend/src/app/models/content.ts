@@ -20,7 +20,13 @@ export interface Category {
   color: string;
 }
 
-/** Fotografija mesta (6.3). */
+/**
+ * Vrsta slike: stvarna fotografija ili crtež. Rekonstrukcije i ilustracije se u kartonu
+ * prikazuju odvojeno od fotografija i jasno su označene, da se ne pomešaju sa stvarnim izgledom.
+ */
+export type ImageKind = 'fotografija' | 'rekonstrukcija' | 'ilustracija';
+
+/** Fotografija ili crtež mesta (6.3). */
 export interface PoiImage {
   /** Putanja do datoteke, npr. `images/carska-palata.jpg`. */
   src: string;
@@ -31,6 +37,8 @@ export interface PoiImage {
   license: string;
   /** Godina nastanka, za prikaz „nekad i sad”. */
   year?: number;
+  /** Vrsta slike; bez ovog polja slika se smatra fotografijom. */
+  kind?: ImageKind;
 }
 
 /** Mesto na mapi (POI, 6.2). Polja sa `?` nisu obavezna. */

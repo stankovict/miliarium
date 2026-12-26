@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Category, Poi } from '../models/content';
+import { Category, Poi, PoiImage } from '../models/content';
 import { PoiDetail } from './poi-detail';
 
 describe('PoiDetail', () => {
@@ -9,7 +9,7 @@ describe('PoiDetail', () => {
     id: 'istorija',
     name: { sr: 'Istorija', en: 'History' },
     icon: 'columns',
-    color: '#a4472a',
+    color: '#b4492b',
   };
 
   const minimalPoi: Poi = {
@@ -20,6 +20,14 @@ describe('PoiDetail', () => {
     lng: 19.6118,
     shortDescription: { sr: 'Kratak opis.', en: 'Short description.' },
   };
+
+  const image = (src: string, kind?: PoiImage['kind']): PoiImage => ({
+    src,
+    alt: { sr: `Opis ${src}`, en: src },
+    author: 'Autor',
+    license: 'CC BY 4.0',
+    kind,
+  });
 
   const render = async (poi: Poi, withCategory = true) => {
     fixture = TestBed.createComponent(PoiDetail);
@@ -33,23 +41,56 @@ describe('PoiDetail', () => {
     await TestBed.configureTestingModule({ imports: [PoiDetail] }).compileComponents();
   });
 
-  it('prikazuje naziv, kategoriju, koordinate i kratak opis', async () => {
+  it('prikazuje naziv, kategoriju, novčić i kratak opis', async () => {
     const el = await render(minimalPoi);
     expect(el.querySelector('h2')?.textContent).toContain('Carska palata');
-    expect(el.querySelector('.sheet__kicker')?.textContent).toContain('Istorija');
-    expect(el.querySelector('.sheet__coords')?.textContent).toContain('SGŠ');
-    expect(el.querySelector('.sheet__lede')?.textContent).toContain('Kratak opis.');
+    expect(el.querySelector('.card__kicker')?.textContent).toContain('Istorija');
+    expect(el.querySelector('.card__head app-coin-mark')).not.toBeNull();
+    expect(el.querySelector('.card__lede')?.textContent).toContain('Kratak opis.');
+  });
+
+  it('bez fotografije prikazuje skicu kategorije', async () => {
+    const el = await render(minimalPoi);
+    expect(el.querySelector('img')).toBeNull();
+    expect(el.querySelector('.arch__sketch')).not.toBeNull();
+    expect(el.querySelector('.arch__tag')).toBeNull();
+    expect(el.textContent).toContain('Fotografija ovog mesta još nije dodata.');
   });
 
   it('ne prikazuje polja koja mesto nema', async () => {
     const el = await render(minimalPoi);
-    expect(el.querySelector('.sheet__facts')).toBeNull();
-    expect(el.querySelector('figure')).toBeNull();
-    expect(el.querySelector('.sheet__body')).toBeNull();
-    expect(el.querySelector('.sheet__link')).toBeNull();
+    expect(el.querySelector('.card__facts')).toBeNull();
+    expect(el.querySelector('.card__body')).toBeNull();
+    expect(el.querySelector('.card__link')).toBeNull();
+    expect(el.querySelector('.card__drawing')).toBeNull();
   });
 
-  it('prikazuje adresu, radno vreme, ulaznicu, opis, fotografiju i sajt kada postoje', async () => {
+  it('sliku bez polja kind prikazuje kao fotografiju, sa autorom i licencom', async () => {
+    const el = await render({ ...minimalPoi, images: [image('a.jpg')] });
+    expect(el.querySelector('.arch img')?.getAttribute('src')).toBe('a.jpg');
+    expect(el.querySelector('.arch__tag')?.textContent).toContain('Fotografija');
+    expect(el.querySelector('.arch__sketch')).toBeNull();
+    expect(el.querySelector('.arch__credit')?.textContent).toContain('CC BY 4.0');
+  });
+
+  it('rekonstrukciju prikazuje odvojeno, sa oznakom', async () => {
+    const el = await render({
+      ...minimalPoi,
+      images: [image('rek.png', 'rekonstrukcija'), image('foto.jpg', 'fotografija')],
+    });
+    expect(el.querySelector('.arch img')?.getAttribute('src')).toBe('foto.jpg');
+    const drawing = el.querySelector('.card__drawing') as HTMLElement;
+    expect(drawing.querySelector('img')?.getAttribute('src')).toBe('rek.png');
+    expect(drawing.querySelector('.card__tag')?.textContent).toContain('Rekonstrukcija');
+  });
+
+  it('ilustracija bez fotografije: skica u luku, ilustracija ispod sa oznakom', async () => {
+    const el = await render({ ...minimalPoi, images: [image('ilu.png', 'ilustracija')] });
+    expect(el.querySelector('.arch__sketch')).not.toBeNull();
+    expect(el.querySelector('.card__drawing .card__tag')?.textContent).toContain('Ilustracija');
+  });
+
+  it('prikazuje adresu, radno vreme, ulaznicu, opis i sajt kada postoje', async () => {
     const el = await render({
       ...minimalPoi,
       description: { sr: 'Duži opis.', en: 'Longer description.' },
@@ -57,35 +98,25 @@ describe('PoiDetail', () => {
       openingHours: { sr: '9–17', en: '9–17' },
       ticket: { sr: 'Besplatno', en: 'Free' },
       website: 'https://example.org',
-      images: [
-        {
-          src: 'images/a.jpg',
-          alt: { sr: 'Pogled', en: 'View' },
-          author: 'Autor',
-          license: 'CC BY 4.0',
-        },
-      ],
     });
-    const facts = el.querySelector('.sheet__facts')?.textContent ?? '';
+    const facts = el.querySelector('.card__facts')?.textContent ?? '';
     expect(facts).toContain('Trg 1');
     expect(facts).toContain('9–17');
     expect(facts).toContain('Besplatno');
-    expect(el.querySelector('.sheet__body')?.textContent).toContain('Duži opis.');
-    expect(el.querySelector('img')?.getAttribute('alt')).toBe('Pogled');
-    expect(el.querySelector('figcaption')?.textContent).toContain('CC BY 4.0');
-    expect(el.querySelector('.sheet__link')?.getAttribute('href')).toBe('https://example.org');
+    expect(el.querySelector('.card__body')?.textContent).toContain('Duži opis.');
+    expect(el.querySelector('.card__link')?.getAttribute('href')).toBe('https://example.org');
   });
 
   it('radi i kada kategorija ne postoji', async () => {
     const el = await render(minimalPoi, false);
-    expect(el.querySelector('.sheet__kicker')?.textContent).toContain('Mesto');
+    expect(el.querySelector('.card__kicker')?.textContent).toContain('Mesto');
   });
 
-  it('javlja zatvaranje na dugme „Zatvori”', async () => {
+  it('javlja zatvaranje na dugme „zatvori”', async () => {
     const el = await render(minimalPoi);
     let closed = false;
     fixture.componentInstance.closed.subscribe(() => (closed = true));
-    (el.querySelector('.sheet__close') as HTMLButtonElement).click();
+    (el.querySelector('.card__close') as HTMLButtonElement).click();
     expect(closed).toBe(true);
   });
 
