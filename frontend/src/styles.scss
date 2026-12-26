@@ -286,3 +286,65 @@ body {
     right: calc(26rem + 1.75rem);
   }
 }
+
+/* ---------- Lokacija korisnika (FZ-06) ---------- */
+
+/* Dugme „Moja lokacija": isti izgled kao zum, a kad je uključeno, ikonica je plava */
+.locate__button {
+  display: grid !important;
+  place-items: center;
+  color: var(--color-ink) !important;
+}
+
+.locate__button .locate__dot {
+  opacity: 0;
+}
+
+.locate__button.is-active {
+  color: var(--color-blue) !important;
+}
+
+.locate__button.is-active .locate__dot {
+  opacity: 1;
+}
+
+/* Tačka „ovde si": egipatsko plava sa svetlim obodom i talasom */
+.user-location {
+  position: relative;
+}
+
+.user-location__dot,
+.user-location__pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.user-location__dot {
+  inset: 3px;
+  background: var(--color-blue);
+  border: 3px solid #fffaf0;
+  box-shadow: 0 1px 4px rgb(40 25 10 / 45%);
+}
+
+.user-location__pulse {
+  background: rgb(47 93 138 / 35%);
+  animation: user-pulse 2.4s ease-out infinite;
+}
+
+@keyframes user-pulse {
+  from {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  to {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .user-location__pulse {
+    animation: none;
+  }
+}

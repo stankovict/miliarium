@@ -17,6 +17,18 @@
     />
   }
 
+  <!-- Poruka kada lokacija nije dostupna (NFZ-06); čitač ekrana je pročita čim se pojavi -->
+  <div class="map-notice-slot" role="status">
+    @if (locationMessage(); as message) {
+      <div class="map-notice">
+        <p>{{ message }}</p>
+        <button type="button" class="map-notice__close" (click)="dismissLocationMessage()">
+          u redu
+        </button>
+      </div>
+    }
+  </div>
+
   @if (selected(); as sel) {
     <app-poi-detail [poi]="sel.poi" [category]="sel.category" (closed)="closeDetail()" />
   }
