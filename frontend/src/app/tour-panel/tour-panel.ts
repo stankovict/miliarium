@@ -17,7 +17,7 @@ import { LanguageService } from '../i18n/language.service';
 import { MessageKey } from '../i18n/messages';
 import { Emperor, Poi, Tour, TourMode } from '../models/content';
 import { SheetHandle } from '../sheet-handle/sheet-handle';
-import { listenSwipeUp } from '../sheet-handle/sheet-swipe';
+import { attachSheetDrag } from '../sheet-handle/sheet-swipe';
 import { Treasury } from '../treasury/treasury';
 import { TreasurySummary } from '../treasury/treasury-summary';
 import { TreasuryService } from '../treasury/treasury.service';
@@ -119,14 +119,30 @@ export class TourPanel {
   private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
-    // Na telefonu prevlačenje nagore bilo gde po niskom listu otvara ceo list (uska traka ostaje traka)
+    // Na telefonu list prati prst: nizak se vuče sa bilo kog mesta, visok se spušta nadole.
+    // Uska traka obilaska se ne vuče.
     afterNextRender(() => {
-      const stop = listenSwipeUp(
-        this.host.nativeElement,
-        () => !this.expanded() && !this.showStrip(),
-        () => this.expanded.set(true),
-      );
+      const stop = attachSheetDrag(this.host.nativeElement, {
+        canDrag: () => !this.showStrip(),
+        isExpanded: () => this.expanded(),
+        setExpanded: (expanded) => this.expanded.set(expanded),
+      });
       this.destroyRef.onDestroy(stop);
+    });
+    // Kad se uska traka ponovo raširi u list, list ponovo izlazi odozdo, kao pri otvaranju
+    let wasStrip: boolean | undefined;
+    effect(() => {
+      const strip = this.showStrip();
+      untracked(() => {
+        if (wasStrip === true && !strip) {
+          const host = this.host.nativeElement;
+          host.classList.remove('is-rising');
+          // Čitanje veličine primorava pregledač da primeni uklanjanje, pa animacija kreće ispočetka
+          void host.offsetWidth;
+          host.classList.add('is-rising');
+        }
+        wasStrip = strip;
+      });
     });
     // Kad se promeni sadržaj (lista, tura, riznica), list se prikazuje od vrha
     effect(() => {

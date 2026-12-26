@@ -17,7 +17,7 @@ import { CoinMark } from '../coin-mark/coin-mark';
 import { FavoritesService } from '../favorites/favorites.service';
 import { LaurelIcon } from '../favorites/laurel-icon';
 import { SheetHandle } from '../sheet-handle/sheet-handle';
-import { listenSwipeUp } from '../sheet-handle/sheet-swipe';
+import { attachSheetDrag } from '../sheet-handle/sheet-swipe';
 import { LanguageService } from '../i18n/language.service';
 import { MessageKey } from '../i18n/messages';
 import { DRAWINGS } from '../map-view/poi-icon';
@@ -105,13 +105,13 @@ export class PoiDetail {
   private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
-    // Na telefonu prevlačenje nagore bilo gde po niskom kartonu otvara ceo karton
+    // Na telefonu karton prati prst: nizak se vuče sa bilo kog mesta, visok se spušta nadole
     afterNextRender(() => {
-      const stop = listenSwipeUp(
-        this.host.nativeElement,
-        () => !this.expanded(),
-        () => this.expanded.set(true),
-      );
+      const stop = attachSheetDrag(this.host.nativeElement, {
+        canDrag: () => true,
+        isExpanded: () => this.expanded(),
+        setExpanded: (expanded) => this.expanded.set(expanded),
+      });
       this.destroyRef.onDestroy(stop);
     });
     // Novo mesto se uvek prikazuje od vrha kartona
