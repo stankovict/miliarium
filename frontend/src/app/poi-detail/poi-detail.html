@@ -28,8 +28,10 @@
     }
   </header>
 
-  <!-- Luk: stvarna fotografija, ili skica kategorije dok fotografije nema -->
-  <app-arch-figure [photo]="photo()" [sketch]="sketch()" />
+  <!-- Luk sa fotografijom; dok mesto nema fotografiju, karton počinje nazivom -->
+  @if (photo(); as image) {
+    <app-arch-figure [photo]="image" [sketch]="sketch()" />
+  }
 
   <!-- Rekonstrukcije i ilustracije: odvojene od fotografija i jasno označene -->
   @for (drawing of drawings(); track drawing.img.src) {

@@ -1,11 +1,15 @@
 import {
   Component,
+  DestroyRef,
   ElementRef,
+  afterNextRender,
   computed,
+  effect,
   inject,
   input,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { ArchFigure } from '../arch-figure/arch-figure';
@@ -13,6 +17,7 @@ import { CoinMark } from '../coin-mark/coin-mark';
 import { FavoritesService } from '../favorites/favorites.service';
 import { LaurelIcon } from '../favorites/laurel-icon';
 import { SheetHandle } from '../sheet-handle/sheet-handle';
+import { listenSwipeUp } from '../sheet-handle/sheet-swipe';
 import { LanguageService } from '../i18n/language.service';
 import { MessageKey } from '../i18n/messages';
 import { DRAWINGS } from '../map-view/poi-icon';
@@ -94,6 +99,39 @@ export class PoiDetail {
 
   protected readonly outlines = OUTLINES;
 
+  /** Element kartona; na telefonu je to list koji se skroluje. */
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  private readonly destroyRef = inject(DestroyRef);
+
+  constructor() {
+    // Na telefonu prevlačenje nagore bilo gde po niskom kartonu otvara ceo karton
+    afterNextRender(() => {
+      const stop = listenSwipeUp(
+        this.host.nativeElement,
+        () => !this.expanded(),
+        () => this.expanded.set(true),
+      );
+      this.destroyRef.onDestroy(stop);
+    });
+    // Novo mesto se uvek prikazuje od vrha kartona
+    effect(() => {
+      this.poi();
+      untracked(() => this.scrollToTop());
+    });
+    // Spušten karton se ne skroluje, pa se vraća na vrh, da se vide ručica i naziv
+    effect(() => {
+      if (!this.expanded()) {
+        untracked(() => this.scrollToTop());
+      }
+    });
+  }
+
+  /** Vraća sadržaj kartona na vrh. */
+  private scrollToTop(): void {
+    this.host.nativeElement.scrollTop = 0;
+  }
+
   /** Crtež kategorije za skicu u luku (isti kao na novčiću). */
   protected readonly sketch = computed(
     () => DRAWINGS[this.category()?.icon ?? 'info'] ?? DRAWINGS['info'],
@@ -155,8 +193,11 @@ export class PoiDetail {
     return Boolean(p.address || p.openingHours || p.ticket);
   });
 
-  /** Stavlja fokus na naslov; mapa ga poziva svaki put kada korisnik izabere mesto. */
+  /**
+   * Stavlja fokus na naslov; mapa ga poziva svaki put kada korisnik izabere mesto.
+   * Karton se pri tome ne pomera, da na telefonu ručica i zaglavlje ne odu van ekrana.
+   */
   focusTitle(): void {
-    this.title().nativeElement.focus();
+    this.title().nativeElement.focus({ preventScroll: true });
   }
 }

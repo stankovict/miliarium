@@ -388,8 +388,8 @@ export class MapView implements AfterViewInit, OnDestroy {
     this.map.on('move', () => this.updateCenter());
     // Natpisi se raspoređuju kada se mapa zaustavi (posle zuma ili pomeranja)
     this.map.on('moveend', () => this.updateLabels());
-    // Klik na praznu mapu zatvara panel
-    this.map.on('click', () => this.clearSelection(false));
+    // Dodir na praznu mapu sklanja ono što je preko nje
+    this.map.on('click', () => this.onMapTap());
     this.updateCenter();
 
     this.loadMarkers();
@@ -750,6 +750,32 @@ export class MapView implements AfterViewInit, OnDestroy {
     const visibleCenterY = (VISINA_SKLOPLJENE_KARTUSE + height * (1 - VISINA_KARTONA)) / 2;
     const point = this.map.latLngToContainerPoint([poi.lat, poi.lng]);
     this.map.panBy([0, point.y - visibleCenterY]);
+  }
+
+  /**
+   * Dodir na praznu mapu zatvara karton. Na telefonu radi kao „×”: karton otvoren iz ture
+   * ili liste se zatvara zajedno sa listom, a uz to se zatvaraju spisak tura i „U blizini”,
+   * dok se izabrana tura spušta na usku traku. Traka obilaska ostaje.
+   */
+  private onMapTap(): void {
+    if (this.selected()) {
+      if (this.narrow() && this.detailDismissible()) {
+        this.dismissDetail();
+      } else {
+        this.clearSelection(false);
+      }
+      return;
+    }
+    if (!this.narrow()) {
+      return;
+    }
+    if (this.nearbyOpen()) {
+      this.closeNearby();
+    } else if (this.toursOpen() && !this.activeTour()) {
+      this.closeTours();
+    } else if (this.toursOpen() && this.tourStop() === undefined) {
+      this.tourMinimized.set(true);
+    }
   }
 
   /** Zatvara panel i vraća fokus na marker mesta, da korisnik tastature ne izgubi mesto. */

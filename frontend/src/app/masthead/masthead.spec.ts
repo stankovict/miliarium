@@ -84,30 +84,56 @@ describe('Masthead', () => {
     await fixture.whenStable();
   });
 
+  /** Deo kartuše ispod naslova (koordinate, pretraga, dugmad), koji se sklapa. */
+  const more = () => el.querySelector('.masthead__more') as HTMLElement;
+
   it('kartuša se sklapa na naslov i ponovo otvara', async () => {
     const toggle = el.querySelector('.masthead__collapse') as HTMLButtonElement;
     toggle.click();
     await fixture.whenStable();
     expect(el.querySelector('.masthead__title')).toBeTruthy();
-    expect(el.querySelector('app-place-search')).toBeNull();
+    expect(more().classList).toContain('is-collapsed');
+    // Sklopljen deo ne prima dodire ni fokus tastature
+    expect(more().hasAttribute('inert')).toBe(true);
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
 
     toggle.click();
     await fixture.whenStable();
-    expect(el.querySelector('app-place-search')).toBeTruthy();
+    expect(more().classList).not.toContain('is-collapsed');
+    expect(more().hasAttribute('inert')).toBe(false);
   });
 
   it('sama se sklapa dok je otvoren list, a strelica je ipak može otvoriti', async () => {
     fixture.componentRef.setInput('folded', true);
     await fixture.whenStable();
-    expect(el.querySelector('app-place-search')).toBeNull();
+    expect(more().classList).toContain('is-collapsed');
 
     (el.querySelector('.masthead__collapse') as HTMLButtonElement).click();
     await fixture.whenStable();
-    expect(el.querySelector('app-place-search')).toBeTruthy();
+    expect(more().classList).not.toContain('is-collapsed');
 
     fixture.componentRef.setInput('folded', false);
     await fixture.whenStable();
-    expect(el.querySelector('app-place-search')).toBeTruthy();
+    expect(more().classList).not.toContain('is-collapsed');
+  });
+
+  it('dok se sklapa, sadržaj se seče na ivici, a posle rasklapanja više ne', async () => {
+    vi.useFakeTimers();
+    try {
+      const toggle = el.querySelector('.masthead__collapse') as HTMLButtonElement;
+      expect(more().classList).not.toContain('is-clipped');
+      toggle.click();
+      fixture.detectChanges();
+      expect(more().classList).toContain('is-clipped');
+
+      toggle.click();
+      fixture.detectChanges();
+      expect(more().classList).toContain('is-clipped');
+      vi.advanceTimersByTime(400);
+      fixture.detectChanges();
+      expect(more().classList).not.toContain('is-clipped');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
