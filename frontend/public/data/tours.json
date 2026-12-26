@@ -86,8 +86,8 @@
       "en": "A Walk through the Old Town"
     },
     "description": {
-      "sr": "Grad iz 18. i 19. veka: od Žitnog magacina, preko Saborne crkve i Gradskog parka sa galerijom, Srpskim domom i fontanom, do gimnazije, katedrale i Crkve Vaznesenja.",
-      "en": "The town of the 18th and 19th centuries: from the Granary, past the Orthodox church and the City Park with its gallery, Serbian House and fountain, to the grammar school, the cathedral and the Church of the Ascension."
+      "sr": "Grad iz 18. i 19. veka: od Žitnog magacina, preko Saborne crkve i Gradskog parka sa galerijom, Srpskim domom, fontanom i zgradom štaba brigade, do gimnazije, katedrale i Crkve Vaznesenja.",
+      "en": "The town of the 18th and 19th centuries: from the Granary, past the Orthodox church and the City Park with its gallery, Serbian House, fountain and brigade headquarters, to the grammar school, the cathedral and the Church of the Ascension."
     },
     "mode": "walk",
     "poiIds": [
@@ -96,6 +96,7 @@
       "galerija-lazar-vozarevic",
       "srpski-dom",
       "fontana-kameni-cvet",
+      "muzej-srema-stab-brigade",
       "mitrovacka-gimnazija",
       "katedrala-svetog-dimitrija",
       "crkva-vaznesenja-gospodnjeg"

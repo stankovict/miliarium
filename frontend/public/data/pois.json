@@ -31,21 +31,52 @@
     "id": "muzej-srema",
     "name": { "sr": "Muzej Srema", "en": "Museum of Srem" },
     "categoryId": "kultura",
-    "lat": 44.96747,
-    "lng": 19.60618,
+    "lat": 44.967447,
+    "lng": 19.605836,
     "shortDescription": {
-      "sr": "Gradski muzej sa antičkom zbirkom Sirmijuma i lapidarijumom u dvorištu.",
-      "en": "City museum with Sirmium's Roman collection and a lapidarium in the courtyard."
+      "sr": "Glavna zgrada muzeja sa antičkom zbirkom Sirmijuma i lapidarijumom u dvorištu.",
+      "en": "The museum's main building, with Sirmium's Roman collection and a lapidarium in the courtyard."
     },
     "description": {
-      "sr": "Muzej je osnovan 1946. da čuva nalaze iz Sirmijuma i nalazi se u dve zgrade iz 18. veka, među njima i u kući porodice Bajić. Stalna postavka obuhvata mozaike, sarkofage, žrtvenike i skulpture, među njima torzo Minerve iz carske palate. U dvorišnom lapidarijumu su kameni spomenici i ostaci luksuzne gradske vile. Postavka „Srem kroz vekove“ prati region od srednjeg veka do 20. veka. Jedna od zgrada je nekadašnji štab vojnokrajiške brigade iz 18. veka, sa kipovima Minerve i Justicije na pročelju.",
-      "en": "Founded in 1946 to preserve finds from Sirmium, the museum occupies two 18th-century buildings, including the Bajić family house. The permanent display includes mosaics, sarcophagi, altars and sculptures, among them a torso of Minerva from the imperial palace. The courtyard lapidarium holds stone monuments and the remains of a luxurious town villa. The exhibition 'Srem through the Centuries' covers the region from the Middle Ages to the 20th century. One of its buildings is the former Military Frontier brigade headquarters from the 18th century, with statues of Minerva and Justitia on the façade."
+      "sr": "Muzej je osnovan 1946. da čuva nalaze iz Sirmijuma. Glavna zgrada iz 18. veka, kuća porodice Bajić, čuva stalnu postavku: mozaike, sarkofage, žrtvenike i skulpture, među njima torzo Minerve iz carske palate. U dvorišnom lapidarijumu su kameni spomenici i ostaci luksuzne gradske vile. Postavka „Srem kroz vekove“ prati region od srednjeg veka do 20. veka. Muzej ima i drugu zgradu, nekadašnji štab brigade kod Gradskog parka.",
+      "en": "Founded in 1946 to preserve finds from Sirmium, the museum keeps its permanent display in its main 18th-century building, the Bajić family house: mosaics, sarcophagi, altars and sculptures, among them a torso of Minerva from the imperial palace. The courtyard lapidarium holds stone monuments and the remains of a luxurious town villa. The exhibition 'Srem through the Centuries' covers the region from the Middle Ages to the 20th century. The museum also has a second building, the former brigade headquarters by the City Park."
     },
     "address": "Trg Svetog Stefana 15, Sremska Mitrovica",
     "website": "https://www.muzejsrema.com/",
     "images": [
       {
         "src": "images/muzej-srema.jpg",
+        "alt": {
+          "sr": "Pročelje glavne zgrade muzeja sa lučnom kapijom",
+          "en": "Facade of the museum's main building with its arched gateway"
+        },
+        "author": "Nikolina Šepić (Wikimedia Commons)",
+        "license": "CC BY-SA 4.0"
+      }
+    ]
+  },
+  {
+    "id": "muzej-srema-stab-brigade",
+    "name": {
+      "sr": "Muzej Srema – zgrada štaba brigade",
+      "en": "Museum of Srem – Brigade Headquarters"
+    },
+    "categoryId": "kultura",
+    "lat": 44.967253,
+    "lng": 19.609001,
+    "shortDescription": {
+      "sr": "Zgrada vojnokrajiškog štaba iz 18. veka, danas deo Muzeja Srema.",
+      "en": "An 18th-century Military Frontier headquarters, now part of the Museum of Srem."
+    },
+    "description": {
+      "sr": "Zgrada je podignuta u 18. veku kao štab brigade Vojne krajine. Na pročelju su kipovi Minerve i Justicije. Muzeju Srema predata je početkom 1980-ih, kad je sud dobio novu zgradu, i danas je jedna od dve muzejske zgrade. Stoji uz Gradski park.",
+      "en": "The building was raised in the 18th century as the headquarters of a Military Frontier brigade. Statues of Minerva and Justitia stand on its façade. It was handed over to the Museum of Srem in the early 1980s, when the court moved to a new building, and is now one of the museum's two buildings. It stands by the City Park."
+    },
+    "address": "Vuka Karadžića 3, Sremska Mitrovica",
+    "website": "https://www.muzejsrema.com/",
+    "images": [
+      {
+        "src": "images/muzej-srema-stab-brigade.jpg",
         "alt": {
           "sr": "Zgrada Muzeja Srema",
           "en": "The Museum of Srem building"
