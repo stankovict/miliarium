@@ -81,6 +81,10 @@
     >
       {{ i18n.t('directions') }}
     </a>
+    <!-- Deli link do ovog mesta (FZ-15) -->
+    <button type="button" class="card__link card__link--share" (click)="share()">
+      {{ copied() ? i18n.t('shareCopied') : i18n.t('share') }}
+    </button>
     @if (poi().website; as website) {
       <a class="card__link" [href]="website" target="_blank" rel="noopener">{{
         i18n.t('website')
