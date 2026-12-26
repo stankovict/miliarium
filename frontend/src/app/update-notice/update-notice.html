@@ -1,0 +1,9 @@
+<!-- Poruka o novoj verziji; čitač ekrana je pročita čim se pojavi -->
+<div role="status">
+  @if (ready()) {
+    <div class="update">
+      <p>{{ i18n.t('updateReady') }}</p>
+      <button type="button" (click)="reload()">{{ i18n.t('updateReload') }}</button>
+    </div>
+  }
+</div>

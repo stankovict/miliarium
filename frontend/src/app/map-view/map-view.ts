@@ -293,6 +293,8 @@ export class MapView implements AfterViewInit, OnDestroy {
 
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
+      // CORS zahtev, da service worker može da sačuva već viđene delove mape za rad bez interneta (FZ-12)
+      crossOrigin: true,
       attribution: this.attribution,
     }).addTo(this.map);
 
