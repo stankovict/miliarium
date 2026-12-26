@@ -1,19 +1,23 @@
 import {
   Component,
+  DestroyRef,
   ElementRef,
   Injector,
   afterNextRender,
   computed,
+  effect,
   inject,
   input,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { LanguageService } from '../i18n/language.service';
 import { MessageKey } from '../i18n/messages';
 import { Emperor, Poi, Tour, TourMode } from '../models/content';
 import { SheetHandle } from '../sheet-handle/sheet-handle';
+import { listenSwipeUp } from '../sheet-handle/sheet-swipe';
 import { Treasury } from '../treasury/treasury';
 import { TreasurySummary } from '../treasury/treasury-summary';
 import { TreasuryService } from '../treasury/treasury.service';
@@ -109,6 +113,40 @@ export class TourPanel {
   private readonly treasury = inject(TreasuryService);
   private readonly injector = inject(Injector);
 
+  /** Element lista; na telefonu je to list koji se skroluje. */
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  private readonly destroyRef = inject(DestroyRef);
+
+  constructor() {
+    // Na telefonu prevlačenje nagore bilo gde po niskom listu otvara ceo list (uska traka ostaje traka)
+    afterNextRender(() => {
+      const stop = listenSwipeUp(
+        this.host.nativeElement,
+        () => !this.expanded() && !this.showStrip(),
+        () => this.expanded.set(true),
+      );
+      this.destroyRef.onDestroy(stop);
+    });
+    // Kad se promeni sadržaj (lista, tura, riznica), list se prikazuje od vrha
+    effect(() => {
+      this.selected();
+      this.treasuryOpen();
+      untracked(() => this.scrollToTop());
+    });
+    // Spušten list se ne skroluje, pa se vraća na vrh, da se vide ručica i naslov
+    effect(() => {
+      if (!this.expanded()) {
+        untracked(() => this.scrollToTop());
+      }
+    });
+  }
+
+  /** Vraća sadržaj lista na vrh. */
+  private scrollToTop(): void {
+    this.host.nativeElement.scrollTop = 0;
+  }
+
   /** Da li je list na telefonu otvoren do kraja (ručica). */
   protected readonly expanded = signal(false);
 
@@ -191,8 +229,11 @@ export class TourPanel {
     () => (this.stopIndex() ?? 0) >= this.stopList().length - 1,
   );
 
-  /** Stavlja fokus na naslov lista, da čitač ekrana pročita gde je korisnik. */
+  /**
+   * Stavlja fokus na naslov lista, da čitač ekrana pročita gde je korisnik.
+   * List se pri tome ne pomera, da na telefonu ručica i naslov ne odu van ekrana.
+   */
   focusTitle(): void {
-    this.title().nativeElement.focus();
+    this.title().nativeElement.focus({ preventScroll: true });
   }
 }

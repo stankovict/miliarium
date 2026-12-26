@@ -139,18 +139,21 @@
         {{ i18n.t('overview') }}
       </button>
     } @else {
-      <p class="lede">{{ i18n.text(tour.description) }}</p>
-      <ul class="tags">
-        <li>{{ duration(tour.durationMin) }}</li>
-        <li>{{ distance(tour.distanceKm) }}</li>
-        <li>{{ stops(tour.poiIds.length) }}</li>
-      </ul>
+      <!-- Trajanje, dužina i „Kreni” su odmah ispod naslova, da se na telefonu vide i u niskom listu -->
+      <div class="go">
+        <ul class="tags">
+          <li>{{ duration(tour.durationMin) }}</li>
+          <li>{{ distance(tour.distanceKm) }}</li>
+          <li>{{ stops(tour.poiIds.length) }}</li>
+        </ul>
 
-      @if (stopList().length > 0) {
-        <button type="button" class="pill pill--dark start" (click)="stepTo.emit(0)">
-          {{ i18n.t('start') }}
-        </button>
-      }
+        @if (stopList().length > 0) {
+          <button type="button" class="pill pill--dark start" (click)="stepTo.emit(0)">
+            {{ i18n.t('start') }}
+          </button>
+        }
+      </div>
+      <p class="lede">{{ i18n.text(tour.description) }}</p>
 
       <ol class="stops">
         @for (poi of stopList(); track poi.id; let i = $index) {
