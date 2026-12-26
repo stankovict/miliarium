@@ -1,0 +1,20 @@
+# Podešavanje objavljivanja na Netlify (faza 4: objava).
+# Netlify čita ovaj fajl pri svakom buildu; podešavanja ovde imaju prednost nad onima u Netlify panelu.
+
+[build]
+  # Angular aplikacija je u folderu frontend, pa Netlify tu instalira pakete i pokreće build
+  base = "frontend"
+  command = "npm run build"
+  # Gotov sajt (putanja je u odnosu na folder frontend)
+  publish = "dist/probus/browser"
+
+[build.environment]
+  # Ista glavna verzija Node-a kao na računaru za razvoj
+  NODE_VERSION = "22"
+
+# Svaka nepostojeća adresa vraća aplikaciju, da buduće adrese (npr. link na mesto, FZ-15)
+# rade i kada se otvore direktno. Postojeći fajlovi (data/*.json, slike) se šalju normalno.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
