@@ -1,0 +1,48 @@
+<div class="search">
+  <label class="search__label" for="place-search-input">Traži mesto</label>
+  <input
+    id="place-search-input"
+    class="search__input"
+    type="search"
+    autocomplete="off"
+    spellcheck="false"
+    placeholder="npr. palata"
+    role="combobox"
+    aria-autocomplete="list"
+    aria-controls="place-search-results"
+    [attr.aria-expanded]="open()"
+    [attr.aria-activedescendant]="
+      activeIndex() >= 0 ? 'place-search-option-' + activeIndex() : null
+    "
+    [value]="query()"
+    (input)="onInput($event)"
+    (keydown)="onKeydown($event)"
+  />
+
+  @if (open()) {
+    <ul
+      id="place-search-results"
+      class="search__results"
+      role="listbox"
+      aria-label="Rezultati pretrage"
+    >
+      @for (poi of results(); track poi.id; let i = $index) {
+        <li
+          [id]="'place-search-option-' + i"
+          class="search__option"
+          role="option"
+          [class.search__option--active]="i === activeIndex()"
+          [attr.aria-selected]="i === activeIndex()"
+          (mousedown)="$event.preventDefault()"
+          (click)="choose(poi)"
+        >
+          {{ poi.name.sr }}
+        </li>
+      } @empty {
+        <li class="search__empty" role="option" aria-disabled="true">
+          Nema mesta čiji naziv sadrži „{{ query().trim() }}”.
+        </li>
+      }
+    </ul>
+  }
+</div>
