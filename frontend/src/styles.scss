@@ -382,6 +382,21 @@ body {
   }
 }
 
+/* ---------- Karton mesta ---------- */
+
+/*
+ * Dugme „Podeli” (FZ-15) je sporedna radnja: svetla pločica sa tamnim okvirom.
+ * Stoji ovde, jer je stil kartona na granici Angular-ovog limita od 4 kB.
+ */
+app-poi-detail .card__links .card__link--share {
+  font: inherit;
+  font-style: italic;
+  color: var(--color-ink);
+  background: #fff8ea;
+  border: 1.3px solid var(--color-ink);
+  cursor: pointer;
+}
+
 /* ---------- Telefon (do 719 px) ---------- */
 
 @media (min-width: 720px) {

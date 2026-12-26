@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { Category, Poi, Tour } from '../models/content';
@@ -188,6 +189,20 @@ describe('MapView', () => {
 
     i18n.setLang('sr');
     await fixture.whenStable();
+  });
+
+  describe('link na mesto (FZ-15)', () => {
+    it('otvoreno mesto se vidi u adresi, a zatvaranje je vraća na početnu', async () => {
+      (fixture.nativeElement.querySelector('.poi-marker') as HTMLElement).click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(TestBed.inject(Location).path()).toBe('/mesto/prvo');
+
+      (fixture.nativeElement.querySelector('.card__close') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(TestBed.inject(Location).path()).toBe('');
+    });
   });
 
   describe('ture (FZ-07, FZ-08)', () => {
